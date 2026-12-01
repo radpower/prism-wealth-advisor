@@ -538,20 +538,9 @@ button:not(:disabled):active {
 }
 
 /* ==========================================================================
-   21st.dev Craft Effects — Border Beam, Shimmer CTA & Liquid Glass Dock
+   21st.dev Craft Effects — Luminous Rim, Shimmer CTA & Liquid Glass Dock
+   (Zero repaints contínuos na main-thread para TBT mínimo e bateria iOS)
    ========================================================================== */
-@property --beam-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes borderBeamSpin {
-  to {
-    --beam-angle: 360deg;
-  }
-}
-
 .border-beam-card {
   position: relative;
 }
@@ -563,26 +552,23 @@ button:not(:disabled):active {
   border-radius: inherit;
   padding: 1.25px;
   pointer-events: none;
-  background: conic-gradient(
-    from var(--beam-angle),
-    transparent 0deg,
-    transparent 295deg,
-    rgba(56, 189, 248, 0.65) 325deg,
-    rgba(129, 140, 248, 0.85) 344deg,
-    rgba(52, 211, 153, 0.55) 356deg,
-    transparent 360deg
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.55) 0%,
+    rgba(129, 140, 248, 0.35) 28%,
+    transparent 56%,
+    rgba(52, 211, 153, 0.35) 100%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: borderBeamSpin 7.5s linear infinite;
-  opacity: 0.72;
+  opacity: 0.7;
 }
 
 .dark .border-beam-card::after {
-  opacity: 0.92;
+  opacity: 0.9;
 }
 
 /* Shimmer CTA Button (inspirado Magic UI / 21st.dev) */
@@ -814,6 +800,11 @@ body.privacy-mode span.money-sensitive,
 
 .dark .text-\[\#86868B\] {
   color: #8E8E98 !important;
+}
+
+/* Contraste WCAG AAA para links/acentos azuis Apple no Dark Mode */
+.dark .text-\[\#0071E3\] {
+  color: #52A8FF !important;
 }
 
 .dark .border-black\/\[0\.06\],

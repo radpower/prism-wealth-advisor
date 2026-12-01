@@ -128,6 +128,7 @@ export function MonthSelector({
             type="button"
             onClick={() => setExportOpen((v) => !v)}
             aria-expanded={exportOpen}
+            aria-label="Exportar relatório e calendário"
             className={`h-10 px-3.5 rounded-2xl text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
               exportOpen ? 'tint-blue' : 'surface-elevated text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}

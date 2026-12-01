@@ -178,6 +178,7 @@ export function NotificationBell({ onNavigateHub }: NotificationBellProps) {
         <Bell className="w-4 h-4" />
         {alerts.length > 0 && (
           <span
+            aria-hidden="true"
             className={`absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full text-[9.5px] font-bold text-white flex items-center justify-center tabular-nums shadow-xs ${
               hasUrgent ? 'bg-red-500' : 'bg-[#0071E3]'
             }`}

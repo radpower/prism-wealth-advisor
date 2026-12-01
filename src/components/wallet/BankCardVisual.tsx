@@ -468,8 +468,8 @@ export function BankCardVisual({
                   e.stopPropagation();
                   onCashSubtract();
                 }}
-                title="Subtrair dinheiro da carteira"
-                aria-label="Subtrair dinheiro"
+                title="Tirar dinheiro da carteira"
+                aria-label="Tirar dinheiro da carteira"
                 className="h-7 px-2.5 rounded-full bg-white/14 hover:bg-red-500/35 text-white text-[11.5px] font-semibold inline-flex items-center gap-1 backdrop-blur-xs transition-colors cursor-pointer"
               >
                 <Minus className="w-3 h-3" strokeWidth={2.6} />
@@ -483,8 +483,8 @@ export function BankCardVisual({
                   e.stopPropagation();
                   onCashAdd();
                 }}
-                title="Adicionar dinheiro à carteira"
-                aria-label="Adicionar dinheiro"
+                title="Por dinheiro na carteira"
+                aria-label="Por dinheiro na carteira"
                 className="h-7 px-2.5 rounded-full bg-white/14 hover:bg-emerald-500/35 text-white text-[11.5px] font-semibold inline-flex items-center gap-1 backdrop-blur-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3 h-3" strokeWidth={2.6} />
