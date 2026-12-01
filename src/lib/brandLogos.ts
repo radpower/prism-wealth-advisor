@@ -6,8 +6,15 @@ export interface BrandMatch {
   monogram: string;
   /** Slug oficial em simpleicons.org para SVG vetorial nítido */
   simpleIconSlug?: string;
-  /** Fundo escuro especial para logos que brilham melhor em preto (ex: Netflix) */
+  /** Cor opcional do SVG no simpleicons (ex: #FFFFFF em fundos escuros) */
+  svgColor?: string;
+  /** Fundo escuro especial para logos que brilham melhor em preto (ex: Netflix, Uber, Apple) */
   darkBadgeBg?: boolean;
+}
+
+export interface BrandLogoCandidate {
+  url: string;
+  kind: 'svg' | 'favicon';
 }
 
 interface BrandRule extends BrandMatch {
@@ -88,8 +95,10 @@ const BRAND_RULES: BrandRule[] = [
     label: 'Apple',
     domain: 'apple.com',
     color: '#1D1D1F',
-    monogram: '',
+    monogram: 'A',
     simpleIconSlug: 'apple',
+    svgColor: '#FFFFFF',
+    darkBadgeBg: true,
     keywords: ['apple tv', 'apple music', 'apple one', 'applecare', 'apple'],
   },
   {
@@ -107,6 +116,8 @@ const BRAND_RULES: BrandRule[] = [
     color: '#0C161C',
     monogram: 'DZ',
     simpleIconSlug: 'dazn',
+    svgColor: '#FFFFFF',
+    darkBadgeBg: true,
     keywords: ['dazn', 'eleven sports', 'eleven'],
   },
   {
@@ -204,6 +215,8 @@ const BRAND_RULES: BrandRule[] = [
     color: '#1B2838',
     monogram: 'ST',
     simpleIconSlug: 'steam',
+    svgColor: '#FFFFFF',
+    darkBadgeBg: true,
     keywords: ['steam'],
   },
   {
@@ -254,9 +267,11 @@ const BRAND_RULES: BrandRule[] = [
     id: 'uber',
     label: 'Uber',
     domain: 'uber.com',
-    color: '#000000',
+    color: '#111111',
     monogram: 'U',
     simpleIconSlug: 'uber',
+    svgColor: '#FFFFFF',
+    darkBadgeBg: true,
     keywords: ['uber', 'uber one'],
   },
   {
@@ -305,7 +320,7 @@ const BRAND_RULES: BrandRule[] = [
   {
     id: 'mercadona',
     label: 'Mercadona',
-    domain: 'mercadona.pt',
+    domain: 'mercadona.es',
     color: '#00A651',
     monogram: 'MC',
     keywords: ['mercadona'],
@@ -367,9 +382,8 @@ const BRAND_RULES: BrandRule[] = [
     id: 'iqos',
     label: 'IQOS',
     domain: 'iqos.com',
-    color: '#00D1D2',
+    color: '#00A5B5',
     monogram: 'IQ',
-    darkBadgeBg: true,
     keywords: ['iqos', 'terea', 'heets'],
   },
   {
@@ -436,6 +450,8 @@ const BRAND_RULES: BrandRule[] = [
     color: '#111111',
     monogram: 'Z',
     simpleIconSlug: 'zara',
+    svgColor: '#FFFFFF',
+    darkBadgeBg: true,
     keywords: ['zara'],
   },
   {
@@ -527,7 +543,6 @@ const BRAND_RULES: BrandRule[] = [
     domain: 'starlink.com',
     color: '#111111',
     monogram: 'SL',
-    simpleIconSlug: 'starlink',
     keywords: ['starlink'],
   },
 
@@ -743,6 +758,8 @@ const BRAND_RULES: BrandRule[] = [
     color: '#191C1F',
     monogram: 'R',
     simpleIconSlug: 'revolut',
+    svgColor: '#FFFFFF',
+    darkBadgeBg: true,
     keywords: ['revolut'],
   },
 
@@ -808,14 +825,22 @@ export function detectBrandFromName(billName: string): BrandMatch | null {
 }
 
 /**
- * Devolve uma lista ordenada de URLs de logo oficial (SVG vetorial -> Favicon 128px).
+ * Devolve uma lista ordenada de candidatos de logo oficial (SVG vetorial -> Favicon 128px).
  */
-export function getBrandLogoCandidates(brand: BrandMatch): string[] {
-  const urls: string[] = [];
+export function getBrandLogoCandidates(brand: BrandMatch): BrandLogoCandidate[] {
+  const list: BrandLogoCandidate[] = [];
   if (brand.simpleIconSlug) {
-    const hex = brand.color.replace('#', '');
-    urls.push(`https://cdn.simpleicons.org/${encodeURIComponent(brand.simpleIconSlug)}/${hex}`);
+    const hex = (brand.svgColor || brand.color).replace('#', '');
+    list.push({
+      url: `https://cdn.simpleicons.org/${encodeURIComponent(brand.simpleIconSlug)}/${hex}`,
+      kind: 'svg',
+    });
   }
-  urls.push(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(brand.domain)}&sz=128`);
-  return urls;
+  if (brand.domain) {
+    list.push({
+      url: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(brand.domain)}&sz=128`,
+      kind: 'favicon',
+    });
+  }
+  return list;
 }

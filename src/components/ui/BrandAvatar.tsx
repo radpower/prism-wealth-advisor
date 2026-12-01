@@ -18,65 +18,90 @@ export function BrandAvatar({
   const brand = useMemo(() => detectBrandFromName(billName), [billName]);
   const candidates = useMemo(() => (brand ? getBrandLogoCandidates(brand) : []), [brand]);
   const [candidateIdx, setCandidateIdx] = useState(0);
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   useEffect(() => {
     setCandidateIdx(0);
+    setImgLoaded(false);
   }, [brand?.id]);
 
-  const dimClass = size === 'sm' ? 'w-7 h-7 rounded-lg' : 'w-10 h-10 rounded-[13px]';
-  const imgClass = size === 'sm' ? 'w-4.5 h-4.5' : 'w-6 h-6';
-  const iconClass = size === 'sm' ? 'w-3.5 h-3.5' : 'w-4.5 h-4.5';
+  const dimClass = size === 'sm' ? 'w-8 h-8 rounded-[10px]' : 'w-10 h-10 rounded-[13px]';
+  const iconClass = size === 'sm' ? 'w-4 h-4' : 'w-4.5 h-4.5';
 
   if (brand) {
-    const activeUrl = candidates[candidateIdx];
-    if (activeUrl) {
-      const badgeBg = brand.darkBadgeBg ? '#141416' : '#FFFFFF';
-      return (
-        <span
-          title={brand.label}
-          className={`${dimClass} shrink-0 flex items-center justify-center overflow-hidden border border-black/[0.08] dark:border-white/15 shadow-xs`}
-          style={{ backgroundColor: badgeBg }}
-        >
-          <img
-            src={activeUrl}
-            alt={brand.label}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onLoad={(e) => {
-              // O serviço de favicons da Google devolve um globo genérico de 16x16 quando não encontra ícone:
-              // rejeita imagens <= 16px para cair no badge limpo da marca!
-              if (
-                activeUrl.includes('google.com/s2/favicons') &&
-                e.currentTarget.naturalWidth <= 16 &&
-                e.currentTarget.naturalHeight <= 16
-              ) {
-                setCandidateIdx((i) => i + 1);
-              }
-            }}
-            onError={() => setCandidateIdx((i) => i + 1)}
-            className={`${imgClass} object-contain`}
-          />
-        </span>
-      );
-    }
+    const active = candidates[candidateIdx];
+    const badgeBg =
+      active?.kind === 'svg' && brand.darkBadgeBg
+        ? '#141418'
+        : '#FFFFFF';
 
-    // Fallback elegante se estiver 100% offline e sem cache
+    const imgPaddingClass =
+      active?.kind === 'svg'
+        ? size === 'sm'
+          ? 'p-1.5'
+          : 'p-2'
+        : size === 'sm'
+        ? 'p-1'
+        : 'p-1.5';
+
     return (
       <span
         title={brand.label}
-        className={`${dimClass} shrink-0 flex items-center justify-center font-bold text-white shadow-xs ${
-          size === 'sm' ? 'text-[10px]' : 'text-[12px]'
-        }`}
-        style={{ backgroundColor: brand.color }}
+        className={`relative ${dimClass} aspect-square shrink-0 inline-flex items-center justify-center overflow-hidden border border-black/[0.08] dark:border-white/15 shadow-xs select-none`}
+        style={{
+          backgroundColor: imgLoaded && active ? badgeBg : brand.color,
+        }}
       >
-        {brand.monogram}
+        {/* Monograma nítido sempre visível enquanto carrega ou caso a imagem falhe */}
+        <span
+          aria-hidden={imgLoaded && Boolean(active)}
+          className={`font-bold text-white leading-none tracking-tight transition-opacity duration-150 ${
+            size === 'sm' ? 'text-[10.5px]' : 'text-[12px]'
+          } ${imgLoaded && active ? 'opacity-0' : 'opacity-100'}`}
+        >
+          {brand.monogram}
+        </span>
+
+        {active && (
+          <img
+            key={active.url}
+            src={active.url}
+            alt={brand.label}
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onLoad={(e) => {
+              const nw = e.currentTarget.naturalWidth;
+              const nh = e.currentTarget.naturalHeight;
+              // Rejeita favicons minúsculos/genéricos (<= 24px como globo Google 16px ou ícones desfocados)
+              if (active.kind === 'favicon' && (nw <= 24 || nh <= 24)) {
+                setImgLoaded(false);
+                setCandidateIdx((i) => i + 1);
+                return;
+              }
+              if (nw === 0 || nh === 0) {
+                setImgLoaded(false);
+                setCandidateIdx((i) => i + 1);
+                return;
+              }
+              setImgLoaded(true);
+            }}
+            onError={() => {
+              setImgLoaded(false);
+              setCandidateIdx((i) => i + 1);
+            }}
+            className={`absolute inset-0 w-full h-full ${imgPaddingClass} object-contain transition-opacity duration-150 ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
       </span>
     );
   }
 
   return (
     <span
-      className={`${dimClass} shrink-0 flex items-center justify-center`}
+      className={`${dimClass} aspect-square shrink-0 inline-flex items-center justify-center`}
       style={{
         backgroundColor: `${categoryColor}1A`,
         color: categoryColor,

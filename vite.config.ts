@@ -84,16 +84,16 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/\.well-known\//, /^\/assets\//, /^\/__\//],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/(cdn\.simpleicons\.org|www\.google\.com\/s2\/favicons|t\d\.gstatic\.com\/faviconV2)/i,
-            handler: 'CacheFirst',
+            urlPattern: /^https:\/\/cdn\.simpleicons\.org\//i,
+            handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'brand-logos-cache-v2',
+              cacheName: 'brand-logos-cache-v3',
               expiration: {
                 maxEntries: 120,
                 maxAgeSeconds: 60 * 60 * 24 * 30, // 30 dias
               },
               cacheableResponse: {
-                statuses: [0, 200],
+                statuses: [200],
               },
             },
           },
