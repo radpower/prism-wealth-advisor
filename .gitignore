@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-ssr
+dev-dist
+.firebase
+*.local
+.env
+.env.local
+.firebaserc
+tsconfig.tsbuildinfo
+.DS_Store
+Thumbs.db

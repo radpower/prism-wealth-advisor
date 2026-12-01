@@ -1,0 +1,796 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #F5F5F7;
+    --bg-card: #FFFFFF;
+    --surface-panel: #F4F4F6;
+    --surface-tile: #F5F5F7;
+    --surface-tile-hover: #EAEAEF;
+    --surface-elevated: #FFFFFF;
+    --surface-input: #F3F3F6;
+    --surface-pill-bar: rgba(0, 0, 0, 0.05);
+    --surface-pill-active: #FFFFFF;
+    --border-subtle: rgba(0, 0, 0, 0.065);
+    --border-strong: rgba(0, 0, 0, 0.11);
+    --text-primary: #1D1D1F;
+    --text-secondary: #6E6E73;
+    --text-muted: #86868B;
+    --accent: #0071E3;
+    --accent-hover: #0077ED;
+    --success: #28A745;
+    --warning: #D97706;
+    --danger: #DC2626;
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg-canvas: #0A0A0D;
+    --bg-card: #151519;
+    --surface-panel: rgba(255, 255, 255, 0.045);
+    --surface-tile: rgba(255, 255, 255, 0.04);
+    --surface-tile-hover: rgba(255, 255, 255, 0.08);
+    --surface-elevated: #1E1E24;
+    --surface-input: #1E1E24;
+    --surface-pill-bar: rgba(255, 255, 255, 0.07);
+    --surface-pill-active: #2A2A32;
+    --border-subtle: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text-primary: #F5F5F7;
+    --text-secondary: #A1A1AA;
+    --text-muted: #8E8E98;
+    --accent: #0A84FF;
+    --accent-hover: #3399FF;
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .tabular-nums {
+    font-family: "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "cv02" 1, "cv03" 1, "cv04" 1;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(60% 32% at 50% 0%, rgba(0, 113, 227, 0.055) 0%, transparent 72%);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(65% 36% at 50% 0%, rgba(10, 132, 255, 0.12) 0%, transparent 70%),
+      radial-gradient(45% 28% at 92% 8%, rgba(99, 102, 241, 0.09) 0%, transparent 62%);
+  }
+}
+
+/* ==========================================================================
+   Semantic Surfaces — Garantem contraste perfeito em Modo Claro e Escuro
+   ========================================================================== */
+.surface-panel {
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-tile {
+  background-color: var(--surface-tile);
+  border: 1px solid var(--border-subtle);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.surface-tile:hover {
+  background-color: var(--surface-tile-hover);
+  border-color: var(--border-strong);
+}
+
+.surface-elevated {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-input {
+  background-color: var(--surface-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.surface-input::placeholder {
+  color: var(--text-muted);
+}
+
+.surface-input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.18);
+}
+
+.surface-pill-bar {
+  background-color: var(--surface-pill-bar);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-pill-active {
+  background-color: var(--surface-pill-active);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Semantic Tinted Badges & Soft Actions (contraste WCAG AA/AAA em claro e escuro) */
+.tint-blue {
+  background-color: rgba(0, 113, 227, 0.1);
+  color: #0066CC;
+  border: 1px solid rgba(0, 113, 227, 0.2);
+}
+.dark .tint-blue {
+  background-color: rgba(10, 132, 255, 0.16);
+  color: #60A5FA;
+  border-color: rgba(10, 132, 255, 0.3);
+}
+
+.tint-indigo {
+  background-color: rgba(99, 102, 241, 0.1);
+  color: #4338CA;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+.dark .tint-indigo {
+  background-color: rgba(99, 102, 241, 0.18);
+  color: #A5B4FC;
+  border-color: rgba(129, 140, 248, 0.32);
+}
+
+.tint-emerald {
+  background-color: rgba(16, 185, 129, 0.11);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.24);
+}
+.dark .tint-emerald {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #6EE7B7;
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+.tint-amber {
+  background-color: rgba(245, 158, 11, 0.12);
+  color: #92400E;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+.dark .tint-amber {
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #FCD34D;
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+.tint-red {
+  background-color: rgba(239, 68, 68, 0.11);
+  color: #B91C1C;
+  border: 1px solid rgba(239, 68, 68, 0.24);
+}
+.dark .tint-red {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #FCA5A5;
+  border-color: rgba(248, 113, 113, 0.32);
+}
+
+.tint-pink {
+  background-color: rgba(236, 72, 153, 0.11);
+  color: #BE185D;
+  border: 1px solid rgba(236, 72, 153, 0.22);
+}
+.dark .tint-pink {
+  background-color: rgba(236, 72, 153, 0.18);
+  color: #F9A8D4;
+  border-color: rgba(244, 114, 182, 0.32);
+}
+
+/* Scrollbar subtil estilo macOS */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Micro-animações fluidas estilo Apple / iOS Spring */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes popCheck {
+  0% { transform: scale(0.72); }
+  50% { transform: scale(1.18); }
+  75% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+@keyframes tabEnterFromRight {
+  0% {
+    opacity: 0.72;
+    transform: translateX(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tabEnterFromLeft {
+  0% {
+    opacity: 0.72;
+    transform: translateX(-12px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes subTabEnter {
+  0% {
+    opacity: 0.78;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pinUnlockExit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+    filter: blur(18px);
+  }
+}
+
+@keyframes dashboardReveal {
+  0% {
+    opacity: 0.4;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cardStaggerIn {
+  0% {
+    opacity: 0.7;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-8px); }
+  36% { transform: translateX(7px); }
+  54% { transform: translateX(-5px); }
+  72% { transform: translateX(4px); }
+}
+
+@keyframes radarSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-shake {
+  animation: shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-radar-spin {
+  animation: radarSpin 8s linear infinite;
+}
+
+.animate-tab-right {
+  animation: tabEnterFromRight 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-tab-left {
+  animation: tabEnterFromLeft 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-subtab {
+  animation: subTabEnter 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-pin-unlock-exit {
+  animation: pinUnlockExit 420ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.animate-dashboard-reveal {
+  animation: dashboardReveal 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Cascata suave nos cartões filhos */
+.stagger-children > * {
+  animation: cardStaggerIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 15ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 45ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 75ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 105ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 135ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 165ms; }
+
+/* Em ecrãs mobile (iOS WebKit/PWA), evita animações transform em contentores altos
+   para impedir falhas de compositor GPU (ecrã vazio ao trocar de aba) */
+@media (max-width: 768px) {
+  .animate-tab-right,
+  .animate-tab-left,
+  .animate-subtab,
+  .stagger-children > * {
+    animation: none !important;
+  }
+}
+
+/* Feedback tátil universal em botões e cartões interativos */
+button:not(:disabled) {
+  transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.apple-card {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 240ms ease;
+}
+
+/* Foco acessível estilo macOS (só aparece em navegação por teclado) */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Animações de saída de Modais */
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes slideDownOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+}
+
+@keyframes sheetDownOut {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+.animate-fade-out {
+  animation: fadeOut 180ms ease forwards;
+}
+
+.animate-slide-down-out {
+  animation: slideDownOut 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-sheet-down-out {
+  animation: sheetDownOut 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* Skeleton Shimmer profissional */
+@keyframes shimmerSlide {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(128, 128, 140, 0.08) 25%,
+    rgba(128, 128, 140, 0.18) 50%,
+    rgba(128, 128, 140, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSlide 1.5s ease-in-out infinite;
+}
+
+/* Flash subtil nos números animados ao subir/descer */
+@keyframes numberFlashUp {
+  0% { color: #34D399; }
+  100% { color: inherit; }
+}
+
+@keyframes numberFlashDown {
+  0% { color: #FBBF24; }
+  100% { color: inherit; }
+}
+
+.animate-num-up {
+  animation: numberFlashUp 650ms ease-out;
+}
+
+.animate-num-down {
+  animation: numberFlashDown 650ms ease-out;
+}
+
+/* Indicador deslizante físico (Sliding Spring Pill) */
+.sliding-pill-indicator {
+  transition:
+    transform 340ms cubic-bezier(0.34, 1.38, 0.64, 1),
+    width 340ms cubic-bezier(0.34, 1.38, 0.64, 1),
+    opacity 180ms ease;
+  will-change: transform, width;
+}
+
+/* Spotlight subtil nos cartões interativos */
+.spotlight-tile {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(10, 132, 255, 0.13),
+    transparent 70%
+  );
+  transition: opacity 240ms ease;
+}
+
+.spotlight-tile:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Cartões bancários estilo Apple Wallet */
+.bank-card-3d {
+  box-shadow:
+    0 10px 26px -12px rgba(0, 0, 0, 0.42),
+    0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bank-card-3d:hover {
+  transform: translateY(-3px) scale(1.012);
+  box-shadow:
+    0 18px 36px -14px rgba(0, 0, 0, 0.55),
+    0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+.bank-card-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 46%,
+    rgba(255, 255, 255, 0.04) 54%,
+    transparent 75%
+  );
+  transform: translateX(-100%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bank-card-3d:hover .bank-card-sheen {
+  transform: translateX(100%);
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-up {
+  animation: slideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sheet-up {
+  animation: sheetUp 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.animate-pop-check {
+  animation: popCheck 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.apple-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(0, 0, 0, 0.055);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -12px rgba(0, 0, 0, 0.06);
+}
+
+.hero-card {
+  background:
+    radial-gradient(110% 90% at 95% 0%, rgba(0, 113, 227, 0.09) 0%, transparent 58%),
+    radial-gradient(80% 70% at 5% 100%, rgba(52, 199, 89, 0.07) 0%, transparent 55%),
+    rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03), 0 16px 36px -18px rgba(0, 113, 227, 0.14);
+}
+
+.apple-glass {
+  background: rgba(245, 245, 247, 0.8);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* ==========================================================================
+   Modo Privacidade (👁️ desfoca todos os valores monetários com 1 clique)
+   ========================================================================== */
+.money-sensitive {
+  transition: filter 200ms ease, opacity 200ms ease;
+}
+
+html.privacy-mode .money-sensitive {
+  filter: blur(8px);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Apple Dark Mode — Superfícies, textos, bordas e badges (rede de segurança)
+   ========================================================================== */
+.dark .apple-card {
+  background: rgba(21, 21, 25, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    0 2px 6px rgba(0, 0, 0, 0.38),
+    0 14px 30px -14px rgba(0, 0, 0, 0.65);
+}
+
+.dark .hero-card {
+  background:
+    radial-gradient(95% 85% at 96% 0%, rgba(10, 132, 255, 0.18) 0%, transparent 56%),
+    radial-gradient(75% 65% at 6% 100%, rgba(48, 209, 88, 0.12) 0%, transparent 54%),
+    rgba(21, 21, 25, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+}
+
+.dark .apple-glass {
+  background: rgba(12, 12, 16, 0.84);
+  border-color: rgba(255, 255, 255, 0.085);
+}
+
+/* Catch-all seguro para qualquer variante de opacidade de bg-[#F5F5F7] */
+.dark [class*="bg-[#F5F5F7]"],
+.dark .bg-\[\#F2F2F7\] {
+  background-color: #232329 !important;
+}
+
+.dark .bg-white,
+.dark .bg-white\/80 {
+  background-color: #1A1A20 !important;
+}
+
+.dark .hover\:bg-white:hover,
+.dark .hover\:bg-\[\#FAFAFC\]:hover {
+  background-color: #2A2A32 !important;
+}
+
+.dark .hover\:bg-\[\#F5F5F7\]:hover,
+.dark .hover\:bg-\[\#E8E8ED\]:hover,
+.dark .hover\:bg-\[\#ECECF0\]:hover {
+  background-color: #32323B !important;
+}
+
+.dark .focus\:bg-white:focus {
+  background-color: #1E1E24 !important;
+}
+
+.dark .bg-black\/\[0\.045\],
+.dark .bg-black\/\[0\.05\],
+.dark .bg-black\/\[0\.07\],
+.dark .bg-black\/\[0\.08\] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark .bg-black\/\[0\.04\] {
+  background-color: rgba(255, 255, 255, 0.055) !important;
+}
+
+.dark .text-\[\#1D1D1F\] {
+  color: #F5F5F7 !important;
+}
+
+.dark .text-\[\#6E6E73\] {
+  color: #A1A1AA !important;
+}
+
+.dark .text-\[\#86868B\] {
+  color: #8E8E98 !important;
+}
+
+.dark .border-black\/\[0\.06\],
+.dark .border-black\/\[0\.05\],
+.dark .border-black\/\[0\.07\],
+.dark .border-black\/\[0\.045\],
+.dark .border-black\/5,
+.dark .border-black\/8,
+.dark .border-black\/10,
+.dark .border-black\/15 {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Badges e estados semânticos no Dark Mode (sem colidir com -500!) */
+.dark .bg-emerald-50,
+.dark .bg-emerald-50\/70,
+.dark .bg-emerald-50\/75,
+.dark .bg-emerald-50\/80,
+.dark .bg-emerald-100,
+.dark .hover\:bg-emerald-100:hover,
+.dark .hover\:bg-emerald-100\/70:hover {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+}
+.dark .text-emerald-700,
+.dark .text-emerald-800,
+.dark .text-emerald-950 {
+  color: #6EE7B7 !important;
+}
+.dark .border-emerald-200\/70 {
+  border-color: rgba(52, 211, 153, 0.3) !important;
+}
+
+.dark .bg-amber-50,
+.dark .bg-amber-50\/70,
+.dark .bg-amber-50\/75,
+.dark .bg-amber-50\/80,
+.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+.dark .text-amber-700,
+.dark .text-amber-700\/80,
+.dark .text-amber-800,
+.dark .text-amber-900,
+.dark .text-amber-950 {
+  color: #FCD34D !important;
+}
+.dark .border-amber-200\/80,
+.dark .border-amber-200\/70,
+.dark .border-amber-200\/60,
+.dark .border-amber-300\/80 {
+  border-color: rgba(251, 191, 36, 0.35) !important;
+}
+.dark .ring-amber-200\/80 {
+  --tw-ring-color: rgba(251, 191, 36, 0.35) !important;
+}
+
+.dark .bg-red-50,
+.dark .bg-red-50\/70,
+.dark .bg-red-50\/75,
+.dark .bg-red-50\/80,
+.dark .hover\:bg-red-50:hover {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+}
+.dark .hover\:bg-red-100:hover {
+  background-color: rgba(239, 68, 68, 0.25) !important;
+}
+.dark .text-red-600,
+.dark .text-red-700 {
+  color: #FCA5A5 !important;
+}
+.dark .border-red-200\/70,
+.dark .border-red-300\/80,
+.dark .border-red-100 {
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+.dark .ring-red-200\/80 {
+  --tw-ring-color: rgba(248, 113, 113, 0.4) !important;
+}
+
+.dark .bg-indigo-50,
+.dark .bg-indigo-50\/70,
+.dark .bg-indigo-50\/80,
+.dark .hover\:bg-indigo-100:hover {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+}
+.dark .text-indigo-700 {
+  color: #A5B4FC !important;
+}
+
+/* Botões ativos escuros invertem para claro no Dark Mode */
+.dark .bg-\[\#1D1D1F\] {
+  background-color: #F5F5F7 !important;
+  color: #1D1D1F !important;
+}
+
+.dark .decoration-black\/20 {
+  text-decoration-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* ==========================================================================
+   Modo Texto Grande (Conforto Visual por Dispositivo)
+   ========================================================================== */
+html.large-text {
+  font-size: 112.5%;
+}
+
+html.large-text body {
+  zoom: 1.09;
+}
+
+@supports (-moz-appearance: none) {
+  html.large-text body {
+    zoom: 1;
+  }
+  html.large-text {
+    font-size: 118%;
+  }
+}

@@ -1,0 +1,1803 @@
+rules_version = '2';
+
+// =============================================================================
+// Assumed Data Model — Radar de Contas (Modo Pessoal v2.0 + Compatibilidade Familiar)
+// =============================================================================
+//
+// Collection: households
+// Document ID: auto-generated householdId
+// Fields:
+//   - name: string (required, 1..80 chars)
+//   - currency: string (required, immutable, literal 'EUR')
+//   - monthlyBudget: int | float | null (optional, 0..1000000, nullable)
+//   - memberUids: list<string> (required, 1..5 UIDs, each 1..128 chars)
+//   - invitedEmails: list<string> (required, 0..5 lowercase emails, each 3..254 chars)
+//   - members: map<uid, HouseholdMember> (required, 1..5 entries, keys subset of memberUids)
+//       - displayName: string (required, 1..80 chars)
+//       - email: string (required, 0..254 chars)
+//       - role: string (required, 'owner' | 'member'; immutable after join)
+//       - joinedAt: timestamp | ISO string (required, immutable after join)
+//   - combinedView: map | null (optional, bilateral 24h consent state for reading private spaces)
+//       - approvals: map<uid, bool> (required, 0..5 entries, keys subset of memberUids)
+//       - requestedBy: string | null (required key, null or member UID)
+//       - expiresAt: timestamp | null (required key; max request.time + 25h when activated)
+//       - updatedAt: timestamp (required, == request.time when combinedView is modified)
+//   - createdAt: timestamp (optional on legacy docs, == request.time on create, immutable)
+//   - updatedAt: timestamp (optional on legacy docs, == request.time on write)
+//
+// Subcollection: households/{householdId}/categories
+// Document ID: auto-generated categoryId
+// Fields:
+//   - name: string (required, 1..50 chars)
+//   - icon: string (required, 1..40 chars)
+//   - color: string (required, hex #RRGGBB)
+//   - sortOrder: int (required, 0..10000)
+//   - isDefault: bool (required)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/bills
+// Document ID: auto-generated billId
+// Fields:
+//   - name: string (required, 1..100 chars)
+//   - categoryId: string (required, 1..80 chars)
+//   - amount: int | float (required, 0..1000000)
+//   - isVariable: bool (required)
+//   - isDirectDebit: bool (optional)
+//   - paymentReference: string (optional, 0..120 chars)
+//   - irsCategory: string (optional, 'none' | 'general' | 'health' | 'education' | 'housing' | 'iva_benefit' | 'elderly')
+//   - dueDay: int (required, 1..31)
+//   - frequency: string (required, 'once' | 'monthly' | 'bimonthly' | 'quarterly' | 'annual')
+//   - startMonth: string (required, YYYY-MM)
+//   - endMonth: string | null (required key, null or YYYY-MM)
+//   - isActive: bool (required)
+//   - notes: string (required key, 0..500 chars)
+//   - accountId: string | null (optional, null or 0..80 chars)
+//   - createdBy: string (required, 1..128 chars, == auth.uid on create, immutable on update)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/payments
+// Document ID: deterministic "{YYYY-MM}_{billId}"
+// Fields:
+//   - billId: string (required, 1..80 chars, immutable on update)
+//   - billNameSnapshot: string (required, 1..100 chars)
+//   - categoryIdSnapshot: string (required, 1..80 chars)
+//   - monthKey: string (required, YYYY-MM, immutable on update; paymentId == monthKey + '_' + billId)
+//   - status: string (required, 'paid' | 'pending')
+//   - expectedAmount: int | float (required, 0..1000000)
+//   - amountPaid: int | float (required, 0..1000000)
+//   - paidByUid: string | null (required key, null or 1..128 chars)
+//   - paidByName: string | null (required key, null or 1..80 chars)
+//   - paidAt: timestamp | null (required key)
+//   - receipt: map | null (required key; when non-null: receiptId, fileName, contentType,
+//       sizeBytes, optional encrypted: bool, uploadedByUid, uploadedAt)
+//   - notes: string (required key, 0..500 chars)
+//   - accountId: string | null (optional, null or 0..80 chars)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/receipts
+// Document ID: deterministic, equal to paymentId ("{YYYY-MM}_{billId}")
+// Security: All new writes (create & update) MUST be E2EE encrypted (AES-GCM 256-bit
+//   envelope starting with 'enc:v1:'). Read and delete remain allowed for household
+//   members so any pre-existing legacy receipts can still be viewed or cleaned up.
+// Fields (required on create & update):
+//   - paymentId: string (required, 1..128 chars, == receiptId, immutable on update)
+//   - monthKey: string (required, YYYY-MM, immutable on update)
+//   - fileName: string (required, 1..200 chars)
+//   - contentType: string (required, allowed image/* or application/pdf)
+//   - sizeBytes: int (required, 1..716800)
+//   - encrypted: bool (required, must be true)
+//   - payload: string (required, 21..990000 chars, prefix 'enc:v1:')
+//   - uploadedByUid: string (required, == request.auth.uid)
+//   - uploadedAt: timestamp | ISO string (required, <= 64 chars if string)
+//
+// Subcollections (Per-Member Private Spaces):
+//   - households/{householdId}/privateSpaces/{ownerUid}/bills/{billId}
+//   - households/{householdId}/privateSpaces/{ownerUid}/payments/{paymentId}
+//   - households/{householdId}/privateSpaces/{ownerUid}/receipts/{receiptId}
+// Same schemas as the household-level bills, payments, and E2EE receipts above.
+// Security:
+//   - Container document privateSpaces/{ownerUid}: all reads and writes denied.
+//   - Writes (create/update/delete): strictly restricted to request.auth.uid == ownerUid
+//     (and caller must be an active household member).
+//   - Reads: allowed to ownerUid (household member), OR to another household member
+//     ONLY while bilateral combinedView consent is active (all members approved and
+//     request.time < combinedView.expiresAt).
+//
+// Subcollection: households/{householdId}/quickTemplates
+// Document ID: auto-generated templateId
+// Fields:
+//   - name: string (required, 1..60 chars)
+//   - icon: string (required, 1..40 chars)
+//   - color: string (required, hex #RRGGBB)
+//   - categoryId: string (required key, 0..80 chars)
+//   - defaultAmount: int | float (required, 0..1000000)
+//   - isVariable: bool (required)
+//   - monthlyLimit: int | float | null (required key, null or > 0 and <= 1000000)
+//   - sortOrder: int (required, 0..10000)
+//   - accountId: string | null (optional, null or 0..80 chars)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/quickExpenses
+// Document ID: auto-generated expenseId
+// Fields:
+//   - templateId: string | null (required key, null or 1..80 chars)
+//   - name: string (required, 1..80 chars)
+//   - icon: string (required, 1..40 chars)
+//   - color: string (required, hex #RRGGBB)
+//   - categoryId: string (required key, 0..80 chars)
+//   - amount: int | float (required, > 0 and <= 1000000)
+//   - monthKey: string (required, YYYY-MM, immutable on update)
+//   - spentAt: timestamp (required)
+//   - notes: string (required key, 0..200 chars)
+//   - accountId: string | null (optional, null or 0..80 chars)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/savingsGoals
+// Document ID: auto-generated goalId
+// Fields:
+//   - name: string (required, 1..80 chars)
+//   - icon: string (required, 1..40 chars)
+//   - color: string (required, hex #RRGGBB)
+//   - targetAmount: int | float (required, > 0 and <= 1000000)
+//   - currentAmount: int | float (required, 0..1000000)
+//   - targetMonth: string | null (required key, null or YYYY-MM)
+//   - notes: string (required key, 0..300 chars)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/incomes
+// Document ID: auto-generated incomeId
+// Fields:
+//   - name: string (required, 1..80 chars)
+//   - amount: int | float (required, > 0 and <= 1000000)
+//   - isRecurring: bool (required)
+//   - monthKey: string (required, YYYY-MM)
+//   - endMonth: string | null (required key, null or YYYY-MM)
+//   - icon: string (required, 1..40 chars)
+//   - color: string (required, hex #RRGGBB)
+//   - notes: string (required key, 0..200 chars)
+//   - accountId: string | null (optional, null or 0..80 chars)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/splits
+// Document ID: auto-generated splitId
+// Fields:
+//   - personName: string (required, 1..60 chars)
+//   - reason: string (required, 1..120 chars)
+//   - amount: int | float (required, > 0 and <= 1000000)
+//   - direction: string (required, 'owed_to_me' | 'i_owe')
+//   - status: string (required, 'open' | 'settled')
+//   - settledAt: timestamp | null (required key)
+//   - notes: string (required key, 0..200 chars)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/bankAccounts
+// Document ID: auto-generated accountId
+// Fields:
+//   - name: string (required, 1..60 chars)
+//   - bankKey: string (required, 'novobanco' | 'cgd' | 'revolut' | 'millennium' | 'santander' | 'activobank' | 'moey' | 'cash' | 'other')
+//   - balance: int | float (required, -1000000..1000000)
+//   - colorFrom: string (required, hex #RRGGBB)
+//   - colorTo: string (required, hex #RRGGBB)
+//   - last4: string (required key, 0..4 chars)
+//   - sortOrder: int (required, 0..10000)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/calendarEvents
+// Document ID: auto-generated eventId
+// Fields:
+//   - title: string (required, 1..120 chars)
+//   - kind: string (required, 'uni_freq' | 'uni_exam' | 'uni_delivery' | 'health_consult' | 'health_exam' | 'personal' | 'other')
+//   - date: string (required, YYYY-MM-DD)
+//   - time: string (required key, '' or HH:MM)
+//   - location: string (required key, 0..100 chars)
+//   - course: string (required key, 0..80 chars)
+//   - weightPct: int | float | null (required key, null or 0..100)
+//   - studyStatus: string (required, 'todo' | 'reviewing' | 'done')
+//   - color: string (required, hex #RRGGBB)
+//   - notes: string (required key, 0..500 chars)
+//   - completed: bool (required)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/tasks
+// Document ID: auto-generated taskId
+// Fields:
+//   - title: string (required, 1..140 chars)
+//   - bucket: string (required, 'today' | 'week' | 'later')
+//   - priority: string (required, 'low' | 'medium' | 'high')
+//   - dueDate: string | null (required key, null or YYYY-MM-DD)
+//   - tag: string (required key, 0..40 chars)
+//   - completed: bool (required)
+//   - completedAt: timestamp | null (required key)
+//   - subtasks: list<map> (required, 0..20 items, each { id: 1..80 chars, title: 1..140 chars, done: bool })
+//   - notes: string (required key, 0..400 chars)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/healthEntries
+// Document ID: auto-generated entryId
+// Fields:
+//   - entryType: string (required, 'medication' | 'consult' | 'exam' | 'vaccine' | 'prescription')
+//   - title: string (required, 1..120 chars)
+//   - date: string | null (required key, null or YYYY-MM-DD)
+//   - dosage: string (required key, 0..80 chars)
+//   - schedule: string (required key, 0..80 chars)
+//   - doctorOrPlace: string (required key, 0..100 chars)
+//   - active: bool (required)
+//   - takenDates: list<string> (required, 0..60 YYYY-MM-DD entries)
+//   - cost: int | float | null (required key, null or 0..1000000)
+//   - notes: string (required key, 0..500 chars)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/habits
+// Document ID: auto-generated habitId
+// Fields:
+//   - name: string (required, 1..60 chars)
+//   - icon: string (required, 1..40 chars)
+//   - color: string (required, hex #RRGGBB)
+//   - targetPerWeek: int (required, 1..7)
+//   - completedDates: list<string> (required, 0..400 YYYY-MM-DD entries)
+//   - sortOrder: int (required, 0..10000)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/notes
+// Document ID: auto-generated noteId
+// Fields:
+//   - kind: string (required, 'note' | 'link')
+//   - title: string (required, 1..120 chars)
+//   - content: string (required key, 0..4000 chars)
+//   - url: string (required key, 0..500 chars)
+//   - tag: string (required key, 0..40 chars)
+//   - color: string (required, hex #RRGGBB)
+//   - pinned: bool (required)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/documents
+// Document ID: auto-generated docId
+// Fields:
+//   - title: string (required, 1..120 chars)
+//   - docType: string (required, 'id_card' | 'driving_license' | 'passport' | 'transport_pass' | 'car_insurance' | 'car_inspection' | 'warranty' | 'other')
+//   - expiryDate: string (required, YYYY-MM-DD)
+//   - referenceCode: string (required key, 0..80 chars)
+//   - provider: string (required key, 0..80 chars)
+//   - notes: string (required key, 0..400 chars)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// Subcollection: households/{householdId}/shoppingItems
+// Document ID: auto-generated itemId
+// Fields:
+//   - listKind: string (required, 'groceries' | 'wishlist')
+//   - title: string (required, 1..120 chars)
+//   - quantity: string (required key, 0..30 chars)
+//   - estimatedPrice: int | float | null (required key, null or 0..1000000)
+//   - url: string (required key, 0..500 chars, non-javascript/data/vbscript)
+//   - category: string (required key, 0..40 chars)
+//   - priority: string (required, 'low' | 'medium' | 'high')
+//   - checked: bool (required)
+//   - notes: string (required key, 0..300 chars)
+//   - createdAt: timestamp (optional, == request.time on create, immutable on update)
+//   - updatedAt: timestamp (optional, == request.time on write)
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Funções Auxiliares de Autenticação e Allowlist Opcional (Self-Hosting)
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Por omissão, qualquer utilizador autenticado neste projeto Firebase pode
+    // criar e aceder APENAS aos seus próprios agregados (request.auth.uid in memberUids),
+    // sem qualquer acesso cruzado entre contas.
+    //
+    // OPCIONAL (bloqueio estrito a conta única / lista fechada):
+    // Se fizeres self-hosting apenas para uso pessoal ou familiar fechado, podes
+    // restringir toda a base de dados a UID(s) específicos substituindo `[]` pela
+    // tua lista de Firebase Auth UIDs, por exemplo:
+    //   return ['COLOCA_AQUI_O_TEU_FIREBASE_UID'];
+    // ou para vários membros autorizados:
+    //   return ['UID_MEMBRO_1', 'UID_MEMBRO_2'];
+    function allowedFamilyUids() {
+      return [];
+    }
+
+    function isAllowedUser() {
+      return isSignedIn() && (
+        allowedFamilyUids().size() == 0 ||
+        request.auth.uid in allowedFamilyUids()
+      );
+    }
+
+    function householdPath(householdId) {
+      return /databases/$(database)/documents/households/$(householdId);
+    }
+
+    function isHouseholdMember(householdId) {
+      return isAllowedUser()
+        && exists(householdPath(householdId))
+        && request.auth.uid in get(householdPath(householdId)).data.memberUids;
+    }
+
+    function allMembersApproved(approvals, memberUids) {
+      return approvals is map
+        && memberUids is list
+        && memberUids.size() >= 2
+        && memberUids[0] in approvals
+        && approvals[memberUids[0]] == true
+        && memberUids[1] in approvals
+        && approvals[memberUids[1]] == true
+        && (memberUids.size() < 3 || (memberUids[2] in approvals && approvals[memberUids[2]] == true))
+        && (memberUids.size() < 4 || (memberUids[3] in approvals && approvals[memberUids[3]] == true))
+        && (memberUids.size() < 5 || (memberUids[4] in approvals && approvals[memberUids[4]] == true));
+    }
+
+    function isCombinedViewActive(householdId) {
+      let h = get(householdPath(householdId)).data;
+      return 'combinedView' in h
+        && h.combinedView is map
+        && 'expiresAt' in h.combinedView
+        && 'approvals' in h.combinedView
+        && h.combinedView.expiresAt is timestamp
+        && h.combinedView.expiresAt > request.time
+        && allMembersApproved(h.combinedView.approvals, h.memberUids);
+    }
+
+    // -------------------------------------------------------------------------
+    // Funções Auxiliares de Validação de Tipos, Limites e Imutabilidade
+    // -------------------------------------------------------------------------
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidMonthKey(value) {
+      return value is string && value.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+
+    function isValidDateKey(value) {
+      return value is string && value.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    function isValidHexColor(value) {
+      return value is string && value.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidSubtask(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'title', 'done'])
+        && item.keys().hasOnly(['id', 'title', 'done'])
+        && isNonEmptyString(item.id, 80)
+        && isNonEmptyString(item.title, 140)
+        && item.done is bool;
+    }
+
+    function isValidSubtasksList(listVal) {
+      return listVal is list
+        && listVal.size() <= 20
+        && (listVal.size() < 1 || isValidSubtask(listVal[0]))
+        && (listVal.size() < 2 || isValidSubtask(listVal[1]))
+        && (listVal.size() < 3 || isValidSubtask(listVal[2]))
+        && (listVal.size() < 4 || isValidSubtask(listVal[3]))
+        && (listVal.size() < 5 || isValidSubtask(listVal[4]))
+        && (listVal.size() < 6 || isValidSubtask(listVal[5]))
+        && (listVal.size() < 7 || isValidSubtask(listVal[6]))
+        && (listVal.size() < 8 || isValidSubtask(listVal[7]))
+        && (listVal.size() < 9 || isValidSubtask(listVal[8]))
+        && (listVal.size() < 10 || isValidSubtask(listVal[9]))
+        && (listVal.size() < 11 || isValidSubtask(listVal[10]))
+        && (listVal.size() < 12 || isValidSubtask(listVal[11]))
+        && (listVal.size() < 13 || isValidSubtask(listVal[12]))
+        && (listVal.size() < 14 || isValidSubtask(listVal[13]))
+        && (listVal.size() < 15 || isValidSubtask(listVal[14]))
+        && (listVal.size() < 16 || isValidSubtask(listVal[15]))
+        && (listVal.size() < 17 || isValidSubtask(listVal[16]))
+        && (listVal.size() < 18 || isValidSubtask(listVal[17]))
+        && (listVal.size() < 19 || isValidSubtask(listVal[18]))
+        && (listVal.size() < 20 || isValidSubtask(listVal[19]));
+    }
+
+    function isNonEmptyString(value, maxLen) {
+      return value is string && value.size() > 0 && value.size() <= maxLen;
+    }
+
+    function isOptionalString(value, maxLen) {
+      return value is string && value.size() <= maxLen;
+    }
+
+    function isValidAmount(value) {
+      return (value is int || value is float) && value >= 0 && value <= 1000000;
+    }
+
+    function isValidEmailEntry(value) {
+      return value is string && value.size() >= 3 && value.size() <= 254;
+    }
+
+    function isValidUidList(listVal) {
+      return listVal is list
+        && listVal.size() >= 1
+        && listVal.size() <= 5
+        && isNonEmptyString(listVal[0], 128)
+        && (listVal.size() < 2 || isNonEmptyString(listVal[1], 128))
+        && (listVal.size() < 3 || isNonEmptyString(listVal[2], 128))
+        && (listVal.size() < 4 || isNonEmptyString(listVal[3], 128))
+        && (listVal.size() < 5 || isNonEmptyString(listVal[4], 128));
+    }
+
+    function isValidInvitedEmailsList(listVal) {
+      return listVal is list
+        && listVal.size() <= 5
+        && (listVal.size() < 1 || isValidEmailEntry(listVal[0]))
+        && (listVal.size() < 2 || isValidEmailEntry(listVal[1]))
+        && (listVal.size() < 3 || isValidEmailEntry(listVal[2]))
+        && (listVal.size() < 4 || isValidEmailEntry(listVal[3]))
+        && (listVal.size() < 5 || isValidEmailEntry(listVal[4]));
+    }
+
+    function isAllowedReceiptContentType(value) {
+      return value in [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'image/heic',
+        'image/heif',
+        'application/pdf'
+      ];
+    }
+
+    function isValidReceiptTimestamp(value) {
+      return value is timestamp || isNonEmptyString(value, 64);
+    }
+
+    function isValidEncryptedReceiptPayload(payload) {
+      return payload is string
+        && payload.size() > 20
+        && payload.size() <= 990000
+        && payload[0:7] == 'enc:v1:';
+    }
+
+    // -------------------------------------------------------------------------
+    // Validadores de Domínio (invocados em create E update)
+    // -------------------------------------------------------------------------
+    function isValidHouseholdMember(member) {
+      return member is map
+        && member.keys().hasAll(['displayName', 'email', 'role', 'joinedAt'])
+        && member.keys().hasOnly(['displayName', 'email', 'role', 'joinedAt'])
+        && isNonEmptyString(member.displayName, 80)
+        && isOptionalString(member.email, 254)
+        && member.role in ['owner', 'member']
+        && isValidReceiptTimestamp(member.joinedAt);
+    }
+
+    function isValidCombinedView(cv, memberUids) {
+      return cv is map
+        && cv.keys().hasAll(['approvals', 'requestedBy', 'expiresAt', 'updatedAt'])
+        && cv.keys().hasOnly(['approvals', 'requestedBy', 'expiresAt', 'updatedAt'])
+        && cv.approvals is map
+        && cv.approvals.size() <= 5
+        && cv.approvals.keys().hasOnly(memberUids)
+        && (memberUids.size() < 1 || !(memberUids[0] in cv.approvals) || cv.approvals[memberUids[0]] is bool)
+        && (memberUids.size() < 2 || !(memberUids[1] in cv.approvals) || cv.approvals[memberUids[1]] is bool)
+        && (memberUids.size() < 3 || !(memberUids[2] in cv.approvals) || cv.approvals[memberUids[2]] is bool)
+        && (memberUids.size() < 4 || !(memberUids[3] in cv.approvals) || cv.approvals[memberUids[3]] is bool)
+        && (memberUids.size() < 5 || !(memberUids[4] in cv.approvals) || cv.approvals[memberUids[4]] is bool)
+        && (cv.requestedBy == null || (cv.requestedBy is string && cv.requestedBy in memberUids))
+        && (cv.expiresAt == null || cv.expiresAt is timestamp)
+        && cv.updatedAt is timestamp;
+    }
+
+    function isCombinedViewRevoke(newCv) {
+      return newCv.approvals.size() == 0
+        && newCv.requestedBy == null
+        && newCv.expiresAt == null;
+    }
+
+    function canStartFreshCombinedView(oldData) {
+      return !('combinedView' in oldData)
+        || oldData.combinedView == null
+        || (
+          oldData.combinedView is map
+          && (
+            !('approvals' in oldData.combinedView)
+            || !(oldData.combinedView.approvals is map)
+            || oldData.combinedView.approvals.size() == 0
+            || (
+              'expiresAt' in oldData.combinedView
+              && oldData.combinedView.expiresAt is timestamp
+              && oldData.combinedView.expiresAt <= request.time
+            )
+          )
+        );
+    }
+
+    function isCombinedViewFreshRequest(oldData, newCv) {
+      return canStartFreshCombinedView(oldData)
+        && newCv.approvals.size() == 1
+        && newCv.approvals.keys().hasOnly([request.auth.uid])
+        && request.auth.uid in newCv.approvals
+        && newCv.approvals[request.auth.uid] == true
+        && newCv.requestedBy == request.auth.uid
+        && newCv.expiresAt == null;
+    }
+
+    function isCombinedViewApprove(oldData, newCv, memberUids) {
+      return 'combinedView' in oldData
+        && oldData.combinedView is map
+        && 'approvals' in oldData.combinedView
+        && 'requestedBy' in oldData.combinedView
+        && 'expiresAt' in oldData.combinedView
+        && oldData.combinedView.approvals is map
+        && oldData.combinedView.approvals.size() >= 1
+        && !allMembersApproved(oldData.combinedView.approvals, memberUids)
+        && (
+          oldData.combinedView.expiresAt == null
+          || (
+            oldData.combinedView.expiresAt is timestamp
+            && oldData.combinedView.expiresAt > request.time
+            && (
+              !(request.auth.uid in oldData.combinedView.approvals)
+              || oldData.combinedView.approvals[request.auth.uid] != true
+            )
+          )
+        )
+        && newCv.approvals.diff(oldData.combinedView.approvals).affectedKeys()
+             .hasOnly([request.auth.uid])
+        && request.auth.uid in newCv.approvals
+        && newCv.approvals[request.auth.uid] == true
+        && newCv.requestedBy == oldData.combinedView.requestedBy
+        && (
+          (
+            allMembersApproved(newCv.approvals, memberUids)
+            && newCv.expiresAt is timestamp
+            && newCv.expiresAt > request.time
+            && newCv.expiresAt <= request.time + duration.value(25, 'h')
+          ) || (
+            !allMembersApproved(newCv.approvals, memberUids)
+            && newCv.expiresAt == null
+          )
+        );
+    }
+
+    function isValidCombinedViewTransition(oldData, newData) {
+      return 'combinedView' in newData
+        && newData.combinedView is map
+        && newData.combinedView.updatedAt == request.time
+        && (
+          isCombinedViewRevoke(newData.combinedView)
+          || isCombinedViewFreshRequest(oldData, newData.combinedView)
+          || isCombinedViewApprove(oldData, newData.combinedView, oldData.memberUids)
+        );
+    }
+
+    function isValidHousehold(data) {
+      return data.keys().hasAll([
+          'name',
+          'currency',
+          'memberUids',
+          'invitedEmails',
+          'members'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'currency',
+          'monthlyBudget',
+          'memberUids',
+          'invitedEmails',
+          'members',
+          'combinedView',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.name, 80)
+        && data.currency == 'EUR'
+        && (
+          !('monthlyBudget' in data)
+          || data.monthlyBudget == null
+          || isValidAmount(data.monthlyBudget)
+        )
+        && isValidUidList(data.memberUids)
+        && isValidInvitedEmailsList(data.invitedEmails)
+        && data.members is map
+        && data.members.size() <= 5
+        && data.members.keys().hasOnly(data.memberUids)
+        && (
+          !('combinedView' in data)
+          || data.combinedView == null
+          || isValidCombinedView(data.combinedView, data.memberUids)
+        )
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll([
+          'name',
+          'icon',
+          'color',
+          'sortOrder',
+          'isDefault'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'icon',
+          'color',
+          'sortOrder',
+          'isDefault',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.name, 50)
+        && isNonEmptyString(data.icon, 40)
+        && data.color is string
+        && data.color.matches('^#[0-9A-Fa-f]{6}$')
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 10000
+        && data.isDefault is bool
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidBill(data) {
+      return data.keys().hasAll([
+          'name',
+          'categoryId',
+          'amount',
+          'isVariable',
+          'dueDay',
+          'frequency',
+          'startMonth',
+          'endMonth',
+          'isActive',
+          'notes',
+          'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'categoryId',
+          'amount',
+          'isVariable',
+          'isDirectDebit',
+          'paymentReference',
+          'irsCategory',
+          'dueDay',
+          'frequency',
+          'startMonth',
+          'endMonth',
+          'isActive',
+          'notes',
+          'accountId',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.name, 100)
+        && isNonEmptyString(data.categoryId, 80)
+        && isValidAmount(data.amount)
+        && data.isVariable is bool
+        && (!('isDirectDebit' in data) || data.isDirectDebit is bool)
+        && (!('paymentReference' in data) || isOptionalString(data.paymentReference, 120))
+        && (!('irsCategory' in data) || (data.irsCategory is string && data.irsCategory in ['none', 'general', 'health', 'education', 'housing', 'iva_benefit', 'elderly']))
+        && data.dueDay is int
+        && data.dueDay >= 1
+        && data.dueDay <= 31
+        && data.frequency in ['once', 'monthly', 'bimonthly', 'quarterly', 'annual']
+        && isValidMonthKey(data.startMonth)
+        && (data.endMonth == null || isValidMonthKey(data.endMonth))
+        && data.isActive is bool
+        && isOptionalString(data.notes, 500)
+        && (!('accountId' in data) || data.accountId == null || isOptionalString(data.accountId, 80))
+        && isNonEmptyString(data.createdBy, 128)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidPaymentReceipt(receipt, paymentId) {
+      return receipt is map
+        && receipt.keys().hasAll([
+          'receiptId',
+          'fileName',
+          'contentType',
+          'sizeBytes',
+          'uploadedByUid',
+          'uploadedAt'
+        ])
+        && receipt.keys().hasOnly([
+          'receiptId',
+          'fileName',
+          'contentType',
+          'sizeBytes',
+          'encrypted',
+          'uploadedByUid',
+          'uploadedAt'
+        ])
+        && receipt.receiptId is string
+        && receipt.receiptId == paymentId
+        && isNonEmptyString(receipt.fileName, 200)
+        && isAllowedReceiptContentType(receipt.contentType)
+        && receipt.sizeBytes is int
+        && receipt.sizeBytes > 0
+        && receipt.sizeBytes <= 716800
+        && (!('encrypted' in receipt) || receipt.encrypted is bool)
+        && isNonEmptyString(receipt.uploadedByUid, 128)
+        && isValidReceiptTimestamp(receipt.uploadedAt);
+    }
+
+    function isValidPayment(data, paymentId) {
+      return data.keys().hasAll([
+          'billId',
+          'billNameSnapshot',
+          'categoryIdSnapshot',
+          'monthKey',
+          'status',
+          'expectedAmount',
+          'amountPaid',
+          'paidByUid',
+          'paidByName',
+          'paidAt',
+          'receipt',
+          'notes'
+        ])
+        && data.keys().hasOnly([
+          'billId',
+          'billNameSnapshot',
+          'categoryIdSnapshot',
+          'monthKey',
+          'status',
+          'expectedAmount',
+          'amountPaid',
+          'paidByUid',
+          'paidByName',
+          'paidAt',
+          'receipt',
+          'notes',
+          'accountId',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.billId, 80)
+        && isNonEmptyString(data.billNameSnapshot, 100)
+        && isNonEmptyString(data.categoryIdSnapshot, 80)
+        && isValidMonthKey(data.monthKey)
+        && paymentId == data.monthKey + '_' + data.billId
+        && data.status in ['paid', 'pending']
+        && isValidAmount(data.expectedAmount)
+        && isValidAmount(data.amountPaid)
+        && (data.paidByUid == null || isNonEmptyString(data.paidByUid, 128))
+        && (data.paidByName == null || isNonEmptyString(data.paidByName, 80))
+        && (data.paidAt == null || data.paidAt is timestamp)
+        && (data.receipt == null || isValidPaymentReceipt(data.receipt, paymentId))
+        && isOptionalString(data.notes, 500)
+        && (!('accountId' in data) || data.accountId == null || isOptionalString(data.accountId, 80))
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidReceiptDocument(data, receiptId) {
+      return data.keys().hasAll([
+          'paymentId',
+          'monthKey',
+          'fileName',
+          'contentType',
+          'sizeBytes',
+          'encrypted',
+          'payload',
+          'uploadedByUid',
+          'uploadedAt'
+        ])
+        && data.keys().hasOnly([
+          'paymentId',
+          'monthKey',
+          'fileName',
+          'contentType',
+          'sizeBytes',
+          'encrypted',
+          'payload',
+          'uploadedByUid',
+          'uploadedAt'
+        ])
+        && isNonEmptyString(data.paymentId, 128)
+        && receiptId == data.paymentId
+        && isValidMonthKey(data.monthKey)
+        && isNonEmptyString(data.fileName, 200)
+        && isAllowedReceiptContentType(data.contentType)
+        && data.sizeBytes is int
+        && data.sizeBytes > 0
+        && data.sizeBytes <= 716800
+        && data.encrypted == true
+        && isValidEncryptedReceiptPayload(data.payload)
+        && data.uploadedByUid == request.auth.uid
+        && isValidReceiptTimestamp(data.uploadedAt);
+    }
+
+    function isValidQuickTemplate(data) {
+      return data.keys().hasAll([
+          'name',
+          'icon',
+          'color',
+          'categoryId',
+          'defaultAmount',
+          'isVariable',
+          'monthlyLimit',
+          'sortOrder'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'icon',
+          'color',
+          'categoryId',
+          'defaultAmount',
+          'isVariable',
+          'monthlyLimit',
+          'sortOrder',
+          'accountId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.name, 60)
+        && isNonEmptyString(data.icon, 40)
+        && data.color is string
+        && data.color.matches('^#[0-9A-Fa-f]{6}$')
+        && isOptionalString(data.categoryId, 80)
+        && isValidAmount(data.defaultAmount)
+        && data.isVariable is bool
+        && (
+          data.monthlyLimit == null
+          || ((data.monthlyLimit is int || data.monthlyLimit is float) && data.monthlyLimit > 0 && data.monthlyLimit <= 1000000)
+        )
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 10000
+        && (!('accountId' in data) || data.accountId == null || isOptionalString(data.accountId, 80))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidQuickExpense(data) {
+      return data.keys().hasAll([
+          'templateId',
+          'name',
+          'icon',
+          'color',
+          'categoryId',
+          'amount',
+          'monthKey',
+          'spentAt',
+          'notes'
+        ])
+        && data.keys().hasOnly([
+          'templateId',
+          'name',
+          'icon',
+          'color',
+          'categoryId',
+          'amount',
+          'monthKey',
+          'spentAt',
+          'notes',
+          'accountId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (data.templateId == null || isNonEmptyString(data.templateId, 80))
+        && isNonEmptyString(data.name, 80)
+        && isNonEmptyString(data.icon, 40)
+        && data.color is string
+        && data.color.matches('^#[0-9A-Fa-f]{6}$')
+        && isOptionalString(data.categoryId, 80)
+        && (data.amount is int || data.amount is float)
+        && data.amount > 0
+        && data.amount <= 1000000
+        && isValidMonthKey(data.monthKey)
+        && data.spentAt is timestamp
+        && isOptionalString(data.notes, 200)
+        && (!('accountId' in data) || data.accountId == null || isOptionalString(data.accountId, 80))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidSavingsGoal(data) {
+      return data.keys().hasAll([
+          'name',
+          'icon',
+          'color',
+          'targetAmount',
+          'currentAmount',
+          'targetMonth',
+          'notes'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'icon',
+          'color',
+          'targetAmount',
+          'currentAmount',
+          'targetMonth',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.name, 80)
+        && isNonEmptyString(data.icon, 40)
+        && data.color is string
+        && data.color.matches('^#[0-9A-Fa-f]{6}$')
+        && (data.targetAmount is int || data.targetAmount is float)
+        && data.targetAmount > 0
+        && data.targetAmount <= 1000000
+        && isValidAmount(data.currentAmount)
+        && (data.targetMonth == null || isValidMonthKey(data.targetMonth))
+        && isOptionalString(data.notes, 300)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidIncome(data) {
+      return data.keys().hasAll([
+          'name',
+          'amount',
+          'isRecurring',
+          'monthKey',
+          'endMonth',
+          'icon',
+          'color',
+          'notes'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'amount',
+          'isRecurring',
+          'monthKey',
+          'endMonth',
+          'icon',
+          'color',
+          'notes',
+          'accountId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.name, 80)
+        && (data.amount is int || data.amount is float)
+        && data.amount > 0
+        && data.amount <= 1000000
+        && data.isRecurring is bool
+        && isValidMonthKey(data.monthKey)
+        && (data.endMonth == null || isValidMonthKey(data.endMonth))
+        && isNonEmptyString(data.icon, 40)
+        && data.color is string
+        && data.color.matches('^#[0-9A-Fa-f]{6}$')
+        && isOptionalString(data.notes, 200)
+        && (!('accountId' in data) || data.accountId == null || isOptionalString(data.accountId, 80))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidSplit(data) {
+      return data.keys().hasAll([
+          'personName',
+          'reason',
+          'amount',
+          'direction',
+          'status',
+          'settledAt',
+          'notes'
+        ])
+        && data.keys().hasOnly([
+          'personName',
+          'reason',
+          'amount',
+          'direction',
+          'status',
+          'settledAt',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.personName, 60)
+        && isNonEmptyString(data.reason, 120)
+        && (data.amount is int || data.amount is float)
+        && data.amount > 0
+        && data.amount <= 1000000
+        && data.direction in ['owed_to_me', 'i_owe']
+        && data.status in ['open', 'settled']
+        && (data.settledAt == null || data.settledAt is timestamp)
+        && isOptionalString(data.notes, 200)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidBankAccount(data) {
+      return data.keys().hasAll([
+          'name',
+          'bankKey',
+          'balance',
+          'colorFrom',
+          'colorTo',
+          'last4',
+          'sortOrder'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'bankKey',
+          'balance',
+          'colorFrom',
+          'colorTo',
+          'last4',
+          'sortOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.name, 60)
+        && data.bankKey in ['novobanco', 'cgd', 'revolut', 'millennium', 'santander', 'activobank', 'moey', 'cash', 'other']
+        && (data.balance is int || data.balance is float)
+        && data.balance >= -1000000
+        && data.balance <= 1000000
+        && data.colorFrom is string
+        && data.colorFrom.matches('^#[0-9A-Fa-f]{6}$')
+        && data.colorTo is string
+        && data.colorTo.matches('^#[0-9A-Fa-f]{6}$')
+        && isOptionalString(data.last4, 4)
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 10000
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidCalendarEvent(data) {
+      return data.keys().hasAll([
+          'title',
+          'kind',
+          'date',
+          'time',
+          'location',
+          'course',
+          'weightPct',
+          'studyStatus',
+          'color',
+          'notes',
+          'completed'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'kind',
+          'date',
+          'time',
+          'location',
+          'course',
+          'weightPct',
+          'studyStatus',
+          'color',
+          'notes',
+          'completed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.title, 120)
+        && data.kind is string
+        && data.kind in ['uni_freq', 'uni_exam', 'uni_delivery', 'health_consult', 'health_exam', 'personal', 'other']
+        && isValidDateKey(data.date)
+        && data.time is string
+        && (data.time == '' || data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))
+        && isOptionalString(data.location, 100)
+        && isOptionalString(data.course, 80)
+        && (
+          data.weightPct == null
+          || ((data.weightPct is int || data.weightPct is float) && data.weightPct >= 0 && data.weightPct <= 100)
+        )
+        && data.studyStatus is string
+        && data.studyStatus in ['todo', 'reviewing', 'done']
+        && isValidHexColor(data.color)
+        && isOptionalString(data.notes, 500)
+        && data.completed is bool
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll([
+          'title',
+          'bucket',
+          'priority',
+          'dueDate',
+          'tag',
+          'completed',
+          'completedAt',
+          'subtasks',
+          'notes'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'bucket',
+          'priority',
+          'dueDate',
+          'tag',
+          'completed',
+          'completedAt',
+          'subtasks',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.title, 140)
+        && data.bucket is string
+        && data.bucket in ['today', 'week', 'later']
+        && data.priority is string
+        && data.priority in ['low', 'medium', 'high']
+        && (data.dueDate == null || isValidDateKey(data.dueDate))
+        && isOptionalString(data.tag, 40)
+        && data.completed is bool
+        && (data.completedAt == null || data.completedAt is timestamp)
+        && isValidSubtasksList(data.subtasks)
+        && isOptionalString(data.notes, 400)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidHealthEntry(data) {
+      return data.keys().hasAll([
+          'entryType',
+          'title',
+          'date',
+          'dosage',
+          'schedule',
+          'doctorOrPlace',
+          'active',
+          'takenDates',
+          'cost',
+          'notes'
+        ])
+        && data.keys().hasOnly([
+          'entryType',
+          'title',
+          'date',
+          'dosage',
+          'schedule',
+          'doctorOrPlace',
+          'active',
+          'takenDates',
+          'cost',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.entryType is string
+        && data.entryType in ['medication', 'consult', 'exam', 'vaccine', 'prescription']
+        && isNonEmptyString(data.title, 120)
+        && (data.date == null || isValidDateKey(data.date))
+        && isOptionalString(data.dosage, 80)
+        && isOptionalString(data.schedule, 80)
+        && isOptionalString(data.doctorOrPlace, 100)
+        && data.active is bool
+        && data.takenDates is list
+        && data.takenDates.size() <= 60
+        && (
+          data.takenDates.size() == 0
+          || (
+            isValidDateKey(data.takenDates[0])
+            && isValidDateKey(data.takenDates[data.takenDates.size() - 1])
+          )
+        )
+        && (data.cost == null || isValidAmount(data.cost))
+        && isOptionalString(data.notes, 500)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidHabit(data) {
+      return data.keys().hasAll([
+          'name',
+          'icon',
+          'color',
+          'targetPerWeek',
+          'completedDates',
+          'sortOrder'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'icon',
+          'color',
+          'targetPerWeek',
+          'completedDates',
+          'sortOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.name, 60)
+        && isNonEmptyString(data.icon, 40)
+        && isValidHexColor(data.color)
+        && data.targetPerWeek is int
+        && data.targetPerWeek >= 1
+        && data.targetPerWeek <= 7
+        && data.completedDates is list
+        && data.completedDates.size() <= 400
+        && (
+          data.completedDates.size() == 0
+          || (
+            isValidDateKey(data.completedDates[0])
+            && isValidDateKey(data.completedDates[data.completedDates.size() - 1])
+          )
+        )
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 10000
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidNote(data) {
+      return data.keys().hasAll([
+          'kind',
+          'title',
+          'content',
+          'url',
+          'tag',
+          'color',
+          'pinned'
+        ])
+        && data.keys().hasOnly([
+          'kind',
+          'title',
+          'content',
+          'url',
+          'tag',
+          'color',
+          'pinned',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.kind is string
+        && data.kind in ['note', 'link']
+        && isNonEmptyString(data.title, 120)
+        && isOptionalString(data.content, 4000)
+        && isOptionalString(data.url, 500)
+        && (data.url == '' || !data.url.lower().matches('^[ \t\r\n]*(javascript|data|vbscript):.*'))
+        && isOptionalString(data.tag, 40)
+        && isValidHexColor(data.color)
+        && data.pinned is bool
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidDocumentItem(data) {
+      return data.keys().hasAll([
+          'title',
+          'docType',
+          'expiryDate',
+          'referenceCode',
+          'provider',
+          'notes'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'docType',
+          'expiryDate',
+          'referenceCode',
+          'provider',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.title, 120)
+        && data.docType is string
+        && data.docType in ['id_card', 'driving_license', 'passport', 'transport_pass', 'car_insurance', 'car_inspection', 'warranty', 'other']
+        && isValidDateKey(data.expiryDate)
+        && isOptionalString(data.referenceCode, 80)
+        && isOptionalString(data.provider, 80)
+        && isOptionalString(data.notes, 400)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidShoppingItem(data) {
+      return data.keys().hasAll([
+          'listKind',
+          'title',
+          'quantity',
+          'estimatedPrice',
+          'url',
+          'category',
+          'priority',
+          'checked',
+          'notes'
+        ])
+        && data.keys().hasOnly([
+          'listKind',
+          'title',
+          'quantity',
+          'estimatedPrice',
+          'url',
+          'category',
+          'priority',
+          'checked',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.listKind is string
+        && data.listKind in ['groceries', 'wishlist']
+        && isNonEmptyString(data.title, 120)
+        && isOptionalString(data.quantity, 30)
+        && (data.estimatedPrice == null || isValidAmount(data.estimatedPrice))
+        && isOptionalString(data.url, 500)
+        && (data.url == '' || !data.url.lower().matches('^[ \t\r\n]*(javascript|data|vbscript):.*'))
+        && isOptionalString(data.category, 40)
+        && data.priority is string
+        && data.priority in ['low', 'medium', 'high']
+        && data.checked is bool
+        && isOptionalString(data.notes, 300)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Agregados Familiares (households/{householdId})
+    // -------------------------------------------------------------------------
+    match /households/{householdId} {
+      // Permite leitura a membros atuais ou a quem tenha um convite pendente (por email)
+      allow read: if isAllowedUser() && (
+        request.auth.uid in resource.data.memberUids ||
+        (
+          request.auth.token.email != null &&
+          request.auth.token.email.lower() in resource.data.invitedEmails
+        )
+      );
+
+      // Utilizador autorizado pode criar o seu agregado inicial como único membro ('owner')
+      allow create: if isAllowedUser()
+        && isValidHousehold(request.resource.data)
+        && request.resource.data.memberUids.size() == 1
+        && request.auth.uid in request.resource.data.memberUids
+        && request.auth.uid in request.resource.data.members
+        && isValidHouseholdMember(request.resource.data.members[request.auth.uid])
+        && request.resource.data.members[request.auth.uid].role == 'owner'
+        && request.resource.data.members[request.auth.uid].joinedAt == request.time
+        && (!('combinedView' in request.resource.data) || request.resource.data.combinedView == null)
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+      // Atualização:
+      // A) Membro atual a gerir o agregado (nome da casa, orçamento mensal, convites, próprio displayName, consentimento combinedView)
+      // B) Utilizador convidado a aceitar o convite (adiciona o próprio UID como 'member' e remove o próprio email)
+      allow update: if isAllowedUser()
+        && isValidHousehold(request.resource.data)
+        && (
+          (
+            // Caso A: já é membro
+            request.auth.uid in resource.data.memberUids
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['name', 'monthlyBudget', 'invitedEmails', 'members', 'combinedView', 'updatedAt'])
+            && areImmutableFieldsUnchanged(['currency', 'memberUids', 'createdAt'])
+            && (
+              request.resource.data.members == resource.data.members ||
+              (
+                request.resource.data.members.diff(resource.data.members).affectedKeys()
+                  .hasOnly([request.auth.uid])
+                && request.auth.uid in resource.data.members
+                && isValidHouseholdMember(request.resource.data.members[request.auth.uid])
+                && request.resource.data.members[request.auth.uid]
+                     .diff(resource.data.members[request.auth.uid])
+                     .affectedKeys()
+                     .hasOnly(['displayName'])
+              )
+            )
+            && (
+              !('combinedView' in request.resource.data.diff(resource.data).affectedKeys()) ||
+              isValidCombinedViewTransition(resource.data, request.resource.data)
+            )
+          ) || (
+            // Caso B: convidado a aceitar convite
+            request.auth.token.email != null
+            && request.auth.token.email.lower() in resource.data.invitedEmails
+            && !(request.auth.uid in resource.data.memberUids)
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['memberUids', 'invitedEmails', 'members', 'updatedAt'])
+            && areImmutableFieldsUnchanged(['name', 'currency', 'monthlyBudget', 'createdAt', 'combinedView'])
+            && request.resource.data.memberUids.hasAll(resource.data.memberUids)
+            && request.auth.uid in request.resource.data.memberUids
+            && request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1
+            && !(request.auth.token.email.lower() in request.resource.data.invitedEmails)
+            && request.resource.data.invitedEmails.toSet()
+                 .difference(resource.data.invitedEmails.toSet()).size() == 0
+            && resource.data.invitedEmails.toSet()
+                 .difference(request.resource.data.invitedEmails.toSet())
+                 .hasOnly([request.auth.token.email.lower()])
+            && request.resource.data.members.diff(resource.data.members).affectedKeys()
+                 .hasOnly([request.auth.uid])
+            && request.auth.uid in request.resource.data.members
+            && isValidHouseholdMember(request.resource.data.members[request.auth.uid])
+            && request.resource.data.members[request.auth.uid].role == 'member'
+            && request.resource.data.members[request.auth.uid].email == request.auth.token.email.lower()
+            && request.resource.data.members[request.auth.uid].joinedAt == request.time
+          )
+        );
+
+      // Evita eliminação acidental de todo o agregado pela interface
+      allow delete: if false;
+
+      // -----------------------------------------------------------------------
+      // 2. Categorias (households/{householdId}/categories/{categoryId})
+      // -----------------------------------------------------------------------
+      match /categories/{categoryId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidCategory(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidCategory(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. Contas / Despesas (households/{householdId}/bills/{billId})
+      // -----------------------------------------------------------------------
+      match /bills/{billId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidBill(request.resource.data)
+          && request.resource.data.createdBy == request.auth.uid
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidBill(request.resource.data)
+          && (
+            !('createdBy' in resource.data) ||
+            resource.data.createdBy == '' ||
+            request.resource.data.createdBy == resource.data.createdBy
+          )
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. Pagamentos Mensais (households/{householdId}/payments/{paymentId})
+      //    ID determinístico: "{YYYY-MM}_{billId}"
+      // -----------------------------------------------------------------------
+      match /payments/{paymentId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidPayment(request.resource.data, paymentId);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidPayment(request.resource.data, paymentId)
+          && areImmutableFieldsUnchanged(['billId', 'monthKey']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. Comprovativos E2EE (households/{householdId}/receipts/{receiptId})
+      //    ID determinístico: igual ao paymentId ("{YYYY-MM}_{billId}")
+      //    Todas as novas escritas exigem encriptação ponta-a-ponta (AES-GCM 256-bit)
+      // -----------------------------------------------------------------------
+      match /receipts/{receiptId} {
+        // Permite ler e apagar comprovativos encriptados (e eventuais comprovativos legados)
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidReceiptDocument(request.resource.data, receiptId);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidReceiptDocument(request.resource.data, receiptId)
+          && areImmutableFieldsUnchanged(['paymentId', 'monthKey']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. Espaços Privados por Membro
+      //    (households/{householdId}/privateSpaces/{ownerUid}/{bills|payments|receipts})
+      //    Escritas/eliminações: estritamente restritas ao próprio ownerUid.
+      //    Leitura: permitida ao ownerUid OU a outro membro do agregado apenas
+      //    durante uma janela ativa de 24h com consentimento bilateral (combinedView).
+      // -----------------------------------------------------------------------
+      match /privateSpaces/{ownerUid} {
+        allow read, write: if false;
+
+        match /bills/{billId} {
+          allow read: if isHouseholdMember(householdId)
+            && ownerUid in get(householdPath(householdId)).data.memberUids
+            && (request.auth.uid == ownerUid || isCombinedViewActive(householdId));
+
+          allow create: if isHouseholdMember(householdId)
+            && request.auth.uid == ownerUid
+            && isValidBill(request.resource.data)
+            && request.resource.data.createdBy == request.auth.uid
+            && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+          allow update: if isHouseholdMember(householdId)
+            && request.auth.uid == ownerUid
+            && isValidBill(request.resource.data)
+            && (
+              !('createdBy' in resource.data) ||
+              resource.data.createdBy == '' ||
+              request.resource.data.createdBy == resource.data.createdBy
+            )
+            && areImmutableFieldsUnchanged(['createdAt']);
+
+          allow delete: if isHouseholdMember(householdId)
+            && request.auth.uid == ownerUid;
+        }
+
+        match /payments/{paymentId} {
+          allow read: if isHouseholdMember(householdId)
+            && ownerUid in get(householdPath(householdId)).data.memberUids
+            && (request.auth.uid == ownerUid || isCombinedViewActive(householdId));
+
+          allow create: if isHouseholdMember(householdId)
+            && request.auth.uid == ownerUid
+            && isValidPayment(request.resource.data, paymentId);
+
+          allow update: if isHouseholdMember(householdId)
+            && request.auth.uid == ownerUid
+            && isValidPayment(request.resource.data, paymentId)
+            && areImmutableFieldsUnchanged(['billId', 'monthKey']);
+
+          allow delete: if isHouseholdMember(householdId)
+            && request.auth.uid == ownerUid;
+        }
+
+        match /receipts/{receiptId} {
+          allow read: if isHouseholdMember(householdId)
+            && ownerUid in get(householdPath(householdId)).data.memberUids
+            && (request.auth.uid == ownerUid || isCombinedViewActive(householdId));
+
+          allow create: if isHouseholdMember(householdId)
+            && request.auth.uid == ownerUid
+            && isValidReceiptDocument(request.resource.data, receiptId);
+
+          allow update: if isHouseholdMember(householdId)
+            && request.auth.uid == ownerUid
+            && isValidReceiptDocument(request.resource.data, receiptId)
+            && areImmutableFieldsUnchanged(['paymentId', 'monthKey']);
+
+          allow delete: if isHouseholdMember(householdId)
+            && request.auth.uid == ownerUid;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. Atalhos de Gastos Rápidos (households/{householdId}/quickTemplates/{templateId})
+      // -----------------------------------------------------------------------
+      match /quickTemplates/{templateId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidQuickTemplate(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidQuickTemplate(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. Registos de Gastos Rápidos (households/{householdId}/quickExpenses/{expenseId})
+      // -----------------------------------------------------------------------
+      match /quickExpenses/{expenseId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidQuickExpense(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidQuickExpense(request.resource.data)
+          && areImmutableFieldsUnchanged(['monthKey', 'createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. Objetivos de Poupança (households/{householdId}/savingsGoals/{goalId})
+      // -----------------------------------------------------------------------
+      match /savingsGoals/{goalId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidSavingsGoal(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidSavingsGoal(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. Rendimentos / Entradas Mensais (households/{householdId}/incomes/{incomeId})
+      // -----------------------------------------------------------------------
+      match /incomes/{incomeId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidIncome(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidIncome(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 11. Acertos & MB WAY / Micro-Dívidas (households/{householdId}/splits/{splitId})
+      // -----------------------------------------------------------------------
+      match /splits/{splitId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidSplit(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidSplit(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 12. Contas Bancárias / Cartões (households/{householdId}/bankAccounts/{accountId})
+      // -----------------------------------------------------------------------
+      match /bankAccounts/{accountId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidBankAccount(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidBankAccount(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 13. Eventos de Calendário / Faculdade & Saúde (households/{householdId}/calendarEvents/{eventId})
+      // -----------------------------------------------------------------------
+      match /calendarEvents/{eventId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidCalendarEvent(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidCalendarEvent(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 14. Tarefas & Subtarefas (households/{householdId}/tasks/{taskId})
+      // -----------------------------------------------------------------------
+      match /tasks/{taskId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidTask(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidTask(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 15. Registos de Saúde (households/{householdId}/healthEntries/{entryId})
+      // -----------------------------------------------------------------------
+      match /healthEntries/{entryId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidHealthEntry(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidHealthEntry(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 16. Hábitos & Rotinas (households/{householdId}/habits/{habitId})
+      // -----------------------------------------------------------------------
+      match /habits/{habitId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidHabit(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidHabit(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 17. Notas & Links (households/{householdId}/notes/{noteId})
+      // -----------------------------------------------------------------------
+      match /notes/{noteId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidNote(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidNote(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 18. Documentos & Validades (households/{householdId}/documents/{docId})
+      // -----------------------------------------------------------------------
+      match /documents/{docId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidDocumentItem(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidDocumentItem(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 19. Lista de Compras & Desejos (households/{householdId}/shoppingItems/{itemId})
+      // -----------------------------------------------------------------------
+      match /shoppingItems/{itemId} {
+        allow read: if isHouseholdMember(householdId);
+
+        allow create: if isHouseholdMember(householdId)
+          && isValidShoppingItem(request.resource.data)
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+
+        allow update: if isHouseholdMember(householdId)
+          && isValidShoppingItem(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+
+        allow delete: if isHouseholdMember(householdId);
+      }
+    }
+
+    // Bloqueia qualquer outro caminho por omissão
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

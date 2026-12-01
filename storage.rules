@@ -1,0 +1,48 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isHouseholdMember(householdId) {
+      return isSignedIn()
+        && firestore.exists(/databases/(default)/documents/households/$(householdId))
+        && request.auth.uid in firestore.get(
+             /databases/(default)/documents/households/$(householdId)
+           ).data.memberUids;
+    }
+
+    function isValidMonthKey(monthKey) {
+      return monthKey.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+
+    function isValidReceiptFile() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('^image/(jpeg|png|webp|heic|heif)$') ||
+          request.resource.contentType == 'application/pdf'
+        );
+    }
+
+    // Comprovativos: households/{householdId}/receipts/{YYYY-MM}/{fileName}
+    match /households/{householdId}/receipts/{monthKey}/{fileName} {
+      allow read: if isHouseholdMember(householdId);
+
+      allow create, update: if isHouseholdMember(householdId)
+        && isValidMonthKey(monthKey)
+        && isValidReceiptFile();
+
+      allow delete: if isHouseholdMember(householdId);
+    }
+
+    // Bloqueia qualquer outro caminho no bucket
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
