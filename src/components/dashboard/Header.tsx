@@ -312,10 +312,10 @@ export function Header({
                     setMenuOpen(false);
                     onOpenCanIBuy();
                   }}
-                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                 >
-                  <Calculator className="w-4 h-4 text-[#0071E3]" />
-                  <span>Simulador "Posso Comprar?"</span>
+                  <Calculator className="w-4 h-4 text-[#0071E3] shrink-0" />
+                  <span className="truncate">Simulador &ldquo;Posso Comprar?&rdquo;</span>
                 </button>
 
                 <button

@@ -1,4 +1,5 @@
 import type { DataRepository } from '../services/repository';
+import { getSafeExternalUrl } from './format';
 import type {
   BankAccount,
   Bill,
@@ -239,7 +240,7 @@ export async function restoreJsonBackup(
         kind: n.kind === 'link' ? 'link' : 'note',
         title: n.title,
         content: n.content ?? '',
-        url: n.url ?? '',
+        url: getSafeExternalUrl(n.url) ?? '',
         tag: n.tag ?? '',
         color: n.color || '#0071E3',
         pinned: Boolean(n.pinned),
@@ -271,7 +272,7 @@ export async function restoreJsonBackup(
         title: s.title,
         quantity: s.quantity ?? '',
         estimatedPrice: s.estimatedPrice ?? null,
-        url: s.url ?? '',
+        url: getSafeExternalUrl(s.url) ?? '',
         category: s.category ?? '',
         priority: s.priority || 'medium',
         checked: Boolean(s.checked),

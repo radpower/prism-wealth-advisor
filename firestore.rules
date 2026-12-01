@@ -1348,10 +1348,11 @@ service cloud.firestore {
     // 1. Agregados Familiares (households/{householdId})
     // -------------------------------------------------------------------------
     match /households/{householdId} {
-      // Permite leitura a membros atuais ou a quem tenha um convite pendente (por email)
+      // Permite leitura a membros atuais ou a quem tenha um convite pendente (por email verificado)
       allow read: if isAllowedUser() && (
         request.auth.uid in resource.data.memberUids ||
         (
+          request.auth.token.email_verified == true &&
           request.auth.token.email != null &&
           request.auth.token.email.lower() in resource.data.invitedEmails
         )
@@ -1400,7 +1401,8 @@ service cloud.firestore {
             )
           ) || (
             // Caso B: convidado a aceitar convite
-            request.auth.token.email != null
+            request.auth.token.email_verified == true
+            && request.auth.token.email != null
             && request.auth.token.email.lower() in resource.data.invitedEmails
             && !(request.auth.uid in resource.data.memberUids)
             && request.resource.data.diff(resource.data).affectedKeys()

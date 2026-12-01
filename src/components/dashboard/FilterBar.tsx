@@ -160,13 +160,13 @@ export function FilterBar({
             )}
           </div>
 
-          <div className="relative shrink-0">
+          <div className="relative shrink-0 flex items-center">
             <ArrowUpDown className="w-3.5 h-3.5 text-[#86868B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <select
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as BillSortOption)}
               aria-label="Ordenar contas"
-              className="h-10 pl-8 pr-3 rounded-2xl surface-input text-[13px] font-medium cursor-pointer appearance-none"
+              className="h-10 pl-8 pr-3 py-0 leading-10 rounded-2xl surface-input text-[13px] font-medium cursor-pointer appearance-none"
             >
               <option value="due">Vencimento</option>
               <option value="amount">Maior valor</option>

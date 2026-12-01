@@ -10,14 +10,14 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useHub } from '../../context/PersonalHubContext';
-import { formatEuro, parseCurrencyInput } from '../../lib/format';
+import { formatEuro, getSafeExternalUrl, parseCurrencyInput } from '../../lib/format';
 import type { ShoppingItem, ShoppingListKind } from '../../types';
 
 function normalizeUrl(raw: string): string {
   const t = raw.trim();
   if (!t) return '';
-  if (/^https?:\/\//i.test(t)) return t;
-  return `https://${t}`;
+  const candidate = /^https?:\/\//i.test(t) ? t : `https://${t}`;
+  return getSafeExternalUrl(candidate) ?? '';
 }
 
 export function ShoppingWishlistSection() {
@@ -294,9 +294,9 @@ export function ShoppingWishlistSection() {
                         {formatEuro(item.estimatedPrice)}
                       </span>
                     )}
-                    {item.url && (
+                    {getSafeExternalUrl(item.url) && (
                       <a
-                        href={item.url}
+                        href={getSafeExternalUrl(item.url) ?? undefined}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-0.5 text-[#0071E3] hover:underline"

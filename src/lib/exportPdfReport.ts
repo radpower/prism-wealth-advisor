@@ -6,7 +6,8 @@ function escapeHtml(s: string): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export function openMonthlyPdfReport(params: {
@@ -222,7 +223,10 @@ export function openMonthlyPdfReport(params: {
           <tbody>
             ${sortedCats
               .map((c) => {
-                const pct = totalOutflow > 0 ? Math.round((c.amount / totalOutflow) * 100) : 0;
+                const pct =
+                  totalOutflow > 0
+                    ? Math.min(100, Math.max(0, Math.round((c.amount / totalOutflow) * 100)))
+                    : 0;
                 return `<tr>
                   <td>${escapeHtml(c.name)}</td>
                   <td><span class="bar-wrap"><span class="bar-fill" style="width:${pct}%"></span></span>${pct}%</td>
@@ -294,6 +298,11 @@ export function openMonthlyPdfReport(params: {
 
   const win = window.open('', '_blank', 'width=900,height=1000');
   if (!win) return false;
+  try {
+    win.opener = null;
+  } catch {
+    // ignora
+  }
   win.document.open();
   win.document.write(html);
   win.document.close();

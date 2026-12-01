@@ -92,13 +92,47 @@ export function getDaysInMonth(monthKey: string): number {
 }
 
 export function parseCurrencyInput(raw: string): number | null {
-  const normalized = raw
+  let normalized = raw
     .trim()
-    .replace(/\s+/g, '')
-    .replace(/€/g, '')
-    .replace(',', '.');
+    .replace(/[\s\u00A0]+/g, '')
+    .replace(/€/g, '');
   if (!normalized) return null;
+
+  // Suporta separadores de milhares PT (1.250,50) e EN (1,250.50)
+  const lastComma = normalized.lastIndexOf(',');
+  const lastDot = normalized.lastIndexOf('.');
+  if (lastComma > lastDot) {
+    normalized = normalized.replace(/\./g, '').replace(',', '.');
+  } else if (lastDot > lastComma) {
+    normalized = normalized.replace(/,/g, '');
+  } else if (lastComma !== -1) {
+    normalized = normalized.replace(',', '.');
+  }
+
   const num = Number(normalized);
   if (!Number.isFinite(num)) return null;
   return Math.round(num * 100) / 100;
+}
+
+/**
+ * Permite apenas URLs externas seguras (http/https/mailto/tel), bloqueando javascript:/data:/vbscript:.
+ */
+export function getSafeExternalUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === 'https:' ||
+      parsed.protocol === 'http:' ||
+      parsed.protocol === 'mailto:' ||
+      parsed.protocol === 'tel:'
+    ) {
+      return parsed.href;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }

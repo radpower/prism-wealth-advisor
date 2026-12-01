@@ -102,6 +102,20 @@ function parseFlexibleNumber(raw: string): number | null {
   return neg ? -Math.abs(num) : num;
 }
 
+function buildValidatedDate(y: number, m: number, d: number, hh = 12, mm = 0): Date | null {
+  if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(y, m - 1, d, hh, mm);
+  if (
+    Number.isNaN(dt.getTime()) ||
+    dt.getFullYear() !== y ||
+    dt.getMonth() !== m - 1 ||
+    dt.getDate() !== d
+  ) {
+    return null;
+  }
+  return dt;
+}
+
 function parseFlexibleDate(raw: string): Date | null {
   const s = raw.trim();
   if (!s) return null;
@@ -110,8 +124,13 @@ function parseFlexibleDate(raw: string): Date | null {
   const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
   if (iso) {
     const [, y, m, d, hh, mm] = iso;
-    const dt = new Date(Number(y), Number(m) - 1, Number(d), hh ? Number(hh) : 12, mm ? Number(mm) : 0);
-    return Number.isNaN(dt.getTime()) ? null : dt;
+    return buildValidatedDate(
+      Number(y),
+      Number(m),
+      Number(d),
+      hh ? Math.min(23, Number(hh)) : 12,
+      mm ? Math.min(59, Number(mm)) : 0
+    );
   }
 
   // PT: DD-MM-YYYY ou DD/MM/YYYY (CGD, Novo Banco, Santander, Millennium)
@@ -119,12 +138,14 @@ function parseFlexibleDate(raw: string): Date | null {
   if (pt) {
     const [, d, m, yRaw] = pt;
     const y = yRaw.length === 2 ? 2000 + Number(yRaw) : Number(yRaw);
-    const dt = new Date(y, Number(m) - 1, Number(d), 12, 0);
-    return Number.isNaN(dt.getTime()) ? null : dt;
+    return buildValidatedDate(y, Number(m), Number(d), 12, 0);
   }
 
   const parsed = new Date(s);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  if (Number.isNaN(parsed.getTime())) return null;
+  const py = parsed.getFullYear();
+  if (py < 2000 || py > 2100) return null;
+  return parsed;
 }
 
 function toDateKey(d: Date): string {
@@ -208,8 +229,15 @@ function guessCategoryAndStyle(
   };
 }
 
+const MAX_CSV_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_CSV_ROWS = 1000;
+const MAX_CSV_AMOUNT = 1_000_000;
+
 /** Lê o ficheiro CSV tentando UTF-8 e caindo para Windows-1252 se houver caracteres corrompidos */
 export async function readCsvFileText(file: File): Promise<string> {
+  if (file.size > MAX_CSV_FILE_BYTES) {
+    throw new Error('Ficheiro CSV demasiado grande (limite de 10 MB). Exporta um período mais curto.');
+  }
   const buf = await file.arrayBuffer();
   const utf8 = new TextDecoder('utf-8').decode(buf);
   if (utf8.includes('\uFFFD')) {
@@ -332,7 +360,12 @@ export function parseBankCsv(
       else if (cred !== null && cred !== 0) amount = Math.abs(cred);
     }
 
-    if (amount === null || amount === 0) {
+    if (amount === null || amount === 0 || !Number.isFinite(amount) || Math.abs(amount) > MAX_CSV_AMOUNT) {
+      skippedCount++;
+      continue;
+    }
+
+    if (rows.length >= MAX_CSV_ROWS) {
       skippedCount++;
       continue;
     }

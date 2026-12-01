@@ -24,7 +24,7 @@ import { useApp } from '../../context/AppContext';
 import { useHub } from '../../context/PersonalHubContext';
 import { downloadJsonBackup } from '../../lib/backupJson';
 import { formatDateShortPt } from '../../lib/dates';
-import { formatEuro } from '../../lib/format';
+import { formatEuro, getSafeExternalUrl } from '../../lib/format';
 import type { Bill, HubSection, QuickTemplate } from '../../types';
 import { BrandAvatar } from '../ui/BrandAvatar';
 import { CategoryIcon } from '../ui/Icon';
@@ -343,8 +343,9 @@ export function CommandPaletteModal({
             <StickyNote className="w-4 h-4 text-[#0071E3]" />
           ),
         run: () => {
-          if (note.kind === 'link' && note.url) {
-            window.open(note.url, '_blank', 'noopener,noreferrer');
+          const safeUrl = note.kind === 'link' ? getSafeExternalUrl(note.url) : null;
+          if (safeUrl) {
+            window.open(safeUrl, '_blank', 'noopener,noreferrer');
           } else {
             onNavigateHub('wellness');
           }

@@ -597,11 +597,14 @@ button:not(:disabled):active {
 }
 
 .btn-shimmer {
-  position: relative;
   overflow: hidden;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 6px 18px -6px rgba(0, 113, 227, 0.55);
+}
+
+.btn-shimmer:not(.fixed) {
+  position: relative;
 }
 
 .btn-shimmer::after {

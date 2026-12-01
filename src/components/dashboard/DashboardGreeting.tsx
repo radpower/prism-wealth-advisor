@@ -109,14 +109,14 @@ export function DashboardGreeting({
   }, [items, quickExpenses, selectedMonth]);
 
   return (
-    <div className="flex flex-col gap-1">
-      <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.03em] text-[#1D1D1F] leading-tight">
+    <div className="flex flex-col gap-1 min-w-0 flex-1">
+      <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.03em] text-[#1D1D1F] leading-tight truncate">
         {greeting}, {firstName}
       </h2>
-      <div className="flex items-center gap-2 text-[13px] font-medium">
+      <div className="flex items-center gap-2 text-[13px] font-medium min-w-0">
         <span className={`w-2 h-2 rounded-full shrink-0 ${pulse.dot}`} />
         <span
-          className={`${pulse.textColor} truncate ${
+          className={`${pulse.textColor} truncate min-w-0 ${
             pulse.label.includes('€') ? 'money-sensitive' : ''
           }`}
         >

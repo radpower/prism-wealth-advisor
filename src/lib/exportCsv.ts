@@ -3,7 +3,12 @@ import { formatDateTime, formatMonthLabel } from './format';
 import type { Bill, Category, Payment, QuickExpense } from '../types';
 
 function escapeCsvCell(value: string | number | null | undefined): string {
-  const str = String(value ?? '');
+  let str = String(value ?? '');
+  // Mitigação de CSV Formula Injection (CWE-1236) ao abrir no Excel/LibreOffice
+  const isPureNumeric = /^-?\d+([.,]\d+)?$/.test(str.trim());
+  if (!isPureNumeric && /^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (str.includes(';') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
     return `"${str.replace(/"/g, '""')}"`;
   }

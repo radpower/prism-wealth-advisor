@@ -45,17 +45,21 @@ export function parseSiriActionFromSearch(search: string): SiriAction | null {
   const quickAlias = (params.get('quick') || '').trim();
 
   if (mode === 'expense' || quickAlias) {
-    const name = (params.get('name') || quickAlias || '').trim();
+    const name = (params.get('name') || quickAlias || '').trim().slice(0, 80);
     const rawAmount = params.get('amount') || params.get('valor') || '';
     const amount = rawAmount ? parseCurrencyInput(rawAmount) : null;
-    const card = (params.get('card') || params.get('cartao') || '').trim();
+    const validAmount =
+      amount !== null && Number.isFinite(amount) && amount > 0 && amount <= 1_000_000
+        ? amount
+        : null;
+    const card = (params.get('card') || params.get('cartao') || '').trim().slice(0, 60);
     const auto = params.get('auto') === '1' || params.get('auto') === 'true';
-    const note = (params.get('note') || params.get('nota') || '').trim();
-    if (!name && !amount) return null;
+    const note = (params.get('note') || params.get('nota') || '').trim().slice(0, 200);
+    if (!name && !validAmount) return null;
     return {
       kind: 'expense',
       name: name || 'Gasto rápido',
-      amount: amount && amount > 0 ? amount : null,
+      amount: validAmount,
       card,
       auto,
       note,
@@ -66,16 +70,16 @@ export function parseSiriActionFromSearch(search: string): SiriAction | null {
     const rawDelta = params.get('delta') || params.get('amount') || '';
     const normalized = rawDelta.replace(',', '.').trim();
     const num = Number(normalized);
-    if (!Number.isFinite(num) || num === 0) return null;
+    if (!Number.isFinite(num) || num === 0 || Math.abs(num) > 1_000_000) return null;
     return {
       kind: 'cash',
       delta: Math.round(num * 100) / 100,
-      note: (params.get('note') || '').trim(),
+      note: (params.get('note') || '').trim().slice(0, 200),
     };
   }
 
   if (mode === 'task') {
-    const title = (params.get('title') || params.get('texto') || '').trim();
+    const title = (params.get('title') || params.get('texto') || '').trim().slice(0, 140);
     if (!title) return null;
     const rawBucket = (params.get('bucket') || 'today').trim().toLowerCase();
     const bucket: 'today' | 'week' | 'later' =
@@ -84,7 +88,7 @@ export function parseSiriActionFromSearch(search: string): SiriAction | null {
       kind: 'task',
       title,
       bucket,
-      tag: (params.get('tag') || 'Pessoal').trim(),
+      tag: (params.get('tag') || 'Pessoal').trim().slice(0, 40),
     };
   }
 

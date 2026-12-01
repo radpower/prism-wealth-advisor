@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useHub } from '../../context/PersonalHubContext';
+import { getSafeExternalUrl } from '../../lib/format';
 import type { NoteItem, NoteKind } from '../../types';
 import { Modal } from '../ui/Modal';
 
@@ -18,8 +19,8 @@ const NOTE_COLORS = ['#0071E3', '#6366F1', '#10B981', '#F59E0B', '#EC4899', '#64
 function normalizeUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  return getSafeExternalUrl(candidate) ?? '';
 }
 
 export function NotesSection() {
@@ -276,9 +277,9 @@ export function NotesSection() {
                   {n.tag || (n.kind === 'link' ? 'Link' : 'Nota')}
                 </span>
 
-                {n.kind === 'link' && n.url && (
+                {n.kind === 'link' && getSafeExternalUrl(n.url) && (
                   <a
-                    href={n.url}
+                    href={getSafeExternalUrl(n.url) ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0071E3] hover:underline shrink-0"

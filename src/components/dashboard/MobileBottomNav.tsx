@@ -18,7 +18,7 @@ const ITEMS: Array<{
   { id: 'finance', label: 'Finanças', Icon: Wallet },
   { id: 'agenda', label: 'Agenda', Icon: CalendarDays },
   { id: 'routine', label: 'Rotina', Icon: CheckSquare },
-  { id: 'wellness', label: 'Saúde & Notas', Icon: HeartPulse },
+  { id: 'wellness', label: 'Saúde', Icon: HeartPulse },
 ];
 
 export function MobileBottomNav({
