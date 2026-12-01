@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   HandCoins,
@@ -102,6 +102,30 @@ export function FinanceSection({
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<BillSortOption>('due');
+
+  const subTabTrackRef = useRef<HTMLDivElement>(null);
+  const subTabBtnRefs = useRef<Partial<Record<AppTab, HTMLButtonElement | null>>>({});
+  const [subPill, setSubPill] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  useLayoutEffect(() => {
+    const update = () => {
+      const btn = subTabBtnRefs.current[activeTab];
+      if (!btn) return;
+      setSubPill({ left: btn.offsetLeft, width: btn.offsetWidth, ready: true });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    if (subTabTrackRef.current) ro.observe(subTabTrackRef.current);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [activeTab, savingsGoals.length, openSplitsCount]);
 
   useEffect(() => {
     if (categoryFilter && !categories.some((c) => c.id === categoryFilter)) {
@@ -231,11 +255,22 @@ export function FinanceSection({
         />
 
         <div
+          ref={subTabTrackRef}
           role="tablist"
           data-no-swipe="true"
           aria-label="Subsecções de Finanças"
-          className="inline-flex surface-pill-bar p-1 rounded-2xl shrink-0 overflow-x-auto no-scrollbar max-w-full"
+          className="relative inline-flex surface-pill-bar p-1 rounded-2xl shrink-0 overflow-x-auto no-scrollbar max-w-full"
         >
+          {subPill.ready && (
+            <span
+              aria-hidden="true"
+              className="sliding-pill-indicator surface-pill-active absolute top-1 bottom-1 left-0 rounded-xl pointer-events-none"
+              style={{
+                transform: `translate3d(${subPill.left}px, 0, 0)`,
+                width: `${subPill.width}px`,
+              }}
+            />
+          )}
           {(
             [
               { id: 'overview', label: 'Início', Icon: LayoutGrid },
@@ -257,13 +292,16 @@ export function FinanceSection({
           ).map(({ id, label, Icon, badge }) => (
             <button
               key={id}
+              ref={(el) => {
+                subTabBtnRefs.current[id] = el;
+              }}
               type="button"
               role="tab"
               aria-selected={activeTab === id}
               onClick={() => onChangeTab(id)}
-              className={`px-3 py-2 rounded-xl text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`relative z-10 px-3 py-2 rounded-xl text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === id
-                  ? 'surface-pill-active font-semibold'
+                  ? 'text-[#1D1D1F] font-semibold'
                   : 'text-[#6E6E73] hover:text-[#1D1D1F]'
               }`}
             >

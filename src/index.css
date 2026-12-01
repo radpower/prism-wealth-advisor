@@ -71,6 +71,30 @@
     min-height: 100dvh;
     overflow-x: hidden;
     transition: background-color 200ms ease, color 200ms ease;
+    position: relative;
+  }
+
+  /* 21st.dev Ambient Dot-Matrix subtil no topo do canvas */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 420px;
+    pointer-events: none;
+    z-index: 0;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, transparent 100%);
+  }
+
+  .dark body::before {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
   }
 
   .dark body {
@@ -511,6 +535,109 @@ button:not(:disabled):active {
 
 .spotlight-tile:hover::before {
   opacity: 1;
+}
+
+/* ==========================================================================
+   21st.dev Craft Effects — Border Beam, Shimmer CTA & Liquid Glass Dock
+   ========================================================================== */
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes borderBeamSpin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.border-beam-card {
+  position: relative;
+}
+
+.border-beam-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 295deg,
+    rgba(56, 189, 248, 0.65) 325deg,
+    rgba(129, 140, 248, 0.85) 344deg,
+    rgba(52, 211, 153, 0.55) 356deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: borderBeamSpin 7.5s linear infinite;
+  opacity: 0.72;
+}
+
+.dark .border-beam-card::after {
+  opacity: 0.92;
+}
+
+/* Shimmer CTA Button (inspirado Magic UI / 21st.dev) */
+@keyframes ctaShimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  38%,
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px -6px rgba(0, 113, 227, 0.55);
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: ctaShimmerSweep 4.8s ease-in-out infinite;
+}
+
+/* Liquid Glass Floating Dock (Mobile — 21st.dev / iOS 26 style) */
+.liquid-dock {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(200%) blur(24px);
+  -webkit-backdrop-filter: saturate(200%) blur(24px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 12px 32px -8px rgba(0, 0, 0, 0.16),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.dark .liquid-dock {
+  background: rgba(18, 19, 25, 0.84);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 38px -8px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(10, 132, 255, 0.08);
 }
 
 @media (prefers-reduced-motion: reduce) {

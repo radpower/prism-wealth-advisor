@@ -249,7 +249,7 @@ export function Header({
             <button
               type="button"
               onClick={onOpenNewBill}
-              className="hidden sm:inline-flex h-9 px-3 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[12.5px] font-semibold items-center gap-1.5 shadow-sm shadow-[#0071E3]/25 transition-all active:scale-[0.98] cursor-pointer"
+              className="hidden sm:inline-flex h-9 px-3.5 rounded-xl bg-gradient-to-b from-[#0A84FF] to-[#0066E0] hover:from-[#1E90FF] hover:to-[#0071E3] text-white text-[12.5px] font-semibold items-center gap-1.5 btn-shimmer transition-all active:scale-[0.98] cursor-pointer"
             >
               <Plus className="w-4 h-4" strokeWidth={2.5} />
               <span>Despesa</span>

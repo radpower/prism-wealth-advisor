@@ -526,13 +526,13 @@ function DashboardShell() {
         </div>
       </main>
 
-      {/* Botão flutuante mobile para Nova Despesa (apenas em Finanças -> Início) */}
+      {/* Botão flutuante mobile para Nova Despesa (acima do Liquid Glass Dock) */}
       {hubSection === 'finance' && activeTab === 'overview' && (
         <button
           type="button"
           onClick={openNewBill}
           aria-label="Adicionar nova despesa"
-          className="sm:hidden fixed right-4 bottom-[82px] z-30 h-12 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-[14px] shadow-xl shadow-[#0071E3]/35 inline-flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
+          className="sm:hidden fixed right-4 bottom-[92px] z-30 h-12 px-4 rounded-full bg-gradient-to-b from-[#0A84FF] to-[#0066E0] text-white font-semibold text-[14px] btn-shimmer inline-flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} />
           <span>Nova Despesa</span>

@@ -180,7 +180,7 @@ export function AuthScreen() {
             <button
               type="submit"
               disabled={submitting || !isFirebaseConfigured}
-              className="w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-r from-[#0A84FF] to-[#0066E0] hover:from-[#1E90FF] hover:to-[#0071E3] disabled:opacity-45 disabled:cursor-not-allowed text-white font-semibold text-[15px] flex items-center justify-center gap-2 shadow-lg shadow-[#0071E3]/30 transition-all active:scale-[0.99] cursor-pointer"
+              className="w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-r from-[#0A84FF] to-[#0066E0] hover:from-[#1E90FF] hover:to-[#0071E3] disabled:opacity-45 disabled:cursor-not-allowed text-white font-semibold text-[15px] flex items-center justify-center gap-2 btn-shimmer transition-all active:scale-[0.99] cursor-pointer"
             >
               {submitting ? (
                 <span>A autenticar...</span>

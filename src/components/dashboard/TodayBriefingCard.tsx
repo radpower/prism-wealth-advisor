@@ -95,7 +95,7 @@ export function TodayBriefingCard({
   return (
     <section
       aria-label="Briefing O Meu Dia"
-      className="apple-card rounded-[24px] p-3.5 sm:p-4"
+      className="apple-card border-beam-card rounded-[24px] p-3.5 sm:p-4"
     >
       <div className="flex items-center justify-between gap-2 mb-3 px-0.5">
         <div className="flex items-center gap-2">

@@ -116,12 +116,21 @@ export function SummaryCards({
     : daysInSelectedMonth;
   const dailyAllowance = hasBudget ? freeBalance / remainingDays : 0;
 
+  const handleHeroSpotlight = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <>
       <div className="space-y-4">
-        {/* Linha 1: Hero Cockpit (7 cols) + Curva de Ritmo de Gastos SVG (5 cols) */}
+        {/* Linha 1: Hero Cockpit com Border Beam + Cursor Spotlight (7 cols) + Curva SVG (5 cols) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-7 hero-card rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div
+            onMouseMove={handleHeroSpotlight}
+            className="lg:col-span-7 hero-card border-beam-card spotlight-tile rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
+          >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
