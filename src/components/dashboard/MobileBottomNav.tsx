@@ -28,7 +28,7 @@ export function MobileBottomNav({
   routineBadgeCount,
 }: MobileBottomNavProps) {
   return (
-    <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2 pointer-events-none">
+    <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-5 pb-[calc(env(safe-area-inset-bottom)+10px)] bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/80 to-transparent pointer-events-none">
       <nav
         aria-label="Navegação principal"
         className="pointer-events-auto liquid-dock max-w-md mx-auto rounded-[26px] p-1.5"

@@ -430,7 +430,11 @@ function DashboardShell() {
   };
 
   return (
-    <div className={`min-h-dvh pb-32 md:pb-12 ${justUnlocked ? 'animate-dashboard-reveal' : ''}`}>
+    <div
+      className={`min-h-dvh pb-[calc(env(safe-area-inset-bottom)+148px)] md:pb-12 ${
+        justUnlocked ? 'animate-dashboard-reveal' : ''
+      }`}
+    >
       {!isDemoMode && <AutoBackupManager />}
       {isDemoMode && !window.location.search.includes('clean=1') && (
         <div className="bg-[#0071E3]/15 border-b border-[#0071E3]/25 px-4 py-1.5 text-center text-[12px] text-[#0071E3] dark:text-sky-300 flex items-center justify-center gap-3 flex-wrap">
@@ -526,13 +530,13 @@ function DashboardShell() {
         </div>
       </main>
 
-      {/* Botão flutuante mobile para Nova Despesa (acima do Liquid Glass Dock) */}
+      {/* Botão flutuante mobile para Nova Despesa (alinhado acima do Liquid Glass Dock + safe-area iOS) */}
       {hubSection === 'finance' && activeTab === 'overview' && (
         <button
           type="button"
           onClick={openNewBill}
           aria-label="Adicionar nova despesa"
-          className="sm:hidden fixed right-4 bottom-[92px] z-30 h-12 px-4 rounded-full bg-gradient-to-b from-[#0A84FF] to-[#0066E0] text-white font-semibold text-[14px] btn-shimmer inline-flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
+          className="sm:hidden fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+88px)] z-[45] h-11 px-4 rounded-full bg-gradient-to-b from-[#0A84FF] to-[#0066E0] text-white font-semibold text-[13.5px] btn-shimmer shadow-[0_10px_28px_-6px_rgba(0,113,227,0.65)] inline-flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} />
           <span>Nova Despesa</span>

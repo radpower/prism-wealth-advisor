@@ -335,8 +335,8 @@ export function DashboardBentoInsights({
             </div>
 
             {/* Stack de logos das subscrições */}
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/[0.05]">
-              <div className="flex items-center -space-x-1.5">
+            <div className="flex items-center gap-2.5 pt-2.5 border-t border-black/[0.05] dark:border-white/[0.07]">
+              <div className="flex items-center -space-x-1.5 shrink-0">
                 {subscriptions.list.slice(0, 5).map((sub) => (
                   <div
                     key={sub.bill.id}
@@ -352,7 +352,7 @@ export function DashboardBentoInsights({
                   </div>
                 ))}
               </div>
-              <span className="text-[11px] text-[#86868B] truncate max-w-[130px]">
+              <span className="text-[12px] font-medium text-[#6E6E73] truncate min-w-0">
                 {subscriptions.list.map((s) => s.bill.name).join(', ')}
               </span>
             </div>
