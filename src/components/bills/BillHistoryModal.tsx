@@ -95,7 +95,7 @@ export function BillHistoryModal({ open, onClose, bill, scope }: BillHistoryModa
               <p className="text-[11px] uppercase tracking-wider text-[#86868B] font-medium">
                 Média Real
               </p>
-              <p className="text-[18px] font-semibold tabular-nums text-[#0071E3] mt-0.5">
+              <p className="text-[18px] font-semibold tabular-nums money-sensitive text-[#0071E3] mt-0.5">
                 {formatEuro(stats.avg)}
               </p>
             </div>
@@ -103,7 +103,7 @@ export function BillHistoryModal({ open, onClose, bill, scope }: BillHistoryModa
               <p className="text-[11px] uppercase tracking-wider text-[#86868B] font-medium">
                 Mínimo
               </p>
-              <p className="text-[18px] font-semibold tabular-nums text-emerald-700 mt-0.5">
+              <p className="text-[18px] font-semibold tabular-nums money-sensitive text-emerald-700 mt-0.5">
                 {formatEuro(stats.min)}
               </p>
             </div>
@@ -111,7 +111,7 @@ export function BillHistoryModal({ open, onClose, bill, scope }: BillHistoryModa
               <p className="text-[11px] uppercase tracking-wider text-[#86868B] font-medium">
                 Máximo
               </p>
-              <p className="text-[18px] font-semibold tabular-nums text-[#1D1D1F] mt-0.5">
+              <p className="text-[18px] font-semibold tabular-nums money-sensitive text-[#1D1D1F] mt-0.5">
                 {formatEuro(stats.max)}
               </p>
             </div>
@@ -132,7 +132,8 @@ export function BillHistoryModal({ open, onClose, bill, scope }: BillHistoryModa
                 <ArrowDownRight className="w-4 h-4 shrink-0" />
               )}
               <span>
-                Último pagamento ({formatEuro(stats.last)}) ficou{' '}
+                Último pagamento (
+                <span className="money-sensitive inline-block">{formatEuro(stats.last)}</span>) ficou{' '}
                 <strong>{Math.abs(stats.diffPct)}%</strong>{' '}
                 {stats.diffPct > 0 ? 'acima' : 'abaixo'} da média habitual.
               </span>
@@ -151,7 +152,7 @@ export function BillHistoryModal({ open, onClose, bill, scope }: BillHistoryModa
                     key={p.id}
                     className="flex-1 max-w-[44px] flex flex-col items-center justify-end h-full gap-1.5"
                   >
-                    <span className="text-[10px] font-medium text-[#6E6E73] tabular-nums">
+                    <span className="text-[10px] font-medium text-[#6E6E73] tabular-nums money-sensitive">
                       {Math.round(p.amountPaid)}€
                     </span>
                     <div className="w-full flex-1 flex items-end justify-center">
@@ -189,7 +190,7 @@ export function BillHistoryModal({ open, onClose, bill, scope }: BillHistoryModa
                     {p.notes ? ` · ${p.notes}` : ''}
                   </p>
                 </div>
-                <span className="font-semibold tabular-nums text-[#1D1D1F] shrink-0">
+                <span className="font-semibold tabular-nums money-sensitive text-[#1D1D1F] shrink-0">
                   {formatEuro(p.amountPaid)}
                 </span>
               </div>

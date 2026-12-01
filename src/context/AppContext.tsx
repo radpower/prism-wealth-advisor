@@ -122,12 +122,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('privacy-mode', privacyMode);
+    document.body?.classList.toggle('privacy-mode', privacyMode);
+    if (privacyMode) {
+      document.documentElement.setAttribute('data-privacy-mode', '1');
+    } else {
+      document.documentElement.removeAttribute('data-privacy-mode');
+    }
     try {
       localStorage.setItem(PRIVACY_STORAGE_KEY, privacyMode ? '1' : '0');
     } catch {
       // ignore storage quota errors
     }
   }, [privacyMode]);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === PRIVACY_STORAGE_KEY) {
+        setPrivacyMode(e.newValue === '1');
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const togglePrivacyMode = useCallback(() => {
     setPrivacyMode((v) => !v);

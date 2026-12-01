@@ -209,7 +209,7 @@ export function AnnualOverviewModal({
             <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#86868B]">
               Total {year}
             </p>
-            <p className="text-[20px] font-semibold tabular-nums text-[#1D1D1F] mt-0.5">
+            <p className="text-[20px] font-semibold tabular-nums money-sensitive text-[#1D1D1F] mt-0.5">
               {formatEuro(stats.annualTotal)}
             </p>
           </div>
@@ -218,7 +218,7 @@ export function AnnualOverviewModal({
             <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#86868B]">
               Média Mensal
             </p>
-            <p className="text-[20px] font-semibold tabular-nums text-[#0071E3] mt-0.5">
+            <p className="text-[20px] font-semibold tabular-nums money-sensitive text-[#0071E3] mt-0.5">
               {formatEuro(stats.monthlyAvg)}
             </p>
           </div>
@@ -229,9 +229,16 @@ export function AnnualOverviewModal({
               <span>Mês Mais Pesado</span>
             </div>
             <p className="text-[16px] font-semibold tabular-nums text-[#1D1D1F] mt-0.5 truncate">
-              {stats.maxTotal > 0 && stats.peakMonth
-                ? `${MONTH_NAMES_PT[stats.peakMonth.idx]} · ${formatEuro(stats.peakMonth.total)}`
-                : '—'}
+              {stats.maxTotal > 0 && stats.peakMonth ? (
+                <>
+                  {MONTH_NAMES_PT[stats.peakMonth.idx]} ·{' '}
+                  <span className="money-sensitive inline-block">
+                    {formatEuro(stats.peakMonth.total)}
+                  </span>
+                </>
+              ) : (
+                '—'
+              )}
             </p>
           </div>
         </div>
@@ -304,7 +311,9 @@ export function AnnualOverviewModal({
               <p className="text-[12.5px] text-[#6E6E73] tabular-nums">
                 {focused.items.length} {focused.items.length === 1 ? 'conta' : 'contas'}
                 {focused.quickCount > 0 && ` + ${focused.quickCount} rápidos`} · Total{' '}
-                <strong className="text-[#1D1D1F]">{formatEuro(focused.total)}</strong>
+                <strong className="text-[#1D1D1F] money-sensitive inline-block">
+                  {formatEuro(focused.total)}
+                </strong>
               </p>
             </div>
             <button
@@ -329,7 +338,7 @@ export function AnnualOverviewModal({
                   <span className="font-medium text-[#1D1D1F]">
                     Gastos Rápidos ({focused.quickCount}×)
                   </span>
-                  <span className="font-semibold tabular-nums text-amber-800 shrink-0">
+                  <span className="font-semibold tabular-nums money-sensitive text-amber-800 shrink-0">
                     {formatEuro(focused.quickTotal)}
                   </span>
                 </div>
@@ -349,7 +358,7 @@ export function AnnualOverviewModal({
                     <span className="font-medium text-[#1D1D1F] truncate">{item.bill.name}</span>
                   </div>
                   <span
-                    className={`font-semibold tabular-nums shrink-0 ${
+                    className={`font-semibold tabular-nums money-sensitive shrink-0 ${
                       item.isPaid ? 'text-emerald-700' : 'text-[#1D1D1F]'
                     }`}
                   >

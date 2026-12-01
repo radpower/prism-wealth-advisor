@@ -387,7 +387,7 @@ export function SiriOverlayHandler({
                   {overlay.title}
                 </h3>
                 {overlay.amountLabel && (
-                  <p className="text-[28px] font-extrabold tabular-nums tracking-tight text-emerald-400 mt-1">
+                  <p className="text-[28px] font-extrabold tabular-nums money-sensitive tracking-tight text-emerald-400 mt-1">
                     {overlay.amountLabel}
                   </p>
                 )}

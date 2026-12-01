@@ -344,7 +344,12 @@ export function CategoriesModal({ open, onClose }: CategoriesModalProps) {
                         <p className="text-[12px] text-[#6E6E73] tabular-nums">
                           {count} {count === 1 ? 'conta ativa' : 'contas ativas'}
                           {cat.monthlyBudget && cat.monthlyBudget > 0 && (
-                            <> · Orçamento: {formatEuro(cat.monthlyBudget)}/mês</>
+                            <>
+                              {' · Orçamento: '}
+                              <span className="money-sensitive inline-block">
+                                {formatEuro(cat.monthlyBudget)}/mês
+                              </span>
+                            </>
                           )}
                         </p>
                       </div>

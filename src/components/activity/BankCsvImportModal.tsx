@@ -243,8 +243,22 @@ export function BankCsvImportModal({ open, onClose }: BankCsvImportModalProps) {
                   </p>
                   <p className="text-[12px] text-[#6E6E73] tabular-nums">
                     {rows.length} movimentos lidos · {selectedRows.length} selecionados
-                    {selectedOutflow > 0 && ` · -${formatEuro(selectedOutflow)}`}
-                    {selectedInflow > 0 && ` · +${formatEuro(selectedInflow)}`}
+                    {selectedOutflow > 0 && (
+                      <>
+                        {' · '}
+                        <span className="money-sensitive inline-block">
+                          -{formatEuro(selectedOutflow)}
+                        </span>
+                      </>
+                    )}
+                    {selectedInflow > 0 && (
+                      <>
+                        {' · '}
+                        <span className="money-sensitive inline-block">
+                          +{formatEuro(selectedInflow)}
+                        </span>
+                      </>
+                    )}
                   </p>
                 </div>
               </div>

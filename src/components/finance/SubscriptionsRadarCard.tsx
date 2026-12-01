@@ -199,7 +199,7 @@ export function SubscriptionsRadarCard({ items, categories }: SubscriptionsRadar
                       ? `Debitada dia ${item.dueDayClamped}`
                       : `Dia ${item.dueDayClamped}`}
                     {' · '}
-                    {formatEuro(annual)}/ano
+                    <span className="money-sensitive inline-block">{formatEuro(annual)}/ano</span>
                   </p>
                 </div>
               </div>

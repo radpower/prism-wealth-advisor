@@ -158,8 +158,9 @@ export function CanIBuyModal({
             </p>
             {hasBudget ? (
               <p className="text-[12px] text-[#6E6E73] tabular-nums">
-                Saldo livre atual: <strong>{formatEuro(freeBefore)}</strong> ({formatEuro(dailyBefore)}
-                /dia)
+                Saldo livre atual:{' '}
+                <strong className="money-sensitive inline-block">{formatEuro(freeBefore)}</strong> (
+                <span className="money-sensitive inline-block">{formatEuro(dailyBefore)}/dia</span>)
               </p>
             ) : (
               <p className="text-[12px] text-[#6E6E73]">
@@ -189,16 +190,32 @@ export function CanIBuyModal({
               )}
               <div>
                 <p className="text-[14.5px] font-semibold">
-                  {verdict === 'safe'
-                    ? 'Tranquilo — cabe bem no teu mês'
-                    : verdict === 'tight'
-                    ? 'Cabe, mas aperta bastante os próximos dias'
-                    : `Ultrapassa o disponível em ${formatEuro(Math.abs(freeAfter))}`}
+                  {verdict === 'safe' ? (
+                    'Tranquilo — cabe bem no teu mês'
+                  ) : verdict === 'tight' ? (
+                    'Cabe, mas aperta bastante os próximos dias'
+                  ) : (
+                    <>
+                      Ultrapassa o disponível em{' '}
+                      <span className="money-sensitive inline-block">
+                        {formatEuro(Math.abs(freeAfter))}
+                      </span>
+                    </>
+                  )}
                 </p>
                 <p className="text-[12px] opacity-90 mt-0.5">
-                  {verdict === 'danger'
-                    ? 'Melhor criar um Mealheiro e juntar aos poucos sem arrebentar este mês.'
-                    : `Para os próximos ${remainingDays} ${remainingDays === 1 ? 'dia' : 'dias'}, ficas com ${formatEuro(Math.max(0, dailyAfter))}/dia.`}
+                  {verdict === 'danger' ? (
+                    'Melhor criar um Mealheiro e juntar aos poucos sem arrebentar este mês.'
+                  ) : (
+                    <>
+                      Para os próximos {remainingDays} {remainingDays === 1 ? 'dia' : 'dias'}, ficas
+                      com{' '}
+                      <span className="money-sensitive inline-block">
+                        {formatEuro(Math.max(0, dailyAfter))}/dia
+                      </span>
+                      .
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -210,9 +227,13 @@ export function CanIBuyModal({
                   Saldo Livre
                 </p>
                 <div className="flex items-center gap-1.5 mt-1 text-[13.5px] font-semibold tabular-nums flex-wrap">
-                  <span className="text-[#6E6E73]">{formatEuro(freeBefore)}</span>
+                  <span className="text-[#6E6E73] money-sensitive">{formatEuro(freeBefore)}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#86868B]" />
-                  <span className={freeAfter < 0 ? 'text-red-600' : 'text-emerald-700'}>
+                  <span
+                    className={`money-sensitive ${
+                      freeAfter < 0 ? 'text-red-600' : 'text-emerald-700'
+                    }`}
+                  >
                     {formatEuro(freeAfter)}
                   </span>
                 </div>
@@ -223,9 +244,13 @@ export function CanIBuyModal({
                   Disponível / Dia
                 </p>
                 <div className="flex items-center gap-1.5 mt-1 text-[13.5px] font-semibold tabular-nums flex-wrap">
-                  <span className="text-[#6E6E73]">{formatEuro(dailyBefore)}</span>
+                  <span className="text-[#6E6E73] money-sensitive">{formatEuro(dailyBefore)}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#86868B]" />
-                  <span className={dailyAfter < 5 ? 'text-red-600' : 'text-[#0071E3]'}>
+                  <span
+                    className={`money-sensitive ${
+                      dailyAfter < 5 ? 'text-red-600' : 'text-[#0071E3]'
+                    }`}
+                  >
                     {formatEuro(dailyAfter)}
                   </span>
                 </div>

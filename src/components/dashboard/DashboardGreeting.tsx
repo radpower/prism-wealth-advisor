@@ -115,7 +115,13 @@ export function DashboardGreeting({
       </h2>
       <div className="flex items-center gap-2 text-[13px] font-medium">
         <span className={`w-2 h-2 rounded-full shrink-0 ${pulse.dot}`} />
-        <span className={`${pulse.textColor} truncate`}>{pulse.label}</span>
+        <span
+          className={`${pulse.textColor} truncate ${
+            pulse.label.includes('€') ? 'money-sensitive' : ''
+          }`}
+        >
+          {pulse.label}
+        </span>
       </div>
     </div>
   );

@@ -213,7 +213,7 @@ export function IrsOrganizerModal({ open, onClose }: IrsOrganizerModalProps) {
                 <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#86868B]">
                   Despesas Dedutíveis ({taxYear})
                 </p>
-                <p className="text-[22px] font-semibold tabular-nums text-[#1D1D1F] mt-0.5">
+                <p className="text-[22px] font-semibold tabular-nums money-sensitive text-[#1D1D1F] mt-0.5">
                   {formatEuro(summary.totalDeductibleSpent)}
                 </p>
               </div>
@@ -221,7 +221,7 @@ export function IrsOrganizerModal({ open, onClose }: IrsOrganizerModalProps) {
                 <p className="text-[11.5px] font-medium uppercase tracking-wider text-emerald-700">
                   Dedução Estimada
                 </p>
-                <p className="text-[22px] font-semibold tabular-nums text-emerald-700 mt-0.5">
+                <p className="text-[22px] font-semibold tabular-nums money-sensitive text-emerald-700 mt-0.5">
                   {formatEuro(summary.totalEstimatedDeduction)}
                 </p>
               </div>
@@ -259,16 +259,23 @@ export function IrsOrganizerModal({ open, onClose }: IrsOrganizerModalProps) {
                       </div>
 
                       <div className="text-right shrink-0">
-                        <p className="text-[14px] font-semibold tabular-nums text-[#1D1D1F]">
+                        <p className="text-[14px] font-semibold tabular-nums money-sensitive text-[#1D1D1F]">
                           {formatEuro(cat.cappedDeduction)}{' '}
                           <span className="text-[12px] font-normal text-[#86868B]">
                             / {formatEuro(cat.meta.capEur)}
                           </span>
                         </p>
                         <p className="text-[11.5px] text-[#6E6E73] tabular-nums">
-                          {cat.paymentsCount > 0
-                            ? `${formatEuro(cat.totalSpent)} pago (${cat.paymentsCount}×)`
-                            : 'Sem contas associadas'}
+                          {cat.paymentsCount > 0 ? (
+                            <>
+                              <span className="money-sensitive inline-block">
+                                {formatEuro(cat.totalSpent)}
+                              </span>{' '}
+                              pago ({cat.paymentsCount}×)
+                            </>
+                          ) : (
+                            'Sem contas associadas'
+                          )}
                         </p>
                       </div>
                     </div>

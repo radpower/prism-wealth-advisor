@@ -30,7 +30,7 @@ export function SpendingBreakdownCard({
   quickTemplates,
   categories,
 }: SpendingBreakdownCardProps) {
-  const { household, repo, showToast } = useApp();
+  const { household, repo, showToast, privacyMode } = useApp();
   const [editingBudgetCatId, setEditingBudgetCatId] = useState<string | null>(null);
   const [budgetDraft, setBudgetDraft] = useState('');
   const [savingBudget, setSavingBudget] = useState(false);
@@ -259,7 +259,11 @@ export function SpendingBreakdownCard({
                 return (
                   <div
                     key={s.key}
-                    title={`${s.label}: ${formatEuro(s.amount)} (${Math.round(widthPct)}%)`}
+                    title={
+                      privacyMode
+                        ? `${s.label} (${Math.round(widthPct)}%)`
+                        : `${s.label}: ${formatEuro(s.amount)} (${Math.round(widthPct)}%)`
+                    }
                     className="h-full first:rounded-l-full last:rounded-r-full transition-all duration-500"
                     style={{ width: `${widthPct}%`, backgroundColor: s.color }}
                   />
@@ -385,13 +389,32 @@ export function SpendingBreakdownCard({
                               : 'text-[#6E6E73]'
                           }`}
                         >
-                          {limit === null
-                            ? spent > 0
-                              ? `${formatEuro(spent)} gastos · sem teto`
-                              : 'Sem orçamento definido'
-                            : over
-                            ? `Ultrapassado em ${formatEuro(Math.abs(remaining))}`
-                            : `Faltam ${formatEuro(remaining)}`}
+                          {limit === null ? (
+                            spent > 0 ? (
+                              <>
+                                <span className="money-sensitive inline-block">
+                                  {formatEuro(spent)}
+                                </span>{' '}
+                                gastos · sem teto
+                              </>
+                            ) : (
+                              'Sem orçamento definido'
+                            )
+                          ) : over ? (
+                            <>
+                              Ultrapassado em{' '}
+                              <span className="money-sensitive inline-block">
+                                {formatEuro(Math.abs(remaining))}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              Faltam{' '}
+                              <span className="money-sensitive inline-block">
+                                {formatEuro(remaining)}
+                              </span>
+                            </>
+                          )}
                         </p>
                       </div>
                     </div>
@@ -526,9 +549,22 @@ export function SpendingBreakdownCard({
                             over ? 'text-red-600' : near ? 'text-amber-700' : 'text-[#6E6E73]'
                           }`}
                         >
-                          {over
-                            ? `Ultrapassado em ${formatEuro(Math.abs(remaining))}`
-                            : `Faltam ${formatEuro(remaining)} até ao limite`}
+                          {over ? (
+                            <>
+                              Ultrapassado em{' '}
+                              <span className="money-sensitive inline-block">
+                                {formatEuro(Math.abs(remaining))}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              Faltam{' '}
+                              <span className="money-sensitive inline-block">
+                                {formatEuro(remaining)}
+                              </span>{' '}
+                              até ao limite
+                            </>
+                          )}
                         </p>
                       </div>
                     </div>

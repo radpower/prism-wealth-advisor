@@ -724,10 +724,18 @@ button:not(:disabled):active {
   transition: filter 200ms ease, opacity 200ms ease;
 }
 
-html.privacy-mode .money-sensitive {
-  filter: blur(8px);
-  user-select: none;
-  pointer-events: none;
+html.privacy-mode .money-sensitive,
+body.privacy-mode .money-sensitive,
+[data-privacy-mode="1"] .money-sensitive {
+  filter: blur(9px) !important;
+  user-select: none !important;
+  pointer-events: none !important;
+}
+
+html.privacy-mode span.money-sensitive,
+body.privacy-mode span.money-sensitive,
+[data-privacy-mode="1"] span.money-sensitive {
+  display: inline-block;
 }
 
 /* ==========================================================================

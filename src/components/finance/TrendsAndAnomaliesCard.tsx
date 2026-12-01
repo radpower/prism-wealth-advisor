@@ -41,7 +41,7 @@ export function TrendsAndAnomaliesCard({
   quickExpenses,
   selectedMonth,
 }: TrendsAndAnomaliesCardProps) {
-  const { household, activeWriteScope, repo } = useApp();
+  const { household, activeWriteScope, repo, privacyMode } = useApp();
   const [historyPayments, setHistoryPayments] = useState<Payment[]>([]);
   const [historyQuick, setHistoryQuick] = useState<QuickExpense[]>([]);
   const [loading, setLoading] = useState(true);
@@ -211,7 +211,8 @@ export function TrendsAndAnomaliesCard({
               vsAvgPct <= 0 ? 'tint-emerald' : vsAvgPct >= 20 ? 'tint-red' : 'tint-amber'
             }`}
           >
-            {vsAvgPct > 0 ? `+${vsAvgPct}%` : `${vsAvgPct}%`} vs média ({formatEuro(prevAvg)})
+            {vsAvgPct > 0 ? `+${vsAvgPct}%` : `${vsAvgPct}%`} vs média (
+            <span className="money-sensitive inline-block">{formatEuro(prevAvg)}</span>)
           </span>
         )}
       </div>
@@ -231,9 +232,13 @@ export function TrendsAndAnomaliesCard({
                 <div
                   key={b.monthKey}
                   className="flex flex-col items-center justify-end h-full gap-1.5"
-                  title={`${b.shortLabel}: ${formatEuro(b.total)} (Contas: ${formatEuro(
-                    b.bills
-                  )}, Rápidos: ${formatEuro(b.quick)})`}
+                  title={
+                    privacyMode
+                      ? b.shortLabel
+                      : `${b.shortLabel}: ${formatEuro(b.total)} (Contas: ${formatEuro(
+                          b.bills
+                        )}, Rápidos: ${formatEuro(b.quick)})`
+                  }
                 >
                   <span className="text-[10px] font-semibold text-[#86868B] tabular-nums money-sensitive truncate max-w-full">
                     {b.total > 0 ? `${Math.round(b.total)}€` : '—'}
@@ -301,8 +306,8 @@ export function TrendsAndAnomaliesCard({
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               )}
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold leading-snug">{al.title}</p>
-                <p className="text-[11.5px] opacity-85 mt-0.5">{al.detail}</p>
+                <p className="text-[13px] font-semibold leading-snug money-sensitive">{al.title}</p>
+                <p className="text-[11.5px] opacity-85 mt-0.5 money-sensitive">{al.detail}</p>
               </div>
             </div>
           ))}

@@ -223,7 +223,13 @@ export function NotificationBell({ onNavigateHub }: NotificationBellProps) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-semibold text-[#1D1D1F] truncate">{a.title}</p>
-                    <p className="text-[11.5px] text-[#6E6E73] truncate">{a.subtitle}</p>
+                    <p
+                      className={`text-[11.5px] text-[#6E6E73] truncate ${
+                        a.kind === 'bill' ? 'money-sensitive' : ''
+                      }`}
+                    >
+                      {a.subtitle}
+                    </p>
                   </div>
                   {a.urgent && (
                     <span className="w-2 h-2 rounded-full bg-red-500 shrink-0 mt-2" />

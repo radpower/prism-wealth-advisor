@@ -176,7 +176,14 @@ export function SiriShortcutsModal({ open, onClose }: SiriShortcutsModalProps) {
                   className="px-2.5 py-1 rounded-full surface-elevated text-[11.5px] font-medium text-[#1D1D1F] cursor-pointer"
                 >
                   {tpl.name}
-                  {tpl.defaultAmount > 0 && ` · ${formatEuro(tpl.defaultAmount)}`}
+                  {tpl.defaultAmount > 0 && (
+                    <>
+                      {' · '}
+                      <span className="money-sensitive inline-block">
+                        {formatEuro(tpl.defaultAmount)}
+                      </span>
+                    </>
+                  )}
                 </button>
               ))}
             </div>

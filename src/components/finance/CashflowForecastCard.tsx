@@ -77,8 +77,13 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
     const padX = 12;
     const padY = 14;
     const values = chartPoints.map((p) => p.value);
-    const maxV = Math.max(...values, 1);
-    const minV = Math.min(...values, 0);
+    const rawMax = Math.max(...values);
+    const rawMin = Math.min(...values);
+    const spread = rawMax - rawMin;
+    // Evita curva achatada no topo quando o saldo é alto face ao valor da próxima conta
+    const padRange = spread > 0 ? Math.max(spread * 0.35, 1) : Math.max(Math.abs(rawMax) * 0.1, 1);
+    const maxV = rawMax + padRange * 0.25;
+    const minV = rawMin - padRange * 0.55;
     const range = Math.max(maxV - minV, 1);
 
     const coords = chartPoints.map((pt, idx) => {
@@ -212,8 +217,14 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
             ))}
           </svg>
           <div className="flex items-center justify-between text-[11px] text-[#86868B] tabular-nums">
-            <span>Hoje: {formatEuro(currentTotalBalance)}</span>
-            <span>Mínimo previsto: {formatEuro(minBalance)}</span>
+            <span>
+              Hoje:{' '}
+              <span className="money-sensitive inline-block">{formatEuro(currentTotalBalance)}</span>
+            </span>
+            <span>
+              Mínimo previsto:{' '}
+              <span className="money-sensitive inline-block">{formatEuro(minBalance)}</span>
+            </span>
           </div>
         </div>
       )}

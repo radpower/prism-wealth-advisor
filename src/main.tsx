@@ -24,9 +24,18 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
   });
 }
 
-// Aplica tema e preferência de conforto visual antes do primeiro render
+// Aplica tema, privacidade e preferência de conforto visual antes do primeiro render
 applyThemePreference(getStoredTheme());
 applyLargeTextClass(getLargeTextEnabled());
+try {
+  if (localStorage.getItem('radar_privacy_mode_v1') === '1') {
+    document.documentElement.classList.add('privacy-mode');
+    document.documentElement.setAttribute('data-privacy-mode', '1');
+    document.body?.classList.add('privacy-mode');
+  }
+} catch {
+  // ignora
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
