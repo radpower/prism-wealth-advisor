@@ -25,6 +25,14 @@ export function ToastContainer() {
           >
             {icon}
             <span className="truncate">{toast.message}</span>
+            {toast.count && toast.count > 1 && (
+              <span
+                key={toast.count}
+                className="shrink-0 px-1.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold tabular-nums text-white/90 animate-pop-check"
+              >
+                ×{toast.count}
+              </span>
+            )}
             {toast.action && (
               <button
                 type="button"

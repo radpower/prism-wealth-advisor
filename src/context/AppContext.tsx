@@ -150,21 +150,72 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const toastTimersRef = useRef<Map<string, number>>(new Map());
+
+  const clearToastTimer = useCallback((id: string) => {
+    const existing = toastTimersRef.current.get(id);
+    if (existing !== undefined) {
+      window.clearTimeout(existing);
+      toastTimersRef.current.delete(id);
+    }
+  }, []);
+
+  const dismissToast = useCallback(
+    (id: string) => {
+      clearToastTimer(id);
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    },
+    [clearToastTimer]
+  );
 
   const showToast = useCallback(
     (message: string, type: ToastMessage['type'] = 'success', action?: ToastAction) => {
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev, { id, message, type, action }]);
+      const MAX_VISIBLE_TOASTS = 3;
       const durationMs = action ? 5500 : 3600;
-      window.setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, durationMs);
+      let targetId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+      setToasts((prev) => {
+        const matchIdx = prev.findIndex((t) => t.message === message && t.type === type);
+        let next: ToastMessage[];
+
+        if (matchIdx !== -1) {
+          const existing = prev[matchIdx];
+          targetId = existing.id;
+          const updated: ToastMessage = {
+            ...existing,
+            action: action ?? existing.action,
+            count: (existing.count ?? 1) + 1,
+          };
+          next = [...prev.slice(0, matchIdx), ...prev.slice(matchIdx + 1), updated];
+        } else {
+          next = [...prev, { id: targetId, message, type, action, count: 1 }];
+        }
+
+        if (next.length > MAX_VISIBLE_TOASTS) {
+          const evicted = next.slice(0, next.length - MAX_VISIBLE_TOASTS);
+          evicted.forEach((t) => clearToastTimer(t.id));
+          next = next.slice(-MAX_VISIBLE_TOASTS);
+        }
+
+        clearToastTimer(targetId);
+        const timerId = window.setTimeout(() => {
+          toastTimersRef.current.delete(targetId);
+          setToasts((curr) => curr.filter((t) => t.id !== targetId));
+        }, durationMs);
+        toastTimersRef.current.set(targetId, timerId);
+
+        return next;
+      });
     },
-    []
+    [clearToastTimer]
   );
 
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      timers.forEach((timerId) => window.clearTimeout(timerId));
+      timers.clear();
+    };
   }, []);
 
   // Ouvir estado de autenticação do Firebase
