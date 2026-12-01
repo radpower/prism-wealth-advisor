@@ -43,7 +43,7 @@ export interface BackupPayload {
   shoppingItems?: ShoppingItem[];
 }
 
-export function downloadJsonBackup(data: {
+export interface BackupDataInput {
   household: Household;
   selectedMonth: string;
   categories: Category[];
@@ -62,8 +62,10 @@ export function downloadJsonBackup(data: {
   notes?: NoteItem[];
   documents?: DocumentItem[];
   shoppingItems?: ShoppingItem[];
-}): void {
-  const payload: BackupPayload = {
+}
+
+export function buildBackupPayload(data: BackupDataInput): BackupPayload {
+  return {
     version: 3,
     exportedAt: new Date().toISOString(),
     app: 'Radar Pessoal',
@@ -86,18 +88,46 @@ export function downloadJsonBackup(data: {
     documents: data.documents,
     shoppingItems: data.shoppingItems,
   };
+}
 
-  const json = JSON.stringify(payload, null, 2);
+export function countBackupItems(payload: BackupPayload): number {
+  return (
+    (payload.categories?.length ?? 0) +
+    (payload.bills?.length ?? 0) +
+    (payload.monthPayments?.length ?? 0) +
+    (payload.quickTemplates?.length ?? 0) +
+    (payload.monthQuickExpenses?.length ?? 0) +
+    (payload.savingsGoals?.length ?? 0) +
+    (payload.incomes?.length ?? 0) +
+    (payload.splits?.length ?? 0) +
+    (payload.bankAccounts?.length ?? 0) +
+    (payload.calendarEvents?.length ?? 0) +
+    (payload.tasks?.length ?? 0) +
+    (payload.healthEntries?.length ?? 0) +
+    (payload.habits?.length ?? 0) +
+    (payload.notes?.length ?? 0) +
+    (payload.documents?.length ?? 0) +
+    (payload.shoppingItems?.length ?? 0)
+  );
+}
+
+export function triggerJsonStringDownload(json: string, filename?: string): void {
   const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const datePart = new Date().toISOString().slice(0, 10);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `radar-pessoal-backup_${datePart}.json`;
+  link.download = filename ?? `radar-pessoal-backup_${datePart}.json`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export function downloadJsonBackup(data: BackupDataInput, filename?: string): void {
+  const payload = buildBackupPayload(data);
+  const json = JSON.stringify(payload, null, 2);
+  triggerJsonStringDownload(json, filename);
 }
 
 /** Restaura um ficheiro Backup JSON (v2 ou v3) adicionando os itens ao Firestore de forma segura */

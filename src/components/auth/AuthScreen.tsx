@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { sendPasswordResetEmail } from 'firebase/auth';
-import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { auth } from '../../lib/firebase';
 import { AppLogo } from '../ui/AppLogo';
@@ -27,7 +27,7 @@ function mapFirebaseAuthError(code: string): string {
 }
 
 export function AuthScreen() {
-  const { isFirebaseConfigured, loginWithFirebase } = useApp();
+  const { isFirebaseConfigured, loginWithFirebase, enterDemoMode } = useApp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -190,6 +190,15 @@ export function AuthScreen() {
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={enterDemoMode}
+              className="w-full py-3 rounded-2xl bg-white/[0.08] hover:bg-white/[0.13] border border-white/[0.12] text-white/90 font-medium text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-sky-300" />
+              <span>Experimentar Modo Demo (sem conta)</span>
             </button>
           </form>
 

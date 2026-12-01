@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { hubFirebaseRepository } from '../services/hubFirebaseRepo';
 import type {
   CalendarEvent,
   DocumentItem,
@@ -24,7 +23,7 @@ interface PersonalHubContextValue {
 const PersonalHubContext = createContext<PersonalHubContextValue | null>(null);
 
 export function PersonalHubProvider({ children }: { children: React.ReactNode }) {
-  const { household, user } = useApp();
+  const { household, user, repo } = useApp();
 
   const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([]);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
@@ -46,37 +45,37 @@ export function PersonalHubProvider({ children }: { children: React.ReactNode })
       return;
     }
 
-    const unsubEvents = hubFirebaseRepository.subscribeCalendarEvents(
+    const unsubEvents = repo.subscribeCalendarEvents(
       household.id,
       setCalendarEvents,
       (err) => console.error('Erro agenda:', err)
     );
-    const unsubTasks = hubFirebaseRepository.subscribeTasks(
+    const unsubTasks = repo.subscribeTasks(
       household.id,
       setTasks,
       (err) => console.error('Erro tarefas:', err)
     );
-    const unsubHealth = hubFirebaseRepository.subscribeHealthEntries(
+    const unsubHealth = repo.subscribeHealthEntries(
       household.id,
       setHealthEntries,
       (err) => console.error('Erro saúde:', err)
     );
-    const unsubHabits = hubFirebaseRepository.subscribeHabits(
+    const unsubHabits = repo.subscribeHabits(
       household.id,
       setHabits,
       (err) => console.error('Erro hábitos:', err)
     );
-    const unsubNotes = hubFirebaseRepository.subscribeNotes(
+    const unsubNotes = repo.subscribeNotes(
       household.id,
       setNotes,
       (err) => console.error('Erro notas:', err)
     );
-    const unsubDocs = hubFirebaseRepository.subscribeDocuments(
+    const unsubDocs = repo.subscribeDocuments(
       household.id,
       setDocuments,
       (err) => console.error('Erro documentos:', err)
     );
-    const unsubShop = hubFirebaseRepository.subscribeShoppingItems(
+    const unsubShop = repo.subscribeShoppingItems(
       household.id,
       setShoppingItems,
       (err) => console.error('Erro lista de compras:', err)
@@ -91,7 +90,7 @@ export function PersonalHubProvider({ children }: { children: React.ReactNode })
       unsubDocs();
       unsubShop();
     };
-  }, [household?.id, user?.uid]);
+  }, [household?.id, user?.uid, repo]);
 
   const value = useMemo<PersonalHubContextValue>(
     () => ({

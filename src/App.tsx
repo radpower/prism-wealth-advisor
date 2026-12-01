@@ -21,6 +21,7 @@ import { QuickAmountModal } from './components/quick/QuickAmountModal';
 import { AssignSharedReceiptModal } from './components/receipts/AssignSharedReceiptModal';
 import { ReceiptPreviewModal } from './components/receipts/ReceiptPreviewModal';
 import { RoutineSection } from './components/routine/RoutineSection';
+import { AutoBackupManager } from './components/security/AutoBackupManager';
 import { PinLockScreen } from './components/security/PinLockScreen';
 import { SecurityModal } from './components/security/SecurityModal';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
@@ -73,6 +74,8 @@ function readInitialHubSection(): HubSection {
 
 function DashboardShell() {
   const {
+    isDemoMode,
+    exitDemoMode,
     authLoading,
     user,
     household,
@@ -420,6 +423,21 @@ function DashboardShell() {
 
   return (
     <div className={`min-h-dvh pb-32 md:pb-12 ${justUnlocked ? 'animate-dashboard-reveal' : ''}`}>
+      {!isDemoMode && <AutoBackupManager />}
+      {isDemoMode && !window.location.search.includes('clean=1') && (
+        <div className="bg-[#0071E3]/15 border-b border-[#0071E3]/25 px-4 py-1.5 text-center text-[12px] text-[#0071E3] dark:text-sky-300 flex items-center justify-center gap-3 flex-wrap">
+          <span className="font-medium">
+            Modo Demonstração ativo — dados 100% fictícios guardados apenas em memória
+          </span>
+          <button
+            type="button"
+            onClick={exitDemoMode}
+            className="underline font-semibold hover:opacity-80 cursor-pointer"
+          >
+            Sair da Demo
+          </button>
+        </div>
+      )}
       <OfflineBanner />
       <Header
         hubSection={hubSection}

@@ -1,8 +1,9 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { clearAllVaultPassphrases } from '../lib/crypto';
 import { auth, clearLocalFirestoreCache, isFirebaseConfigured } from '../lib/firebase';
 import { getCurrentMonthKey, shiftMonthKey } from '../lib/format';
+import { createDemoRepository, DEMO_USER } from '../services/demoRepo';
 import { firebaseRepository } from '../services/firebaseRepo';
 import type { DataRepository } from '../services/repository';
 import type {
@@ -26,6 +27,9 @@ const PRIVACY_STORAGE_KEY = 'radar_privacy_mode_v1';
 
 interface AppContextValue {
   isFirebaseConfigured: boolean;
+  isDemoMode: boolean;
+  enterDemoMode: () => void;
+  exitDemoMode: () => void;
   authLoading: boolean;
   user: AppUser | null;
   household: Household | null;
@@ -76,9 +80,22 @@ function readInitialPrivacy(): boolean {
   }
 }
 
+function readInitialDemoMode(): boolean {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('demo') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(readInitialDemoMode);
+  const demoRepoRef = useRef<DataRepository | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<AppUser | null>(null);
-  const [authLoading, setAuthLoading] = useState<boolean>(isFirebaseConfigured);
+  const [authLoading, setAuthLoading] = useState<boolean>(
+    () => isFirebaseConfigured && !readInitialDemoMode()
+  );
 
   const [household, setHousehold] = useState<Household | null>(null);
   const [householdLoading, setHouseholdLoading] = useState<boolean>(false);
@@ -134,6 +151,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Ouvir estado de autenticação do Firebase
   useEffect(() => {
+    if (isDemoMode) {
+      setAuthLoading(false);
+      return;
+    }
     if (!auth) {
       setAuthLoading(false);
       return;
@@ -151,19 +172,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setAuthLoading(false);
     });
     return unsub;
-  }, []);
+  }, [isDemoMode]);
+
+  const effectiveUser = isDemoMode ? DEMO_USER : firebaseUser;
 
   const activeUser = useMemo<AppUser | null>(() => {
-    if (!firebaseUser) return null;
-    const memberName = household?.members[firebaseUser.uid]?.displayName;
-    return memberName ? { ...firebaseUser, displayName: memberName } : firebaseUser;
-  }, [firebaseUser, household]);
+    if (!effectiveUser) return null;
+    const memberName = household?.members[effectiveUser.uid]?.displayName;
+    return memberName ? { ...effectiveUser, displayName: memberName } : effectiveUser;
+  }, [effectiveUser, household]);
 
-  const repo = firebaseRepository;
+  const repo = useMemo<DataRepository>(() => {
+    if (isDemoMode) {
+      if (!demoRepoRef.current) {
+        demoRepoRef.current = createDemoRepository();
+      }
+      return demoRepoRef.current;
+    }
+    return firebaseRepository;
+  }, [isDemoMode]);
 
   // Subscrever espaço pessoal do utilizador
   useEffect(() => {
-    if (!firebaseUser?.uid) {
+    if (!effectiveUser?.uid) {
       setHousehold(null);
       setHouseholdLoading(false);
       return;
@@ -171,7 +202,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     setHouseholdLoading(true);
     const unsub = repo.subscribeUserHouseholds(
-      firebaseUser,
+      effectiveUser,
       ({ active }) => {
         setHousehold(active);
         setHouseholdLoading(false);
@@ -189,11 +220,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     );
     return unsub;
-  }, [firebaseUser, repo, showToast]);
+  }, [effectiveUser, repo, showToast]);
 
   // Subscrever coleções globais do utilizador
   useEffect(() => {
-    if (!household?.id || !firebaseUser?.uid) {
+    if (!household?.id || !effectiveUser?.uid) {
       setCategories([]);
       setBills([]);
       setQuickTemplates([]);
@@ -280,11 +311,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unsubSplits();
       unsubBanks();
     };
-  }, [household?.id, firebaseUser?.uid, repo, showToast]);
+  }, [household?.id, effectiveUser?.uid, repo, showToast]);
 
   // Subscrever mês selecionado + mês anterior (para comparações reais e curva de gastos)
   useEffect(() => {
-    if (!household?.id || !firebaseUser?.uid) {
+    if (!household?.id || !effectiveUser?.uid) {
       setPayments([]);
       setPrevPayments([]);
       setQuickExpenses([]);
@@ -328,7 +359,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unsubPrevPay();
       unsubPrevQuick();
     };
-  }, [household?.id, firebaseUser?.uid, selectedMonth, prevMonthKey, repo]);
+  }, [household?.id, effectiveUser?.uid, selectedMonth, prevMonthKey, repo]);
+
+  const enterDemoMode = useCallback(() => {
+    demoRepoRef.current = createDemoRepository();
+    setIsDemoMode(true);
+    setAuthLoading(false);
+  }, []);
+
+  const exitDemoMode = useCallback(() => {
+    setIsDemoMode(false);
+    demoRepoRef.current = null;
+    setHousehold(null);
+    setCategories([]);
+    setBills([]);
+    setPayments([]);
+    setPrevPayments([]);
+    setQuickTemplates([]);
+    setQuickExpenses([]);
+    setPrevQuickExpenses([]);
+    setSavingsGoals([]);
+    setIncomes([]);
+    setSplits([]);
+    setBankAccounts([]);
+    setBankAccountsLoaded(false);
+    if (window.location.search.includes('demo=1')) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   const monthIncomes = useMemo<IncomeEntry[]>(() => {
     return incomes.filter((inc) => {
@@ -347,6 +405,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    if (isDemoMode) {
+      exitDemoMode();
+      return;
+    }
     clearAllVaultPassphrases();
     setHousehold(null);
     setCategories([]);
@@ -366,11 +428,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     await clearLocalFirestoreCache();
     window.location.reload();
-  }, []);
+  }, [isDemoMode, exitDemoMode]);
 
   const value = useMemo<AppContextValue>(
     () => ({
       isFirebaseConfigured,
+      isDemoMode,
+      enterDemoMode,
+      exitDemoMode,
       authLoading,
       user: activeUser,
       household,
@@ -403,6 +468,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       dismissToast,
     }),
     [
+      isDemoMode,
+      enterDemoMode,
+      exitDemoMode,
       authLoading,
       activeUser,
       household,

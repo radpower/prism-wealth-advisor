@@ -99,7 +99,7 @@ export interface Payment {
   accountId?: string | null;
 }
 
-/** Atalho de 1 toque para Gastos Rápidos (Gasolina, IQOS, Café, Supermercado, etc.) */
+/** Atalho de 1 toque para Gastos Rápidos (Gasolina, Transportes, Café, Supermercado, etc.) */
 export interface QuickTemplate {
   id: string;
   name: string;

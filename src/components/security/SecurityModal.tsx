@@ -6,14 +6,17 @@ import {
   updatePassword,
 } from 'firebase/auth';
 import {
+  CalendarCheck2,
   Check,
   Copy,
   Download,
   Eye,
   EyeOff,
+  History,
   KeyRound,
   Lock,
   Mail,
+  RefreshCw,
   Shield,
   ShieldCheck,
   Trash2,
@@ -23,7 +26,22 @@ import {
 import { useApp } from '../../context/AppContext';
 import { useHub } from '../../context/PersonalHubContext';
 import { getLargeTextEnabled, setLargeTextEnabled } from '../../lib/accessibility';
-import { downloadJsonBackup, restoreJsonBackup } from '../../lib/backupJson';
+import {
+  deleteMonthlySnapshot,
+  formatSnapshotSize,
+  getAutoBackupPrefs,
+  listMonthlySnapshots,
+  saveMonthlySnapshot,
+  setAutoBackupPrefs,
+  type AutoBackupPrefs,
+  type MonthlyBackupSnapshot,
+} from '../../lib/autoBackup';
+import {
+  buildBackupPayload,
+  downloadJsonBackup,
+  restoreJsonBackup,
+  triggerJsonStringDownload,
+} from '../../lib/backupJson';
 import {
   clearAllVaultPassphrases,
   getSavedVaultPassphrase,
@@ -31,6 +49,7 @@ import {
   saveVaultPassphrase,
 } from '../../lib/crypto';
 import { auth } from '../../lib/firebase';
+import { formatDateTime, formatMonthLabel, getCurrentMonthKey } from '../../lib/format';
 import { hasPinConfigured, removePinForUser, setPinForUser } from '../../lib/pinLock';
 import { Modal } from '../ui/Modal';
 
@@ -85,6 +104,11 @@ export function SecurityModal({
   const [copiedUid, setCopiedUid] = useState<string | null>(null);
   const [largeText, setLargeText] = useState(getLargeTextEnabled);
 
+  // Backups Automáticos Mensais
+  const [autoBackupPrefs, setAutoBackupPrefsState] = useState<AutoBackupPrefs>(getAutoBackupPrefs);
+  const [monthlySnapshots, setMonthlySnapshots] = useState<MonthlyBackupSnapshot[]>([]);
+  const [creatingSnapshot, setCreatingSnapshot] = useState(false);
+
   // Alterar Palavra-passe da Conta (Firebase Auth)
   const [editingPassword, setEditingPassword] = useState(false);
   const [currentPw, setCurrentPw] = useState('');
@@ -106,6 +130,8 @@ export function SecurityModal({
     setEditingVault(false);
     setPassphrase('');
     setLargeText(getLargeTextEnabled());
+    setAutoBackupPrefsState(getAutoBackupPrefs());
+    void listMonthlySnapshots(household.id).then(setMonthlySnapshots);
     setEditingPassword(false);
     setCurrentPw('');
     setNewPw('');
@@ -559,22 +585,92 @@ export function SecurityModal({
           </label>
         </section>
 
-        {/* 4. Cópia de Segurança Local (JSON) */}
-        <section className="rounded-2xl bg-[#F5F5F7] p-4 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-white text-[#0071E3] flex items-center justify-center shrink-0 border border-black/5">
-              <Download className="w-4 h-4" />
+        {/* 4. Cópia de Segurança Local & Backups Automáticos Mensais */}
+        <section className="rounded-2xl bg-[#F5F5F7] p-4 space-y-3.5">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-white text-[#0071E3] flex items-center justify-center shrink-0 border border-black/5">
+                <CalendarCheck2 className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-[14.5px] font-semibold text-[#1D1D1F]">
+                  Backups Automáticos Mensais & JSON
+                </h3>
+                <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
+                  Guarda automaticamente 1 cópia completa por mês neste dispositivo (até 12 meses).
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h3 className="text-[14.5px] font-semibold text-[#1D1D1F]">
-                Cópia de Segurança (JSON)
-              </h3>
-              <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
-                Descarrega tudo: finanças, cartões, agenda, tarefas, hábitos, saúde e notas.
-              </p>
-            </div>
+            <span
+              className={`shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                autoBackupPrefs.enabled
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-black/[0.08] text-[#6E6E73]'
+              }`}
+            >
+              {autoBackupPrefs.enabled ? 'Automático' : 'Manual'}
+            </span>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+
+          {/* Toggles do Backup Automático Mensal */}
+          <div className="space-y-2">
+            <label className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-white border border-black/5 cursor-pointer">
+              <div className="min-w-0">
+                <p className="text-[13px] font-medium text-[#1D1D1F]">
+                  Guardar backup automático todos os meses
+                </p>
+                <p className="text-[11.5px] text-[#6E6E73]">
+                  Cria 1 snapshot local completo no 1.º acesso de cada mês.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={autoBackupPrefs.enabled}
+                onChange={(e) => {
+                  const next = setAutoBackupPrefs({ enabled: e.target.checked });
+                  setAutoBackupPrefsState(next);
+                  showToast(
+                    next.enabled
+                      ? 'Backup automático mensal ativado!'
+                      : 'Backup automático mensal pausado.',
+                    'info'
+                  );
+                }}
+                className="w-4.5 h-4.5 accent-[#0071E3] rounded cursor-pointer shrink-0"
+              />
+            </label>
+
+            {autoBackupPrefs.enabled && (
+              <label className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-white border border-black/5 cursor-pointer">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium text-[#1D1D1F]">
+                    Descarregar ficheiro .json automaticamente
+                  </p>
+                  <p className="text-[11.5px] text-[#6E6E73]">
+                    Transfere logo o ficheiro para o PC/telemóvel no início de cada mês.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={autoBackupPrefs.autoDownloadFile}
+                  onChange={(e) => {
+                    const next = setAutoBackupPrefs({ autoDownloadFile: e.target.checked });
+                    setAutoBackupPrefsState(next);
+                    showToast(
+                      next.autoDownloadFile
+                        ? 'Download automático mensal de .json ativado!'
+                        : 'Backup mensal guardado só no dispositivo.',
+                      'info'
+                    );
+                  }}
+                  className="w-4.5 h-4.5 accent-[#0071E3] rounded cursor-pointer shrink-0"
+                />
+              </label>
+            )}
+          </div>
+
+          {/* Ações rápidas: Snapshot agora / Exportar / Restaurar */}
+          <div className="flex flex-wrap items-center gap-2">
             <input
               ref={importInputRef}
               type="file"
@@ -602,12 +698,45 @@ export function SecurityModal({
             />
             <button
               type="button"
-              disabled={importingBackup}
-              onClick={() => importInputRef.current?.click()}
-              className="h-9 px-3 rounded-xl surface-elevated text-[13px] font-medium text-[#1D1D1F] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              disabled={creatingSnapshot}
+              onClick={async () => {
+                setCreatingSnapshot(true);
+                try {
+                  const mk = getCurrentMonthKey();
+                  const payload = buildBackupPayload({
+                    household,
+                    selectedMonth,
+                    categories,
+                    bills,
+                    payments,
+                    quickTemplates,
+                    quickExpenses,
+                    savingsGoals,
+                    incomes,
+                    splits,
+                    bankAccounts,
+                    calendarEvents,
+                    tasks,
+                    healthEntries,
+                    habits,
+                    notes,
+                    documents,
+                    shoppingItems,
+                  });
+                  await saveMonthlySnapshot(household.id, mk, payload);
+                  const updated = await listMonthlySnapshots(household.id);
+                  setMonthlySnapshots(updated);
+                  showToast(`Snapshot de ${formatMonthLabel(mk)} atualizado!`);
+                } catch {
+                  showToast('Não foi possível guardar o snapshot local.', 'error');
+                } finally {
+                  setCreatingSnapshot(false);
+                }
+              }}
+              className="h-9 px-3 rounded-xl surface-elevated text-[12.5px] font-medium text-[#1D1D1F] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <Upload className="w-3.5 h-3.5 text-emerald-500" />
-              <span>{importingBackup ? 'A importar...' : 'Restaurar'}</span>
+              <RefreshCw className={`w-3.5 h-3.5 text-[#0071E3] ${creatingSnapshot ? 'animate-spin' : ''}`} />
+              <span>Guardar mês atual</span>
             </button>
             <button
               type="button"
@@ -634,12 +763,111 @@ export function SecurityModal({
                 });
                 showToast('Cópia de segurança completa (.json) descarregada!');
               }}
-              className="h-9 px-3.5 rounded-xl surface-elevated text-[13px] font-medium text-[#1D1D1F] inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-xl surface-elevated text-[12.5px] font-medium text-[#1D1D1F] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[#0071E3]" />
               <span>Exportar JSON</span>
             </button>
+            <button
+              type="button"
+              disabled={importingBackup}
+              onClick={() => importInputRef.current?.click()}
+              className="h-9 px-3 rounded-xl surface-elevated text-[12.5px] font-medium text-[#1D1D1F] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Upload className="w-3.5 h-3.5 text-emerald-500" />
+              <span>{importingBackup ? 'A importar...' : 'Importar JSON'}</span>
+            </button>
           </div>
+
+          {/* Histórico de Backups Automáticos Mensais */}
+          {monthlySnapshots.length > 0 && (
+            <div className="pt-2 border-t border-black/[0.06] space-y-1.5">
+              <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#86868B] inline-flex items-center gap-1.5">
+                <History className="w-3.5 h-3.5" />
+                <span>Histórico mensal guardado ({monthlySnapshots.length})</span>
+              </p>
+              <div className="space-y-1.5 max-h-44 overflow-y-auto no-scrollbar">
+                {monthlySnapshots.map((snap) => (
+                  <div
+                    key={snap.key}
+                    className="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-black/5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[12.5px] font-semibold text-[#1D1D1F] truncate">
+                        {formatMonthLabel(snap.monthKey)}
+                      </p>
+                      <p className="text-[11px] text-[#6E6E73] tabular-nums">
+                        {snap.itemCount} registos · {formatSnapshotSize(snap.sizeBytes)} ·{' '}
+                        {formatDateTime(snap.createdAt)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerJsonStringDownload(
+                            snap.json,
+                            `radar-pessoal-backup_${snap.monthKey}.json`
+                          );
+                          showToast(`Backup de ${formatMonthLabel(snap.monthKey)} descarregado!`);
+                        }}
+                        title="Descarregar ficheiro JSON"
+                        className="h-7 px-2 rounded-lg bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Download className="w-3 h-3 text-[#0071E3]" />
+                        <span>.json</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={importingBackup}
+                        onClick={async () => {
+                          if (
+                            !window.confirm(
+                              `Restaurar os registos guardados no backup de ${formatMonthLabel(
+                                snap.monthKey
+                              )}?`
+                            )
+                          ) {
+                            return;
+                          }
+                          setImportingBackup(true);
+                          try {
+                            const count = await restoreJsonBackup(
+                              snap.json,
+                              household.id,
+                              user.uid,
+                              repo
+                            );
+                            showToast(`Backup de ${formatMonthLabel(snap.monthKey)} restaurado (${count} registos)!`);
+                          } catch {
+                            showToast('Não foi possível restaurar este backup.', 'error');
+                          } finally {
+                            setImportingBackup(false);
+                          }
+                        }}
+                        title="Restaurar este backup"
+                        className="h-7 px-2 rounded-lg bg-[#F5F5F7] hover:bg-[#E8E8ED] text-emerald-700 text-[11.5px] font-medium cursor-pointer disabled:opacity-50"
+                      >
+                        Restaurar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await deleteMonthlySnapshot(snap.key);
+                          setMonthlySnapshots((prev) => prev.filter((s) => s.key !== snap.key));
+                          showToast('Snapshot removido.', 'info');
+                        }}
+                        aria-label="Eliminar snapshot"
+                        className="h-7 w-7 rounded-lg hover:bg-red-50 text-[#86868B] hover:text-red-600 inline-flex items-center justify-center cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* 5. UID Pessoal (para trancar Firestore Rules exclusivamente à tua conta) */}
