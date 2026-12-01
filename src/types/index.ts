@@ -45,6 +45,7 @@ export interface Category {
   color: string;
   sortOrder: number;
   isDefault: boolean;
+  monthlyBudget?: number | null;
 }
 
 export interface Bill {

@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [
     react(),
     tailwindcss(),
@@ -17,7 +18,7 @@ export default defineConfig({
         'sw-share-target.js',
       ],
       manifest: {
-        id: '/',
+        id: './',
         name: 'Radar Pessoal',
         short_name: 'Radar',
         description: 'Finanças pessoais, Agenda, Avaliações da Uni, Tarefas, Hábitos, Saúde e Notas num só sítio.',
@@ -25,8 +26,8 @@ export default defineConfig({
         background_color: '#0A0A0D',
         display: 'standalone',
         orientation: 'portrait',
-        scope: '/',
-        start_url: '/',
+        scope: './',
+        start_url: './',
         lang: 'pt-PT',
         categories: ['finance', 'utilities'],
         share_target: {
@@ -55,19 +56,19 @@ export default defineConfig({
         },
         icons: [
           {
-            src: '/pwa-192x192.png',
+            src: 'pwa-192x192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/pwa-512x512.png',
+            src: 'pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/pwa-512x512.png',
+            src: 'pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -78,7 +79,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        importScripts: ['/sw-share-target.js'],
+        importScripts: ['sw-share-target.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         navigateFallbackDenylist: [/^\/\.well-known\//, /^\/assets\//, /^\/__\//],
         runtimeCaching: [

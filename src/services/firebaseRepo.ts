@@ -268,6 +268,10 @@ export const firebaseRepository: DataRepository = {
             color: String(data.color ?? '#64748B'),
             sortOrder: Number(data.sortOrder ?? 0),
             isDefault: Boolean(data.isDefault),
+            monthlyBudget:
+              typeof data.monthlyBudget === 'number' && data.monthlyBudget > 0
+                ? data.monthlyBudget
+                : null,
           };
         });
         onUpdate(list);
@@ -278,12 +282,17 @@ export const firebaseRepository: DataRepository = {
 
   async saveCategory(householdId, category, id): Promise<string> {
     const firestore = requireDb();
+    const budgetVal =
+      typeof category.monthlyBudget === 'number' && category.monthlyBudget > 0
+        ? Math.round(category.monthlyBudget * 100) / 100
+        : null;
     const payload = {
       name: category.name.trim(),
       icon: category.icon,
       color: category.color,
       sortOrder: Math.round(category.sortOrder),
       isDefault: Boolean(category.isDefault),
+      monthlyBudget: budgetVal,
       updatedAt: serverTimestamp(),
     };
 

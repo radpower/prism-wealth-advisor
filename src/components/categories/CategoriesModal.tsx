@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { AVAILABLE_CATEGORY_COLORS, AVAILABLE_CATEGORY_ICONS } from '../../lib/defaults';
+import { formatEuro, parseCurrencyInput } from '../../lib/format';
 import type { Category } from '../../types';
 import { CategoryIcon } from '../ui/Icon';
 import { Modal } from '../ui/Modal';
@@ -19,6 +20,7 @@ export function CategoriesModal({ open, onClose }: CategoriesModalProps) {
   const [name, setName] = useState('');
   const [icon, setIcon] = useState<string>('Tag');
   const [color, setColor] = useState<string>(AVAILABLE_CATEGORY_COLORS[0]);
+  const [monthlyBudget, setMonthlyBudget] = useState('');
   const [saving, setSaving] = useState(false);
 
   if (!household) return null;
@@ -28,6 +30,7 @@ export function CategoriesModal({ open, onClose }: CategoriesModalProps) {
     setName('');
     setIcon('Tag');
     setColor(AVAILABLE_CATEGORY_COLORS[categories.length % AVAILABLE_CATEGORY_COLORS.length]);
+    setMonthlyBudget('');
     setShowForm(true);
   };
 
@@ -36,6 +39,11 @@ export function CategoriesModal({ open, onClose }: CategoriesModalProps) {
     setName(cat.name);
     setIcon(cat.icon);
     setColor(cat.color);
+    setMonthlyBudget(
+      cat.monthlyBudget && cat.monthlyBudget > 0
+        ? String(cat.monthlyBudget).replace('.', ',')
+        : ''
+    );
     setShowForm(true);
   };
 
@@ -47,6 +55,11 @@ export function CategoriesModal({ open, onClose }: CategoriesModalProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+    const parsedBudget = monthlyBudget.trim() ? parseCurrencyInput(monthlyBudget) : null;
+    if (monthlyBudget.trim() && (parsedBudget === null || parsedBudget <= 0)) {
+      showToast('O orçamento mensal deve ser um valor válido superior a 0 €.', 'error');
+      return;
+    }
     setSaving(true);
     try {
       const existing = categories.find((c) => c.id === editingId);
@@ -58,6 +71,7 @@ export function CategoriesModal({ open, onClose }: CategoriesModalProps) {
           color,
           sortOrder: existing ? existing.sortOrder : categories.length,
           isDefault: existing ? existing.isDefault : false,
+          monthlyBudget: parsedBudget && parsedBudget > 0 ? parsedBudget : null,
         },
         editingId ?? undefined
       );
@@ -171,20 +185,36 @@ export function CategoriesModal({ open, onClose }: CategoriesModalProps) {
               </div>
             </div>
 
-            <div>
-              <label className="block text-[12px] font-medium text-[#6E6E73] mb-1.5 ml-1">
-                Nome da categoria
-              </label>
-              <input
-                type="text"
-                required
-                maxLength={50}
-                autoFocus
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ex: Subscrições, Saúde, Ginásio..."
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#F5F5F7] focus:bg-white border border-transparent focus:border-[#0071E3] focus:outline-none text-[15px]"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[12px] font-medium text-[#6E6E73] mb-1.5 ml-1">
+                  Nome da categoria
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={50}
+                  autoFocus
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ex: Subscrições, Saúde, Ginásio..."
+                  className="w-full px-4 py-2.5 rounded-2xl bg-[#F5F5F7] focus:bg-white border border-transparent focus:border-[#0071E3] focus:outline-none text-[15px]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-medium text-[#6E6E73] mb-1.5 ml-1">
+                  Orçamento mensal (€ · opcional)
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={monthlyBudget}
+                  onChange={(e) => setMonthlyBudget(e.target.value)}
+                  placeholder="Ex: 80,00"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-[#F5F5F7] focus:bg-white border border-transparent focus:border-[#0071E3] focus:outline-none text-[15px] tabular-nums"
+                />
+              </div>
             </div>
 
             {/* Cor */}
@@ -311,8 +341,11 @@ export function CategoriesModal({ open, onClose }: CategoriesModalProps) {
                         <p className="text-[14.5px] font-medium text-[#1D1D1F] truncate">
                           {cat.name}
                         </p>
-                        <p className="text-[12px] text-[#6E6E73]">
+                        <p className="text-[12px] text-[#6E6E73] tabular-nums">
                           {count} {count === 1 ? 'conta ativa' : 'contas ativas'}
+                          {cat.monthlyBudget && cat.monthlyBudget > 0 && (
+                            <> · Orçamento: {formatEuro(cat.monthlyBudget)}/mês</>
+                          )}
                         </p>
                       </div>
                     </div>

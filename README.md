@@ -14,6 +14,10 @@ Desenhada em Português de Portugal (PT-PT, €) e 100% compatível com o **plan
 
 <br />
 
+### 🚀 [Experimentar Demo ao Vivo (sem criar conta) →](https://radpower.github.io/radar-pessoal/)
+
+<br />
+
 <img src="./docs/screenshots/hero-showcase.png" alt="Radar Pessoal — Desktop e Mobile em Modo Escuro OLED" width="100%" />
 
 </div>
@@ -40,7 +44,7 @@ Em vez de espalhar contas fixas, gastos do dia a dia, calendário, tarefas, háb
 - **Cartões & Carteira:** acompanhamento de saldos (bancos + dinheiro físico), drag-and-drop para reordenar, transferências internas e dedução automática.
 - **Contas Fixas & Subscrições:** deteção automática de **logótipos oficiais de marcas**, suporte nativo a **Débito Direto** (`Debitada a ...`), contas variáveis, histórico de evolução de valores, comprovativos encriptados ponta-a-ponta (**AES-256-GCM**) e fundo de reserva para despesas anuais.
 - **Gastos Rápidos de 1 Toque:** atalhos personalizáveis com limites mensais, logos automáticos (`Uber`, `Continente`, `Galp`, `Bolt`, `Lidl`, etc.) e compras avulsas.
-- **Extrato & Análises:** extrato unificado estilo Revolut com calendário heatmap (*dias a 0 €*), gráficos *Onde Gasto*, Mealheiros, Acertos/MB WAY, Wrapped do Mês, simulador *"Posso Comprar?"*, Vista Anual e organizador de IRS.
+- **Extrato & Importação CSV Bancária:** extrato unificado estilo Revolut com calendário heatmap (*dias a 0 €*), **importador inteligente de extratos `.csv`** (Revolut, Novo Banco, Caixa Geral, Santander, Millennium, ActivoBank) com deteção automática de marcas e anti-duplicados, **orçamentos mensais por categoria** em *Onde Gasto*, Mealheiros, Acertos/MB WAY, Wrapped do Mês, simulador *"Posso Comprar?"*, Vista Anual e organizador de IRS.
 
 ### 🗓️ Centro Pessoal Integrado
 - **Agenda & Avaliações:** calendário unificado (mês / semana / próximos 14 dias) sincronizado com contas e validades de documentos, radar de avaliações académicas e exportação `.ics` para o Calendário do iPhone / Google Calendar.

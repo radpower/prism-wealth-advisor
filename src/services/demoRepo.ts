@@ -106,6 +106,14 @@ class DemoRepository implements DataRepository {
     this.categories = DEFAULT_CATEGORIES.map((c, i) => ({
       ...c,
       id: `cat-${i + 1}`,
+      monthlyBudget:
+        c.name === 'Casa & Energia'
+          ? 90
+          : c.name === 'Subscrições'
+          ? 60
+          : c.name === 'Carro'
+          ? 120
+          : null,
     }));
 
     this.bankAccounts = [

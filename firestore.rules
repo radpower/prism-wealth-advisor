@@ -33,6 +33,7 @@ rules_version = '2';
 //   - color: string (required, hex #RRGGBB)
 //   - sortOrder: int (required, 0..10000)
 //   - isDefault: bool (required)
+//   - monthlyBudget: number | null (optional, > 0 && <= 1000000)
 //   - createdAt: timestamp (optional, == request.time on create, immutable on update)
 //   - updatedAt: timestamp (optional, == request.time on write)
 //
@@ -637,6 +638,7 @@ service cloud.firestore {
           'color',
           'sortOrder',
           'isDefault',
+          'monthlyBudget',
           'createdAt',
           'updatedAt'
         ])
@@ -648,6 +650,7 @@ service cloud.firestore {
         && data.sortOrder >= 0
         && data.sortOrder <= 10000
         && data.isDefault is bool
+        && (!('monthlyBudget' in data) || data.monthlyBudget == null || ((data.monthlyBudget is int || data.monthlyBudget is float) && data.monthlyBudget > 0 && data.monthlyBudget <= 1000000))
         && (!('createdAt' in data) || data.createdAt is timestamp)
         && (!('updatedAt' in data) || data.updatedAt == request.time);
     }

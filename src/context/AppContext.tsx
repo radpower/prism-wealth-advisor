@@ -83,7 +83,9 @@ function readInitialPrivacy(): boolean {
 function readInitialDemoMode(): boolean {
   try {
     const params = new URLSearchParams(window.location.search);
-    return params.get('demo') === '1';
+    if (params.get('demo') === '1') return true;
+    if (import.meta.env.VITE_AUTO_DEMO === '1' && !isFirebaseConfigured) return true;
+    return false;
   } catch {
     return false;
   }

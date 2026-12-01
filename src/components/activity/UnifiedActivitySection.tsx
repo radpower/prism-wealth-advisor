@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
+  FileSpreadsheet,
   Flame,
   Search,
   Trash2,
@@ -21,6 +22,7 @@ import {
 import type { IncomeEntry, MonthlyBillItem, QuickExpense } from '../../types';
 import { BrandAvatar } from '../ui/BrandAvatar';
 import { CategoryIcon } from '../ui/Icon';
+import { BankCsvImportModal } from './BankCsvImportModal';
 
 interface UnifiedActivitySectionProps {
   items: MonthlyBillItem[];
@@ -61,6 +63,7 @@ export function UnifiedActivitySection({
   const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
   const [query, setQuery] = useState('');
   const [deletingQuickId, setDeletingQuickId] = useState<string | null>(null);
+  const [csvImportOpen, setCsvImportOpen] = useState(false);
 
   const { year, month } = parseMonthKey(selectedMonth);
   const daysInMonth = Math.max(28, Math.min(31, getDaysInMonth(selectedMonth) || 30));
@@ -406,29 +409,40 @@ export function UnifiedActivitySection({
             </p>
           </div>
 
-          {/* Filtros de tipo */}
-          <div className="inline-flex surface-pill-bar p-1 rounded-xl">
-            {(
-              [
-                { id: 'all', label: 'Tudo' },
-                { id: 'income', label: 'Entradas' },
-                { id: 'bill', label: 'Contas' },
-                { id: 'quick', label: 'Rápidos' },
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFeedFilter(f.id)}
-                className={`px-2.5 py-1 rounded-lg text-[12px] font-medium transition-all cursor-pointer ${
-                  feedFilter === f.id
-                    ? 'surface-pill-active'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setCsvImportOpen(true)}
+              className="h-8 px-3 rounded-xl tint-blue text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>Importar CSV</span>
+            </button>
+
+            {/* Filtros de tipo */}
+            <div className="inline-flex surface-pill-bar p-1 rounded-xl">
+              {(
+                [
+                  { id: 'all', label: 'Tudo' },
+                  { id: 'income', label: 'Entradas' },
+                  { id: 'bill', label: 'Contas' },
+                  { id: 'quick', label: 'Rápidos' },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFeedFilter(f.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-medium transition-all cursor-pointer ${
+                    feedFilter === f.id
+                      ? 'surface-pill-active'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -578,6 +592,8 @@ export function UnifiedActivitySection({
           </div>
         )}
       </section>
+
+      <BankCsvImportModal open={csvImportOpen} onClose={() => setCsvImportOpen(false)} />
     </div>
   );
 }
