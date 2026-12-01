@@ -10,6 +10,7 @@ import {
   HeartPulse,
   Lock,
   LogOut,
+  Mic,
   Monitor,
   Moon,
   Plus,
@@ -39,6 +40,7 @@ interface HeaderProps {
   onOpenReceiveMoney: () => void;
   onOpenCategories: () => void;
   onOpenSecurity: () => void;
+  onOpenSiriShortcuts: () => void;
   onOpenCommandPalette: () => void;
   onOpenCanIBuy: () => void;
   onOpenWrapped: () => void;
@@ -74,6 +76,7 @@ export function Header({
   onOpenReceiveMoney,
   onOpenCategories,
   onOpenSecurity,
+  onOpenSiriShortcuts,
   onOpenCommandPalette,
   onOpenCanIBuy,
   onOpenWrapped,
@@ -325,6 +328,18 @@ export function Header({
                 >
                   <FolderKanban className="w-4 h-4 text-[#6E6E73]" />
                   <span>Gerir Categorias</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenSiriShortcuts();
+                  }}
+                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 transition-colors cursor-pointer"
+                >
+                  <Mic className="w-4 h-4 text-purple-500" />
+                  <span>Siri &amp; Atalhos iPhone</span>
                 </button>
 
                 <button

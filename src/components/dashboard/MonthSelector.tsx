@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  FileText,
   Landmark,
   Share2,
   Sparkles,
@@ -19,6 +20,7 @@ interface MonthSelectorProps {
   onOpenAnnual: () => void;
   onOpenIrs: () => void;
   onOpenWrapped: () => void;
+  onExportPdf: () => void;
   onExportMonthCsv: () => void;
   onExportCalendar: () => void;
   onShareWhatsApp: () => void;
@@ -30,6 +32,7 @@ export function MonthSelector({
   onOpenAnnual,
   onOpenIrs,
   onOpenWrapped,
+  onExportPdf,
   onExportMonthCsv,
   onExportCalendar,
   onShareWhatsApp,
@@ -172,6 +175,17 @@ export function MonthSelector({
               >
                 <CalendarPlus className="w-4 h-4 text-[#0071E3]" />
                 <span>Lembretes (.ics)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExportOpen(false);
+                  onExportPdf();
+                }}
+                className="w-full px-3 py-2.5 rounded-xl surface-tile border-transparent text-[13px] font-semibold text-[#1D1D1F] flex items-center gap-2.5 cursor-pointer"
+              >
+                <FileText className="w-4 h-4 text-red-500" />
+                <span>Relatório Mensal (PDF)</span>
               </button>
               <button
                 type="button"

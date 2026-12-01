@@ -12,6 +12,11 @@ import { CardSelector } from '../wallet/CardSelector';
 interface QuickAmountModalProps {
   open: boolean;
   template: QuickTemplate | null; // null = gasto avulso (sem atalho)
+  initialPreset?: {
+    name?: string;
+    amount?: number | null;
+    accountId?: string | null;
+  } | null;
   onClose: () => void;
 }
 
@@ -54,7 +59,12 @@ function normalizeStr(s: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-export function QuickAmountModal({ open, template, onClose }: QuickAmountModalProps) {
+export function QuickAmountModal({
+  open,
+  template,
+  initialPreset = null,
+  onClose,
+}: QuickAmountModalProps) {
   const { household, categories, selectedMonth, repo, showToast } = useApp();
 
   const [customName, setCustomName] = useState('');
@@ -76,23 +86,25 @@ export function QuickAmountModal({ open, template, onClose }: QuickAmountModalPr
 
   useEffect(() => {
     if (!open) return;
-    setCustomName(template?.name ?? '');
+    setCustomName(template?.name ?? initialPreset?.name ?? '');
     setCustomIcon(template?.icon ?? 'Sparkles');
     setCustomColor(template?.color ?? '#0071E3');
     setCategoryId(template?.categoryId ?? '');
-    setAccountId(template?.accountId ?? null);
-    setAmountInput(
+    setAccountId(template?.accountId ?? initialPreset?.accountId ?? null);
+    const seedAmount =
       template && template.defaultAmount > 0
-        ? String(template.defaultAmount).replace('.', ',')
-        : ''
-    );
+        ? template.defaultAmount
+        : initialPreset?.amount && initialPreset.amount > 0
+        ? initialPreset.amount
+        : null;
+    setAmountInput(seedAmount ? String(seedAmount).replace('.', ',') : '');
     // Se estiver a ver o mês atual, sugere hoje; caso contrário, dia 1 do mês selecionado
     const nowMk = todayStr.slice(0, 7);
     setDateStr(selectedMonth === nowMk ? todayStr : `${selectedMonth}-01`);
     setNotes('');
     setSaving(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, template?.id]);
+  }, [open, template?.id, initialPreset?.name, initialPreset?.amount, initialPreset?.accountId]);
 
   if (!open || !household) return null;
 

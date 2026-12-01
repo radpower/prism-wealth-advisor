@@ -44,7 +44,7 @@ Em vez de espalhar contas fixas, gastos do dia a dia, calendário, tarefas, háb
 - **Cartões & Carteira:** acompanhamento de saldos (bancos + dinheiro físico), drag-and-drop para reordenar, transferências internas e dedução automática.
 - **Contas Fixas & Subscrições:** deteção automática de **logótipos oficiais de marcas**, suporte nativo a **Débito Direto** (`Debitada a ...`), contas variáveis, histórico de evolução de valores, comprovativos encriptados ponta-a-ponta (**AES-256-GCM**) e fundo de reserva para despesas anuais.
 - **Gastos Rápidos de 1 Toque:** atalhos personalizáveis com limites mensais, logos automáticos (`Uber`, `Continente`, `Galp`, `Bolt`, `Lidl`, etc.) e compras avulsas.
-- **Extrato & Importação CSV Bancária:** extrato unificado estilo Revolut com calendário heatmap (*dias a 0 €*), **importador inteligente de extratos `.csv`** (Revolut, Novo Banco, Caixa Geral, Santander, Millennium, ActivoBank) com deteção automática de marcas e anti-duplicados, **orçamentos mensais por categoria** em *Onde Gasto*, Mealheiros, Acertos/MB WAY, Wrapped do Mês, simulador *"Posso Comprar?"*, Vista Anual e organizador de IRS.
+- **Extrato, Análises & Relatórios:** extrato unificado estilo Revolut com calendário heatmap (*dias a 0 €*), **importador inteligente de extratos `.csv`** (Revolut, Novo Banco, Caixa Geral, Santander, Millennium, ActivoBank) com deteção de marcas e anti-duplicados, **Previsão de Saldo (fluxo de caixa)**, **Tendência de 6 meses + Detetor de anomalias/subidas**, **Radar de Subscrições com simulador de corte anual**, **orçamentos mensais por categoria**, **Relatório Mensal A4 em PDF**, Mealheiros, Acertos/MB WAY, Wrapped do Mês, simulador *"Posso Comprar?"*, Vista Anual e organizador de IRS.
 
 ### 🗓️ Centro Pessoal Integrado
 - **Agenda & Avaliações:** calendário unificado (mês / semana / próximos 14 dias) sincronizado com contas e validades de documentos, radar de avaliações académicas e exportação `.ics` para o Calendário do iPhone / Google Calendar.
@@ -52,6 +52,7 @@ Em vez de espalhar contas fixas, gastos do dia a dia, calendário, tarefas, háb
 - **Saúde & Notas:** controlo diário de medicação ativa, historial médico ligado às finanças, cofre de documentos/garantias com alertas de validade e notas/links pesquisáveis com `Ctrl+K`.
 
 ### 🔐 Privacidade, Conforto & Backups
+- **Siri & Atalhos do iPhone (`Apple Shortcuts`):** suporte nativo a deep links (`/?siri=expense&name=Uber&amount=8.50&auto=1`, `/?siri=task`, `/?siri=cash`, `/?siri=summary&speak=1`), confirmação visual estilo Apple Pay com botão *Desfazer* e leitura do resumo do dia em voz alta (PT-PT).
 - **Backups Automáticos Mensais:** guarda automaticamente 1 snapshot completo por mês no dispositivo (IndexedDB, histórico até 12 meses), com opção de download automático `.json` e restauro em 1 clique.
 - **Modo Escuro OLED & Modo Claro** + **Modo Privacidade (👁️)** para desfocar todos os valores num clique.
 - **Bloqueio por PIN (4 dígitos)** por dispositivo + **Cofre AES-256** para comprovativos.

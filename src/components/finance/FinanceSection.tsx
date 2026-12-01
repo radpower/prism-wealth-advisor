@@ -9,6 +9,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { downloadMonthCalendarReminders } from '../../lib/calendarIcs';
 import { exportMonthToCsv } from '../../lib/exportCsv';
+import { openMonthlyPdfReport } from '../../lib/exportPdfReport';
 import {
   buildWhatsAppMonthSummary,
   shareOrCopyWhatsAppSummary,
@@ -34,6 +35,9 @@ import { SavingsGoalsSection } from '../savings/SavingsGoalsSection';
 import { SplitsSection } from '../splits/SplitsSection';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { BankCardsSection } from '../wallet/BankCardsSection';
+import { CashflowForecastCard } from './CashflowForecastCard';
+import { SubscriptionsRadarCard } from './SubscriptionsRadarCard';
+import { TrendsAndAnomaliesCard } from './TrendsAndAnomaliesCard';
 
 interface FinanceSectionProps {
   activeTab: AppTab;
@@ -88,6 +92,7 @@ export function FinanceSection({
     prevQuickExpenses,
     savingsGoals,
     monthIncomes,
+    bankAccounts,
     selectedMonth,
     setSelectedMonth,
     showToast,
@@ -151,6 +156,22 @@ export function FinanceSection({
   }, [monthlyItems, statusFilter, categoryFilter, searchQuery, sortBy]);
 
   if (!user || !household) return null;
+
+  const handleExportPdf = () => {
+    const ok = openMonthlyPdfReport({
+      monthKey: selectedMonth,
+      userName: user.displayName,
+      spaceName: household.name,
+      bankAccounts,
+      incomes: monthIncomes,
+      items: monthlyItems,
+      quickExpenses,
+      categories,
+    });
+    if (!ok) {
+      showToast('Permite popups no navegador para abrir o Relatório PDF.', 'error');
+    }
+  };
 
   const handleExportMonthCsv = () => {
     const count = exportMonthToCsv(selectedMonth, bills, payments, categories, quickExpenses);
@@ -270,6 +291,7 @@ export function FinanceSection({
         onOpenAnnual={onOpenAnnual}
         onOpenIrs={onOpenIrs}
         onOpenWrapped={onOpenWrapped}
+        onExportPdf={handleExportPdf}
         onExportMonthCsv={handleExportMonthCsv}
         onExportCalendar={handleExportCalendar}
         onShareWhatsApp={handleShareWhatsApp}
@@ -355,16 +377,23 @@ export function FinanceSection({
         </ErrorBoundary>
       )}
 
-      {/* TAB 3: ONDE GASTO MAIS */}
+      {/* TAB 3: ONDE GASTO MAIS (Distribuição + Orçamentos + Previsão + Tendências 6m + Subscrições) */}
       {activeTab === 'analytics' && (
         <ErrorBoundary resetKey={`${activeTab}-${selectedMonth}`} scopeLabel="Onde Gasto">
-          <div className="animate-subtab">
+          <div className="animate-subtab space-y-4">
+            <CashflowForecastCard items={monthlyItems} selectedMonth={selectedMonth} />
             <SpendingBreakdownCard
               items={monthlyItems}
               quickExpenses={quickExpenses}
               quickTemplates={quickTemplates}
               categories={categories}
             />
+            <TrendsAndAnomaliesCard
+              items={monthlyItems}
+              quickExpenses={quickExpenses}
+              selectedMonth={selectedMonth}
+            />
+            <SubscriptionsRadarCard items={monthlyItems} categories={categories} />
           </div>
         </ErrorBoundary>
       )}

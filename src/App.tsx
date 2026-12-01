@@ -24,6 +24,8 @@ import { RoutineSection } from './components/routine/RoutineSection';
 import { AutoBackupManager } from './components/security/AutoBackupManager';
 import { PinLockScreen } from './components/security/PinLockScreen';
 import { SecurityModal } from './components/security/SecurityModal';
+import { SiriOverlayHandler } from './components/security/SiriOverlayHandler';
+import { SiriShortcutsModal } from './components/security/SiriShortcutsModal';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { OfflineBanner } from './components/ui/OfflineBanner';
 import { ToastContainer } from './components/ui/Toast';
@@ -145,6 +147,7 @@ function DashboardShell() {
   const [historyTarget, setHistoryTarget] = useState<{ bill: Bill; scope: SpaceScope } | null>(null);
   const [categoriesModalOpen, setCategoriesModalOpen] = useState(false);
   const [securityModalOpen, setSecurityModalOpen] = useState(false);
+  const [siriModalOpen, setSiriModalOpen] = useState(false);
   const [annualModalOpen, setAnnualModalOpen] = useState(false);
   const [irsModalOpen, setIrsModalOpen] = useState(false);
   const [wrappedModalOpen, setWrappedModalOpen] = useState(false);
@@ -156,6 +159,11 @@ function DashboardShell() {
   const [incomeStartInCreate, setIncomeStartInCreate] = useState(false);
   const [quickAmountOpen, setQuickAmountOpen] = useState(false);
   const [quickAmountTemplate, setQuickAmountTemplate] = useState<QuickTemplate | null>(null);
+  const [quickAmountPreset, setQuickAmountPreset] = useState<{
+    name?: string;
+    amount?: number | null;
+    accountId?: string | null;
+  } | null>(null);
   const [payModalItem, setPayModalItem] = useState<MonthlyBillItem | null>(null);
   const [previewBillId, setPreviewBillId] = useState<string | null>(null);
   const [sharedReceiptFile, setSharedReceiptFile] = useState<File | null>(null);
@@ -438,6 +446,14 @@ function DashboardShell() {
           </button>
         </div>
       )}
+      <SiriOverlayHandler
+        monthlyItems={monthlyItems}
+        onOpenPrefilledQuick={(preset) => {
+          setQuickAmountTemplate(null);
+          setQuickAmountPreset(preset);
+          setQuickAmountOpen(true);
+        }}
+      />
       <OfflineBanner />
       <Header
         hubSection={hubSection}
@@ -452,6 +468,7 @@ function DashboardShell() {
         onOpenReceiveMoney={() => openReceiveMoney(null, true)}
         onOpenCategories={() => setCategoriesModalOpen(true)}
         onOpenSecurity={() => setSecurityModalOpen(true)}
+        onOpenSiriShortcuts={() => setSiriModalOpen(true)}
         onOpenCommandPalette={() => setCommandPaletteOpen(true)}
         onOpenCanIBuy={() => setCanIBuyOpen(true)}
         onOpenWrapped={() => setWrappedModalOpen(true)}
@@ -571,8 +588,14 @@ function DashboardShell() {
       <QuickAmountModal
         open={quickAmountOpen}
         template={quickAmountTemplate}
-        onClose={() => setQuickAmountOpen(false)}
+        initialPreset={quickAmountPreset}
+        onClose={() => {
+          setQuickAmountOpen(false);
+          setQuickAmountPreset(null);
+        }}
       />
+
+      <SiriShortcutsModal open={siriModalOpen} onClose={() => setSiriModalOpen(false)} />
 
       <BillFormModal
         open={billModalOpen}
