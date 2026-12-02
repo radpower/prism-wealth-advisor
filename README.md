@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/free-banner.jpg" alt="Prism — 100% Free · 100% Grátis · Open-Source Personal Finance & Life Hub" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/prism-wealth-advisor/assets/free-banner.jpg" alt="Prism — 100% Free · 100% Grátis · Open-Source Personal Finance & Life Hub" width="100%" />
 
 <br />
 
-# Prism
+# Prism — Wealth Advisor
 
 **100% Free, Apple-minimalist Personal Finance & Life Hub PWA — built for Portugal (€), bilingual EN / PT-PT.**  
 **PWA minimalista estilo Apple, 100% grátis, feita para utilizadores em Portugal (€) — Finanças, Agenda, Rotina & Saúde em EN / PT-PT.**
@@ -17,9 +17,9 @@
   <a href="./README.pt.md"><strong>📄 Versão só em PT-PT</strong></a>
 </p>
 
-[![100% Free](https://img.shields.io/badge/Price-100%25_FREE_(0€)-10B981?style=flat-square)](https://radpower.github.io/radar-pessoal/)
-[![Bilingual](https://img.shields.io/badge/Language-EN_(default)_%2F_PT--PT-38BDF8?style=flat-square)](https://radpower.github.io/radar-pessoal/)
-[![Lighthouse](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-00C853?style=flat-square&logo=lighthouse&logoColor=white)](https://radpower.github.io/radar-pessoal/)
+[![100% Free](https://img.shields.io/badge/Price-100%25_FREE_(0€)-10B981?style=flat-square)](https://radpower.github.io/prism-wealth-advisor/)
+[![Bilingual](https://img.shields.io/badge/Language-EN_(default)_%2F_PT--PT-38BDF8?style=flat-square)](https://radpower.github.io/prism-wealth-advisor/)
+[![Lighthouse](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-00C853?style=flat-square&logo=lighthouse&logoColor=white)](https://radpower.github.io/prism-wealth-advisor/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
@@ -29,19 +29,19 @@
 
 <br />
 
-### 🚀 [Try Live Demo · Experimentar Demo ao Vivo (No Account Required) →](https://radpower.github.io/radar-pessoal/)
+### 🚀 [Try Live Demo · Experimentar Demo ao Vivo (No Account Required) →](https://radpower.github.io/prism-wealth-advisor/)
 
 <br />
 
-<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/hero-showcase.png" alt="Prism — Desktop & iPhone Liquid Glass PWA Showcase (EN / PT-PT)" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/prism-wealth-advisor/assets/hero-showcase.png" alt="Prism — Desktop & iPhone Liquid Glass PWA Showcase (EN / PT-PT)" width="100%" />
 
 <br />
 
-<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/finance-showcase.png" alt="Prism — Cashflow Forecast, Category Budgets, 6-Month Trends & Subscriptions Simulator (EN / PT-PT)" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/prism-wealth-advisor/assets/finance-showcase.png" alt="Prism — Cashflow Forecast, Category Budgets, 6-Month Trends & Subscriptions Simulator (EN / PT-PT)" width="100%" />
 
 <br />
 
-<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/hub-showcase.png" alt="Prism — Agenda, Tasks, Habits, Health, Siri Shortcuts & Automatic Monthly Backups (EN / PT-PT)" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/prism-wealth-advisor/assets/hub-showcase.png" alt="Prism — Agenda, Tasks, Habits, Health, Siri Shortcuts & Automatic Monthly Backups (EN / PT-PT)" width="100%" />
 
 </div>
 
@@ -76,8 +76,8 @@ Instead of juggling 5 different apps or paying recurring monthly subscriptions, 
 ### ⚡ Try Locally in 30 Seconds (Demo Mode — No Firebase Needed)
 
 ```bash
-git clone https://github.com/radpower/radar-pessoal.git
-cd radar-pessoal
+git clone https://github.com/radpower/prism-wealth-advisor.git
+cd prism-wealth-advisor
 npm install
 npm run dev
 ```
@@ -135,8 +135,8 @@ Em vez de espalhar contas fixas, gastos do dia a dia, calendário, tarefas, háb
 ### ⚡ Experimentar Localmente em 30 Segundos (Modo Demo — sem Firebase)
 
 ```bash
-git clone https://github.com/radpower/radar-pessoal.git
-cd radar-pessoal
+git clone https://github.com/radpower/prism-wealth-advisor.git
+cd prism-wealth-advisor
 npm install
 npm run dev
 ```
