@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 
 export function HouseholdSetup() {
   const { user, repo, logout, showToast } = useApp();
-  const [name, setName] = useState('Radar Pessoal');
+  const [name, setName] = useState('Prism');
   const [busy, setBusy] = useState(false);
 
   if (!user) return null;
@@ -53,7 +53,7 @@ export function HouseholdSetup() {
               maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex: Radar Pessoal"
+              placeholder="Ex: Prism"
               className="w-full px-4 py-3 rounded-2xl surface-input text-[15px]"
             />
           </div>

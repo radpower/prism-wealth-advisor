@@ -1,4 +1,5 @@
 import { Minus, Pencil, Plus } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import type { BankAccount, BankKey } from '../../types';
 import { AnimatedEuro } from '../ui/AnimatedEuro';
 
@@ -341,6 +342,7 @@ export function BankCardVisual({
   onCashQuick20,
   compact = false,
 }: BankCardVisualProps) {
+  const { tx } = useApp();
   const theme = BANK_VISUAL_THEMES[account.bankKey] ?? BANK_VISUAL_THEMES.other;
   const isCashWallet = account.bankKey === 'cash';
 
@@ -439,13 +441,13 @@ export function BankCardVisual({
           <EmvChip tone={theme.chipTone} />
         ) : (
           <span className="text-[11px] font-semibold uppercase tracking-widest px-2 py-1 rounded-lg bg-amber-400/15 text-amber-200 border border-amber-300/20">
-            Notas & €
+            {tx('Cash & €', 'Notas & €')}
           </span>
         )}
 
         <div className="text-right min-w-0">
           <p className="text-[10px] uppercase tracking-[0.12em] text-white/60 font-medium">
-            {isCashWallet ? 'Em mão' : 'Saldo atual'}
+            {isCashWallet ? tx('On hand', 'Em mão') : tx('Current balance', 'Saldo atual')}
           </p>
           <p
             className={`text-[22px] xl:text-[24px] font-semibold tracking-[-0.025em] leading-tight mt-0.5 ${
@@ -468,12 +470,12 @@ export function BankCardVisual({
                   e.stopPropagation();
                   onCashSubtract();
                 }}
-                title="Tirar dinheiro da carteira"
-                aria-label="Tirar dinheiro da carteira"
+                title={tx('Take cash from wallet', 'Tirar dinheiro da carteira')}
+                aria-label={tx('Take cash from wallet', 'Tirar dinheiro da carteira')}
                 className="h-7 px-2.5 rounded-full bg-white/14 hover:bg-red-500/35 text-white text-[11.5px] font-semibold inline-flex items-center gap-1 backdrop-blur-xs transition-colors cursor-pointer"
               >
                 <Minus className="w-3 h-3" strokeWidth={2.6} />
-                <span>Tirar</span>
+                <span>{tx('Take', 'Tirar')}</span>
               </button>
             )}
             {onCashAdd && (
@@ -483,12 +485,12 @@ export function BankCardVisual({
                   e.stopPropagation();
                   onCashAdd();
                 }}
-                title="Por dinheiro na carteira"
-                aria-label="Por dinheiro na carteira"
+                title={tx('Add cash to wallet', 'Por dinheiro na carteira')}
+                aria-label={tx('Add cash to wallet', 'Por dinheiro na carteira')}
                 className="h-7 px-2.5 rounded-full bg-white/14 hover:bg-emerald-500/35 text-white text-[11.5px] font-semibold inline-flex items-center gap-1 backdrop-blur-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3 h-3" strokeWidth={2.6} />
-                <span>Por</span>
+                <span>{tx('Add', 'Por')}</span>
               </button>
             )}
           </div>
@@ -500,7 +502,7 @@ export function BankCardVisual({
                 e.stopPropagation();
                 onCashQuick20();
               }}
-              title="Adicionar rapidamente +20 € à carteira"
+              title={tx('Quickly add +20 € to wallet', 'Adicionar rapidamente +20 € à carteira')}
               className="h-7 px-2.5 rounded-full bg-amber-400/25 hover:bg-amber-400/40 text-amber-100 border border-amber-300/30 text-[11px] font-bold tabular-nums inline-flex items-center gap-0.5 backdrop-blur-xs transition-all active:scale-95 cursor-pointer shrink-0"
             >
               +20 €
@@ -528,11 +530,11 @@ export function BankCardVisual({
                   e.stopPropagation();
                   onReceiveMoney();
                 }}
-                title={`Adicionar dinheiro / MB WAY em ${account.name}`}
+                title={tx(`Add money / MB WAY to ${account.name}`, `Adicionar dinheiro / MB WAY em ${account.name}`)}
                 className="h-7 px-2.5 rounded-full bg-white/16 hover:bg-white/28 text-white text-[11px] font-semibold inline-flex items-center gap-1 backdrop-blur-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3 h-3" strokeWidth={2.5} />
-                <span>Entrar</span>
+                <span>{tx('In', 'Entrar')}</span>
               </button>
             )}
             <CardNetworkBadge network={theme.network} />

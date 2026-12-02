@@ -53,7 +53,7 @@ const STUDY_TINT_CLASS: Record<StudyStatus, string> = {
 };
 
 export function AgendaSection() {
-  const { household, bills, payments, categories, repo, showToast } = useApp();
+  const { household, bills, payments, categories, tx, repo, showToast } = useApp();
   const { calendarEvents, documents } = useHub();
 
   const today = todayDateKey();
@@ -218,10 +218,13 @@ export function AgendaSection() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-[24px] sm:text-[26px] font-bold tracking-[-0.03em] text-[#1D1D1F] leading-tight">
-            Agenda & Avaliações
+            {tx('Agenda & Assessments', 'Agenda & Avaliações')}
           </h2>
           <p className="text-[13.5px] text-[#6E6E73] mt-0.5">
-            Consultas, exames médicos, frequências da uni e vencimentos num só calendário.
+            {tx(
+              'Appointments, medical exams, university tests and due dates in one calendar.',
+              'Consultas, exames médicos, frequências da uni e vencimentos num só calendário.'
+            )}
           </p>
         </div>
 
@@ -232,7 +235,7 @@ export function AgendaSection() {
             className="h-9 px-3 rounded-xl tint-indigo text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer"
           >
             <GraduationCap className="w-3.5 h-3.5" />
-            <span>Frequência</span>
+            <span>{tx('Exam', 'Frequência')}</span>
           </button>
           <button
             type="button"
@@ -240,7 +243,7 @@ export function AgendaSection() {
             className="h-9 px-3 rounded-xl tint-emerald text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer"
           >
             <Stethoscope className="w-3.5 h-3.5" />
-            <span>Consulta</span>
+            <span>{tx('Medical', 'Consulta')}</span>
           </button>
           <button
             type="button"
@@ -248,7 +251,7 @@ export function AgendaSection() {
             className="h-9 px-3.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 shadow-sm shadow-[#0071E3]/25 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" strokeWidth={2.4} />
-            <span>Novo Evento</span>
+            <span>{tx('New Event', 'Novo Evento')}</span>
           </button>
         </div>
       </div>

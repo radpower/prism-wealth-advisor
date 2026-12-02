@@ -124,8 +124,8 @@ export function SiriShortcutsModal({ open, onClose }: SiriShortcutsModalProps) {
     <Modal
       open={open}
       onClose={onClose}
-      title="Siri & Atalhos do iPhone"
-      subtitle="Controla o Radar por voz, Botão de Ação ou Toque Traseiro do iPhone"
+      title="Siri & iPhone Shortcuts"
+      subtitle="Control Prism by voice, Action Button or Back Tap on iPhone"
       maxWidthClass="sm:max-w-xl"
     >
       <div className="space-y-5">
@@ -142,11 +142,11 @@ export function SiriShortcutsModal({ open, onClose }: SiriShortcutsModalProps) {
               <Mic className="w-5 h-5 text-white" />
             </div>
             <div className="space-y-1 text-[12.5px] leading-relaxed">
-              <p className="font-semibold text-[14px]">Experiência imersiva no iOS (0 €)</p>
+              <p className="font-semibold text-[14px]">Immersive iOS Experience (0 €)</p>
               <p className="text-white/75">
-                Liga o Radar Pessoal à app <strong>Atalhos (Shortcuts)</strong> do iPhone. Ao dizer{' '}
-                <strong>"Hey Siri, registar gasto"</strong> ou fazer <strong>duplo toque atrás do iPhone</strong>,
-                o Radar regista logo o gasto com confirmação estilo Apple Pay e leitura por voz PT-PT.
+                Connect Prism to the iPhone <strong>Shortcuts</strong> app. Say{' '}
+                <strong>"Hey Siri, log expense"</strong> or use <strong>Back Tap</strong> on iPhone
+                and Prism logs it immediately with Apple Pay-style confirmation and voice feedback.
               </p>
             </div>
           </div>

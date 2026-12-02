@@ -276,7 +276,7 @@ export function SiriOverlayHandler({
         setOverlay({
           kind: 'summary',
           title: 'Resumo Instantâneo · Siri',
-          subtitle: 'Panorama do teu Radar Pessoal agora mesmo',
+          subtitle: 'Panorama do teu Prism agora mesmo',
           speechText,
           summaryMetrics: {
             totalBalance,
@@ -381,7 +381,7 @@ export function SiriOverlayHandler({
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-widest text-sky-300 inline-flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
-                  <span>Siri · Radar Pessoal</span>
+                  <span>Siri · Prism</span>
                 </p>
                 <h3 className="font-display text-[21px] font-bold tracking-tight mt-0.5">
                   {overlay.title}

@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="./docs/screenshots/free-banner.jpg" alt="Radar Pessoal — 100% Free · 100% Grátis · Open-Source Personal Finance & Life Hub" width="100%" />
+<img src="./docs/screenshots/free-banner.jpg" alt="Prism — 100% Free · 100% Grátis · Open-Source Personal Finance & Life Hub" width="100%" />
 
 <br />
 
-# Radar Pessoal
+# Prism
 
-**100% Free, Apple-minimalist Personal Finance & Life Hub PWA.**  
-**PWA minimalista estilo Apple, 100% grátis, para Finanças Pessoais, Agenda, Rotina, Saúde & Notas.**
+**100% Free, Apple-minimalist Personal Finance & Life Hub PWA — built for Portugal (€), bilingual EN / PT-PT.**  
+**PWA minimalista estilo Apple, 100% grátis, feita para utilizadores em Portugal (€) — Finanças, Agenda, Rotina & Saúde em EN / PT-PT.**
 
 <p>
   <a href="#-english"><strong>🇬🇧 Read in English</strong></a>
@@ -18,6 +18,7 @@
 </p>
 
 [![100% Free](https://img.shields.io/badge/Price-100%25_FREE_(0€)-10B981?style=flat-square)](https://radpower.github.io/radar-pessoal/)
+[![Bilingual](https://img.shields.io/badge/Language-EN_(default)_%2F_PT--PT-38BDF8?style=flat-square)](https://radpower.github.io/radar-pessoal/)
 [![Lighthouse](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-00C853?style=flat-square&logo=lighthouse&logoColor=white)](https://radpower.github.io/radar-pessoal/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -32,15 +33,15 @@
 
 <br />
 
-<img src="./docs/screenshots/hero-showcase.png" alt="Radar Pessoal — Desktop & iPhone Liquid Glass PWA Showcase (EN / PT-PT)" width="100%" />
+<img src="./docs/screenshots/hero-showcase.png" alt="Prism — Desktop & iPhone Liquid Glass PWA Showcase (EN / PT-PT)" width="100%" />
 
 <br />
 
-<img src="./docs/screenshots/finance-showcase.png" alt="Cashflow Forecast, Category Budgets, 6-Month Trends & Subscriptions Simulator (EN / PT-PT)" width="100%" />
+<img src="./docs/screenshots/finance-showcase.png" alt="Prism — Cashflow Forecast, Category Budgets, 6-Month Trends & Subscriptions Simulator (EN / PT-PT)" width="100%" />
 
 <br />
 
-<img src="./docs/screenshots/hub-showcase.png" alt="Agenda, Tasks, Habits, Health, Siri Shortcuts & Automatic Monthly Backups (EN / PT-PT)" width="100%" />
+<img src="./docs/screenshots/hub-showcase.png" alt="Prism — Agenda, Tasks, Habits, Health, Siri Shortcuts & Automatic Monthly Backups (EN / PT-PT)" width="100%" />
 
 </div>
 
@@ -48,9 +49,9 @@
 
 ## 🇬🇧 English
 
-### Why Radar Pessoal?
+### Why Prism?
 
-Instead of juggling 5 different apps or paying recurring monthly subscriptions, **Radar Pessoal** brings personal finance, bank cards, smart CSV imports, cashflow forecasting, calendar, tasks, habits, health records, and encrypted receipts into **one ultra-fast, open-source PWA** — **100% free forever** on your own Firebase Spark free tier (**€0/month**).
+Instead of juggling 5 different apps or paying recurring monthly subscriptions, **Prism** refracts your daily life into four calm, focused workspaces — **Finance**, **Agenda**, **Routine**, and **Health & Notes** — tailored for **Portugal** (**EUR €**, Portuguese banks, MB WAY, Portuguese IRS organizer) with **English default + instant Portuguese (PT-PT) language switcher** in Settings. Runs **100% free forever** on your own Firebase Spark free tier (**€0/month**).
 
 ### ✨ Key Features
 
@@ -107,9 +108,9 @@ Open `http://localhost:5173/?demo=1` (or click **✨ Try Demo Mode** on the logi
 
 ## 🇵🇹 Português (PT-PT)
 
-### Porquê o Radar Pessoal?
+### Porquê o Prism?
 
-Em vez de espalhar contas fixas, gastos do dia a dia, calendário, tarefas, hábitos e documentos por 5 apps diferentes — ou pagar subscrições mensais — o **Radar Pessoal** junta tudo numa única **PWA rápida, privada, open-source e 100% grátis para sempre** (custo **0 €/mês** no plano gratuito Spark do Firebase).
+Em vez de espalhar contas fixas, gastos do dia a dia, calendário, tarefas, hábitos e documentos por 5 apps diferentes — ou pagar subscrições mensais — o **Prism** organiza a tua vida em 4 espaços calmos e integrados (**Finanças**, **Agenda**, **Rotina** e **Saúde & Notas**), feito a pensar em **Portugal (€, bancos PT, MB WAY, IRS)**, com interface **Inglês (predefinido) + Português PT-PT** nas Definições e **100% grátis para sempre** no plano Spark do Firebase (**0 €/mês**).
 
 ### ✨ Funcionalidades Principais
 

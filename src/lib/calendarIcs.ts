@@ -53,11 +53,11 @@ function buildVEvent(bill: Bill, monthKey: string): string {
   if (bill.isDirectDebit) descParts.push('Modo: Débito Direto');
   if (bill.paymentReference) descParts.push(`IBAN / Ref.: ${bill.paymentReference}`);
   if (bill.notes) descParts.push(`Notas: ${bill.notes}`);
-  descParts.push('Gerido em Radar Pessoal');
+  descParts.push('Managed in Prism');
 
   const lines = [
     'BEGIN:VEVENT',
-    `UID:radar-${bill.id}-${monthKey}@radar-pessoal.app`,
+    `UID:prism-${bill.id}-${monthKey}@prism.app`,
     `DTSTAMP:${dtStamp}`,
     `DTSTART;VALUE=DATE:${formatIcsDate(date)}`,
     `DTEND;VALUE=DATE:${formatIcsDate(nextDay)}`,
@@ -94,7 +94,7 @@ function triggerIcsDownload(filename: string, events: string[]): void {
   const calendar = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Radar de Contas//PT//EN',
+    'PRODID:-//Prism//PT//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     ...events,
@@ -136,11 +136,11 @@ export function downloadCalendarEventIcs(ev: CalendarEvent): void {
   if (ev.course) descParts.push(`Cadeira: ${ev.course}`);
   if (ev.weightPct !== null) descParts.push(`Peso na nota: ${ev.weightPct}%`);
   if (ev.notes) descParts.push(ev.notes);
-  descParts.push('Gerido em Radar Pessoal');
+  descParts.push('Managed in Prism');
 
   const lines: string[] = [
     'BEGIN:VEVENT',
-    `UID:radar-ev-${ev.id}@radar-pessoal.app`,
+    `UID:prism-ev-${ev.id}@prism.app`,
     `DTSTAMP:${dtStamp}`,
   ];
 

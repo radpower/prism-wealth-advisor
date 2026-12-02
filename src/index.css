@@ -99,8 +99,9 @@
 
   .dark body {
     background-image:
-      radial-gradient(65% 36% at 50% 0%, rgba(10, 132, 255, 0.12) 0%, transparent 70%),
-      radial-gradient(45% 28% at 92% 8%, rgba(99, 102, 241, 0.09) 0%, transparent 62%);
+      radial-gradient(65% 36% at 50% 0%, rgba(56, 189, 248, 0.11) 0%, transparent 68%),
+      radial-gradient(45% 28% at 88% 8%, rgba(129, 140, 248, 0.1) 0%, transparent 60%),
+      radial-gradient(40% 24% at 14% 12%, rgba(244, 114, 182, 0.06) 0%, transparent 58%);
   }
 }
 
@@ -554,10 +555,10 @@ button:not(:disabled):active {
   pointer-events: none;
   background: linear-gradient(
     135deg,
-    rgba(56, 189, 248, 0.55) 0%,
-    rgba(129, 140, 248, 0.35) 28%,
-    transparent 56%,
-    rgba(52, 211, 153, 0.35) 100%
+    rgba(56, 189, 248, 0.58) 0%,
+    rgba(129, 140, 248, 0.44) 32%,
+    rgba(244, 114, 182, 0.28) 64%,
+    rgba(52, 211, 153, 0.42) 100%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,

@@ -1,3 +1,5 @@
+import { getCurrentLang } from './i18n';
+
 const MONTHS_PT = [
   'Jan',
   'Fev',
@@ -11,6 +13,21 @@ const MONTHS_PT = [
   'Out',
   'Nov',
   'Dez',
+];
+
+const MONTHS_EN = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
 const MONTHS_FULL_PT = [
@@ -28,7 +45,23 @@ const MONTHS_FULL_PT = [
   'Dezembro',
 ];
 
+const MONTHS_FULL_EN = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 const WEEKDAYS_SHORT_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const WEEKDAYS_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function toDateKey(date: Date): string {
   const y = date.getFullYear();
@@ -61,19 +94,26 @@ export function daysUntilDateKey(dateKey: string, refKey: string = todayDateKey(
 
 export function formatDateShortPt(dateKey: string): string {
   const dt = parseDateKey(dateKey);
-  const wd = WEEKDAYS_SHORT_PT[dt.getDay()];
-  return `${wd}, ${dt.getDate()} ${MONTHS_PT[dt.getMonth()]}`;
+  const pt = getCurrentLang() === 'pt';
+  const wd = (pt ? WEEKDAYS_SHORT_PT : WEEKDAYS_SHORT_EN)[dt.getDay()];
+  const mo = (pt ? MONTHS_PT : MONTHS_EN)[dt.getMonth()];
+  return `${wd}, ${dt.getDate()} ${mo}`;
 }
 
 export function formatMonthYearPt(year: number, monthIndex0: number): string {
-  return `${MONTHS_FULL_PT[monthIndex0]} ${year}`;
+  const names = getCurrentLang() === 'pt' ? MONTHS_FULL_PT : MONTHS_FULL_EN;
+  return `${names[monthIndex0]} ${year}`;
 }
 
 export function formatCountdownPt(days: number): string {
-  if (days < 0) return `há ${Math.abs(days)} ${Math.abs(days) === 1 ? 'dia' : 'dias'}`;
-  if (days === 0) return 'Hoje';
-  if (days === 1) return 'Amanhã';
-  return `em ${days} dias`;
+  const pt = getCurrentLang() === 'pt';
+  if (days < 0) {
+    const abs = Math.abs(days);
+    return pt ? `há ${abs} ${abs === 1 ? 'dia' : 'dias'}` : `${abs} ${abs === 1 ? 'day' : 'days'} ago`;
+  }
+  if (days === 0) return pt ? 'Hoje' : 'Today';
+  if (days === 1) return pt ? 'Amanhã' : 'Tomorrow';
+  return pt ? `em ${days} dias` : `in ${days} days`;
 }
 
 /** Constrói grelha de 42 dias (Seg a Dom) para um calendário mensal */

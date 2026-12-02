@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useApp } from '../../context/AppContext';
 import { formatEuro, formatMonthLabel } from '../../lib/format';
 import type { MonthlyBillItem, QuickExpense } from '../../types';
 
@@ -9,11 +10,11 @@ interface DashboardGreetingProps {
   quickExpenses: QuickExpense[];
 }
 
-function getTimeGreeting(): string {
+function getTimeGreeting(isPt: boolean): string {
   const h = new Date().getHours();
-  if (h >= 5 && h < 12) return 'Bom dia';
-  if (h >= 12 && h < 20) return 'Boa tarde';
-  return 'Boa noite';
+  if (h >= 5 && h < 12) return isPt ? 'Bom dia' : 'Good morning';
+  if (h >= 12 && h < 20) return isPt ? 'Boa tarde' : 'Good afternoon';
+  return isPt ? 'Boa noite' : 'Good evening';
 }
 
 export function DashboardGreeting({
@@ -22,8 +23,9 @@ export function DashboardGreeting({
   items,
   quickExpenses,
 }: DashboardGreetingProps) {
-  const firstName = userName.trim().split(/\s+/)[0] || 'Utilizador';
-  const greeting = getTimeGreeting();
+  const { isPt, tx } = useApp();
+  const firstName = userName.trim().split(/\s+/)[0] || tx('User', 'Utilizador');
+  const greeting = getTimeGreeting(isPt);
 
   const pulse = useMemo(() => {
     const overdue = items.filter((i) => !i.isPaid && i.alertLevel === 'overdue' && !i.bill.isDirectDebit);
@@ -34,8 +36,14 @@ export function DashboardGreeting({
         textColor: 'text-red-600',
         label:
           overdue.length === 1
-            ? `1 conta em atraso (${overdue[0].bill.name} · ${formatEuro(sum)})`
-            : `${overdue.length} contas em atraso (${formatEuro(sum)})`,
+            ? tx(
+                `1 overdue bill (${overdue[0].bill.name} · ${formatEuro(sum)})`,
+                `1 conta em atraso (${overdue[0].bill.name} · ${formatEuro(sum)})`
+              )
+            : tx(
+                `${overdue.length} overdue bills (${formatEuro(sum)})`,
+                `${overdue.length} contas em atraso (${formatEuro(sum)})`
+              ),
       };
     }
 
@@ -49,8 +57,14 @@ export function DashboardGreeting({
         textColor: 'text-[#6E6E73]',
         label:
           unconfirmedDebits.length === 1
-            ? `Débito direto por confirmar: ${unconfirmedDebits[0].bill.name} (${formatEuro(sum)})`
-            : `${unconfirmedDebits.length} débitos diretos por confirmar (${formatEuro(sum)})`,
+            ? tx(
+                `Direct debit to confirm: ${unconfirmedDebits[0].bill.name} (${formatEuro(sum)})`,
+                `Débito direto por confirmar: ${unconfirmedDebits[0].bill.name} (${formatEuro(sum)})`
+              )
+            : tx(
+                `${unconfirmedDebits.length} direct debits to confirm (${formatEuro(sum)})`,
+                `${unconfirmedDebits.length} débitos diretos por confirmar (${formatEuro(sum)})`
+              ),
       };
     }
 
@@ -62,16 +76,22 @@ export function DashboardGreeting({
       const next = soon[0];
       const when =
         next.daysUntilDue === 0
-          ? 'hoje'
+          ? tx('today', 'hoje')
           : next.daysUntilDue === 1
-          ? 'amanhã'
-          : `em ${next.daysUntilDue} dias`;
+          ? tx('tomorrow', 'amanhã')
+          : tx(`in ${next.daysUntilDue} days`, `em ${next.daysUntilDue} dias`);
       return {
         dot: 'bg-amber-500',
         textColor: 'text-[#6E6E73]',
         label: next.bill.isDirectDebit
-          ? `Próximo débito: ${next.bill.name} é debitada ${when} (${formatEuro(next.effectiveAmount)})`
-          : `Próxima conta: ${next.bill.name} vence ${when} (${formatEuro(next.effectiveAmount)})`,
+          ? tx(
+              `Next debit: ${next.bill.name} debits ${when} (${formatEuro(next.effectiveAmount)})`,
+              `Próximo débito: ${next.bill.name} é debitada ${when} (${formatEuro(next.effectiveAmount)})`
+            )
+          : tx(
+              `Next bill: ${next.bill.name} due ${when} (${formatEuro(next.effectiveAmount)})`,
+              `Próxima conta: ${next.bill.name} vence ${when} (${formatEuro(next.effectiveAmount)})`
+            ),
       };
     }
 
@@ -80,7 +100,10 @@ export function DashboardGreeting({
       return {
         dot: 'bg-emerald-500',
         textColor: 'text-emerald-700',
-        label: `Tudo em dia — todas as contas de ${formatMonthLabel(selectedMonth)} estão pagas`,
+        label: tx(
+          `All caught up — every bill in ${formatMonthLabel(selectedMonth)} is paid`,
+          `Tudo em dia — todas as contas de ${formatMonthLabel(selectedMonth)} estão pagas`
+        ),
       };
     }
 
@@ -89,7 +112,10 @@ export function DashboardGreeting({
       return {
         dot: 'bg-[#0071E3]',
         textColor: 'text-[#6E6E73]',
-        label: `${pending.length} ${pending.length === 1 ? 'conta pendente' : 'contas pendentes'} · próxima dia ${next.dueDayClamped}`,
+        label: tx(
+          `${pending.length} pending ${pending.length === 1 ? 'bill' : 'bills'} · next on day ${next.dueDayClamped}`,
+          `${pending.length} ${pending.length === 1 ? 'conta pendente' : 'contas pendentes'} · próxima dia ${next.dueDayClamped}`
+        ),
       };
     }
 
@@ -97,16 +123,22 @@ export function DashboardGreeting({
       return {
         dot: 'bg-[#0071E3]',
         textColor: 'text-[#6E6E73]',
-        label: `${quickExpenses.length} ${quickExpenses.length === 1 ? 'gasto rápido registado' : 'gastos rápidos registados'} em ${formatMonthLabel(selectedMonth)}`,
+        label: tx(
+          `${quickExpenses.length} quick ${quickExpenses.length === 1 ? 'expense' : 'expenses'} logged in ${formatMonthLabel(selectedMonth)}`,
+          `${quickExpenses.length} ${quickExpenses.length === 1 ? 'gasto rápido registado' : 'gastos rápidos registados'} em ${formatMonthLabel(selectedMonth)}`
+        ),
       };
     }
 
     return {
       dot: 'bg-emerald-500',
       textColor: 'text-[#6E6E73]',
-      label: `Pronto para acompanhar ${formatMonthLabel(selectedMonth)}`,
+      label: tx(
+        `Ready to track ${formatMonthLabel(selectedMonth)}`,
+        `Pronto para acompanhar ${formatMonthLabel(selectedMonth)}`
+      ),
     };
-  }, [items, quickExpenses, selectedMonth]);
+  }, [items, quickExpenses, selectedMonth, tx]);
 
   return (
     <div className="flex flex-col gap-1 min-w-0 flex-1">

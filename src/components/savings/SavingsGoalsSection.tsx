@@ -44,7 +44,7 @@ const STARTER_GOALS: Array<Omit<SavingsGoal, 'id'>> = [
 ];
 
 export function SavingsGoalsSection() {
-  const { household, savingsGoals, repo, showToast } = useApp();
+  const { household, savingsGoals, repo, showToast, tx } = useApp();
 
   const [goalModalOpen, setGoalModalOpen] = useState(false);
   const [goalToEdit, setGoalToEdit] = useState<SavingsGoal | null>(null);
@@ -140,10 +140,10 @@ export function SavingsGoalsSection() {
               </div>
               <div>
                 <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                  Mealheiros & Metas
+                  {tx('Savings Goals & Vaults', 'Mealheiros & Metas')}
                 </h2>
                 <p className="text-[12.5px] text-[#6E6E73]">
-                  Poupanças separadas para objetivos pessoais
+                  {tx('Dedicated savings buckets for personal goals', 'Poupanças separadas para objetivos pessoais')}
                 </p>
               </div>
             </div>
@@ -157,7 +157,7 @@ export function SavingsGoalsSection() {
               className="h-9 px-3.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[13px] font-medium inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Plus className="w-4 h-4" strokeWidth={2.5} />
-              <span>Novo Mealheiro</span>
+              <span>{tx('New Goal', 'Novo Mealheiro')}</span>
             </button>
           </div>
 
@@ -166,7 +166,7 @@ export function SavingsGoalsSection() {
               <div className="flex items-baseline justify-between gap-2 flex-wrap">
                 <div>
                   <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#86868B]">
-                    Total Poupado
+                    {tx('Total Saved', 'Total Poupado')}
                   </p>
                   <p className="text-[28px] font-semibold tracking-[-0.03em] text-[#1D1D1F] tabular-nums money-sensitive leading-tight">
                     {formatEuro(totals.saved)}
@@ -174,12 +174,14 @@ export function SavingsGoalsSection() {
                 </div>
                 <div className="text-right tabular-nums">
                   <p className="text-[12px] text-[#6E6E73]">
-                    Objetivo global:{' '}
+                    {tx('Overall target:', 'Objetivo global:')}{' '}
                     <strong className="text-[#1D1D1F] money-sensitive">
                       {formatEuro(totals.target)}
                     </strong>
                   </p>
-                  <p className="text-[13px] font-semibold text-emerald-700">{totals.pct}% concluído</p>
+                  <p className="text-[13px] font-semibold text-emerald-700">
+                    {totals.pct}% {tx('completed', 'concluído')}
+                  </p>
                 </div>
               </div>
               <div className="h-2.5 w-full rounded-full bg-black/[0.08] overflow-hidden">

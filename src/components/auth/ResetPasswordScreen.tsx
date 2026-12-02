@@ -109,13 +109,13 @@ export function ResetPasswordScreen({ oobCode, onDone }: ResetPasswordScreenProp
       }}
     >
       <div className="w-full max-w-[420px] animate-slide-up relative z-10">
-        {/* Marca Radar Pessoal */}
+        {/* Marca Prism */}
         <div className="flex flex-col items-center text-center mb-7">
           <div className="p-2.5 rounded-[28px] bg-white/[0.06] ring-1 ring-white/12 backdrop-blur-xl mb-4 shadow-2xl">
             <AppLogo size="lg" animated />
           </div>
           <h1 className="font-display text-[26px] font-bold tracking-[-0.03em] text-white">
-            Radar Pessoal
+            Prism
           </h1>
           <p className="text-[13.5px] text-white/60 mt-1">
             Recuperação segura de palavra-passe
@@ -173,7 +173,7 @@ export function ResetPasswordScreen({ oobCode, onDone }: ResetPasswordScreenProp
                 onClick={onDone}
                 className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-semibold text-[15px] cursor-pointer shadow-lg shadow-emerald-600/30"
               >
-                Entrar no Radar Pessoal
+                Sign in to Prism
               </button>
             </div>
           )}
@@ -282,7 +282,7 @@ export function ResetPasswordScreen({ oobCode, onDone }: ResetPasswordScreenProp
 
           <div className="mt-5 pt-4 border-t border-white/[0.08] flex items-center justify-center gap-2 text-[12px] text-white/55">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Radar Pessoal · Proteção Firebase Auth</span>
+            <span>Prism · Firebase Auth Protection</span>
           </div>
         </div>
       </div>

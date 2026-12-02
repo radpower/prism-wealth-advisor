@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Scissors, Sparkles, Tv } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import { formatEuro } from '../../lib/format';
 import type { Category, MonthlyBillItem } from '../../types';
 import { BrandAvatar } from '../ui/BrandAvatar';
@@ -59,6 +60,7 @@ function normalizeStr(v: string): string {
 }
 
 export function SubscriptionsRadarCard({ items, categories }: SubscriptionsRadarCardProps) {
+  const { tx } = useApp();
   const [simulatedCancelIds, setSimulatedCancelIds] = useState<string[]>([]);
 
   const subscriptions = useMemo(() => {
@@ -119,10 +121,13 @@ export function SubscriptionsRadarCard({ items, categories }: SubscriptionsRadar
           </div>
           <div>
             <h3 className="text-[16px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-              Radar de Subscrições &amp; Simulador de Corte
+              {tx('Subscriptions Radar & Cut Simulator', 'Radar de Subscrições & Simulador de Corte')}
             </h3>
             <p className="text-[12.5px] text-[#6E6E73]">
-              Toca numa subscrição para simular quanto pouparias num ano se a cancelasses
+              {tx(
+                'Tap a subscription to simulate how much you would save per year if cancelled',
+                'Toca numa subscrição para simular quanto pouparias num ano se a cancelasses'
+              )}
             </p>
           </div>
         </div>
@@ -130,10 +135,10 @@ export function SubscriptionsRadarCard({ items, categories }: SubscriptionsRadar
         <div className="text-right tabular-nums money-sensitive">
           <p className="text-[17px] font-bold text-[#1D1D1F]">
             {formatEuro(totals.totalMonthly)}
-            <span className="text-[12px] font-medium text-[#86868B]">/mês</span>
+            <span className="text-[12px] font-medium text-[#86868B]">{tx('/mo', '/mês')}</span>
           </p>
           <p className="text-[11.5px] font-semibold text-pink-500">
-            {formatEuro(totals.totalAnnual)}/ano
+            {formatEuro(totals.totalAnnual)}{tx('/yr', '/ano')}
           </p>
         </div>
       </div>
@@ -145,12 +150,14 @@ export function SubscriptionsRadarCard({ items, categories }: SubscriptionsRadar
             <Sparkles className="w-4.5 h-4.5 shrink-0" />
             <div>
               <p className="text-[13.5px] font-bold tabular-nums money-sensitive">
-                Poupança simulada: +{formatEuro(totals.savedAnnual)}/ano (+{formatEuro(totals.savedMonthly)}/mês)
+                {tx('Simulated savings:', 'Poupança simulada:')} +{formatEuro(totals.savedAnnual)}{tx('/yr', '/ano')} (+{formatEuro(totals.savedMonthly)}{tx('/mo', '/mês')})
               </p>
               <p className="text-[11.5px] opacity-85">
                 {simulatedCancelIds.length}{' '}
-                {simulatedCancelIds.length === 1 ? 'subscrição simulada' : 'subscrições simuladas'}{' '}
-                — nenhum dado real foi alterado.
+                {simulatedCancelIds.length === 1
+                  ? tx('simulated subscription', 'subscrição simulada')
+                  : tx('simulated subscriptions', 'subscrições simuladas')}{' '}
+                — {tx('no real data was changed.', 'nenhum dado real foi alterado.')}
               </p>
             </div>
           </div>
@@ -159,7 +166,7 @@ export function SubscriptionsRadarCard({ items, categories }: SubscriptionsRadar
             onClick={() => setSimulatedCancelIds([])}
             className="h-7 px-2.5 rounded-lg bg-black/10 dark:bg-white/15 text-[11.5px] font-semibold cursor-pointer"
           >
-            Repor
+            {tx('Reset', 'Repor')}
           </button>
         </div>
       )}

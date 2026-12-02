@@ -273,7 +273,7 @@ export function PinLockScreen({
 
         <div className="inline-flex items-center gap-1.5 text-[11px] text-white/40">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400/80" />
-          <span>Radar de Contas · Encriptação AES-256</span>
+          <span>Prism · AES-256 Encryption</span>
         </div>
       </div>
     </div>

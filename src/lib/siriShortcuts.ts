@@ -103,7 +103,7 @@ export function parseSiriActionFromSearch(search: string): SiriAction | null {
 }
 
 export function getAppBaseUrl(): string {
-  if (typeof window === 'undefined') return 'https://radar-pessoal.app';
+  if (typeof window === 'undefined') return 'https://prism.app';
   const base = window.location.origin + window.location.pathname;
   return base.endsWith('/') ? base : `${base}/`;
 }

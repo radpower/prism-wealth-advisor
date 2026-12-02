@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { applyLargeTextClass, getLargeTextEnabled } from './lib/accessibility';
+import { applyLanguagePreference, readStoredLang } from './lib/i18n';
 import { triggerSafeChunkReload } from './lib/lazyWithRetry';
 import { applyThemePreference, getStoredTheme } from './lib/theme';
 import './index.css';
@@ -24,7 +25,8 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
   });
 }
 
-// Aplica tema, privacidade e preferência de conforto visual antes do primeiro render
+// Aplica idioma, tema, privacidade e preferência de conforto visual antes do primeiro render
+applyLanguagePreference(readStoredLang());
 applyThemePreference(getStoredTheme());
 applyLargeTextClass(getLargeTextEnabled());
 try {

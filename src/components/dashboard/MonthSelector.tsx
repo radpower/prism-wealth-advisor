@@ -12,6 +12,7 @@ import {
   Share2,
   Sparkles,
 } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import { formatMonthLabel, getCurrentMonthKey, shiftMonthKey } from '../../lib/format';
 
 interface MonthSelectorProps {
@@ -37,6 +38,7 @@ export function MonthSelector({
   onExportCalendar,
   onShareWhatsApp,
 }: MonthSelectorProps) {
+  const { tx } = useApp();
   const currentMonth = getCurrentMonthKey();
   const isCurrent = monthKey === currentMonth;
   const [exportOpen, setExportOpen] = useState(false);
@@ -67,7 +69,7 @@ export function MonthSelector({
           <button
             type="button"
             onClick={() => onChange(shiftMonthKey(monthKey, -1))}
-            aria-label="Mês anterior"
+            aria-label={tx('Previous month', 'Mês anterior')}
             className="w-9 h-9 rounded-xl surface-tile border-transparent text-[#1D1D1F] flex items-center justify-center cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -82,7 +84,7 @@ export function MonthSelector({
           <button
             type="button"
             onClick={() => onChange(shiftMonthKey(monthKey, 1))}
-            aria-label="Mês seguinte"
+            aria-label={tx('Next month', 'Mês seguinte')}
             className="w-9 h-9 rounded-xl surface-tile border-transparent text-[#1D1D1F] flex items-center justify-center cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
@@ -96,8 +98,8 @@ export function MonthSelector({
             className="h-11 px-3.5 rounded-2xl tint-blue text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer animate-fade-in"
           >
             <Calendar className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Mês atual</span>
-            <span className="sm:hidden">Hoje</span>
+            <span className="hidden sm:inline">{tx('Current month', 'Mês atual')}</span>
+            <span className="sm:hidden">{tx('Today', 'Hoje')}</span>
           </button>
         )}
       </div>
@@ -110,13 +112,13 @@ export function MonthSelector({
           className="h-10 px-3.5 rounded-2xl surface-elevated hover:border-[#0071E3]/40 text-[13px] font-semibold text-[#1D1D1F] inline-flex items-center gap-1.5 cursor-pointer"
         >
           <BarChart3 className="w-4 h-4 text-[#0071E3]" />
-          <span>Vista Anual</span>
+          <span>{tx('Annual View', 'Vista Anual')}</span>
         </button>
 
         <button
           type="button"
           onClick={onOpenIrs}
-          title="Organizador de IRS, e-Fatura e prazos das Finanças"
+          title={tx('Portuguese IRS, e-Fatura & tax deadlines', 'Organizador de IRS, e-Fatura e prazos das Finanças')}
           className="h-10 px-3.5 rounded-2xl surface-elevated hover:border-emerald-500/40 text-[13px] font-semibold text-[#1D1D1F] inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Landmark className="w-4 h-4 text-emerald-500" />
@@ -128,13 +130,13 @@ export function MonthSelector({
             type="button"
             onClick={() => setExportOpen((v) => !v)}
             aria-expanded={exportOpen}
-            aria-label="Exportar relatório e calendário"
+            aria-label={tx('Export report and calendar', 'Exportar relatório e calendário')}
             className={`h-10 px-3.5 rounded-2xl text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
               exportOpen ? 'tint-blue' : 'surface-elevated text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}
           >
             <Download className="w-4 h-4" />
-            <span className="hidden sm:inline">Exportar</span>
+            <span className="hidden sm:inline">{tx('Export', 'Exportar')}</span>
             <ChevronDown
               className={`w-3.5 h-3.5 transition-transform duration-200 ${
                 exportOpen ? 'rotate-180' : ''
@@ -153,7 +155,7 @@ export function MonthSelector({
                 className="w-full px-3 py-2.5 rounded-xl surface-tile border-transparent text-[13px] font-semibold text-[#1D1D1F] flex items-center gap-2.5 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>Wrapped do Mês</span>
+                <span>{tx('Monthly Wrapped', 'Wrapped do Mês')}</span>
               </button>
               <button
                 type="button"
@@ -164,7 +166,7 @@ export function MonthSelector({
                 className="w-full px-3 py-2.5 rounded-xl surface-tile border-transparent text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 cursor-pointer"
               >
                 <Share2 className="w-4 h-4 text-emerald-500" />
-                <span>Resumo WhatsApp</span>
+                <span>{tx('WhatsApp Summary', 'Resumo WhatsApp')}</span>
               </button>
               <button
                 type="button"
@@ -175,7 +177,7 @@ export function MonthSelector({
                 className="w-full px-3 py-2.5 rounded-xl surface-tile border-transparent text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 cursor-pointer"
               >
                 <CalendarPlus className="w-4 h-4 text-[#0071E3]" />
-                <span>Lembretes (.ics)</span>
+                <span>{tx('Reminders (.ics)', 'Lembretes (.ics)')}</span>
               </button>
               <button
                 type="button"
@@ -186,7 +188,7 @@ export function MonthSelector({
                 className="w-full px-3 py-2.5 rounded-xl surface-tile border-transparent text-[13px] font-semibold text-[#1D1D1F] flex items-center gap-2.5 cursor-pointer"
               >
                 <FileText className="w-4 h-4 text-red-500" />
-                <span>Relatório Mensal (PDF)</span>
+                <span>{tx('Monthly Report (PDF)', 'Relatório Mensal (PDF)')}</span>
               </button>
               <button
                 type="button"
@@ -197,7 +199,7 @@ export function MonthSelector({
                 className="w-full px-3 py-2.5 rounded-xl surface-tile border-transparent text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 cursor-pointer"
               >
                 <Download className="w-4 h-4 text-[#6E6E73]" />
-                <span>Folha CSV</span>
+                <span>{tx('CSV Sheet', 'Folha CSV')}</span>
               </button>
             </div>
           )}

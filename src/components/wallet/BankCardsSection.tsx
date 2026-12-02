@@ -13,7 +13,7 @@ interface BankCardsSectionProps {
 }
 
 export function BankCardsSection({ onOpenReceiveMoney }: BankCardsSectionProps) {
-  const { household, bankAccounts, bankAccountsLoaded, repo, showToast } = useApp();
+  const { household, bankAccounts, bankAccountsLoaded, tx, repo, showToast } = useApp();
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [accountToEdit, setAccountToEdit] = useState<BankAccount | null>(null);
   const [transferOpen, setTransferOpen] = useState(false);
@@ -147,14 +147,17 @@ export function BankCardsSection({ onOpenReceiveMoney }: BankCardsSectionProps) 
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
-                  Cartões & Carteira
+                  {tx('Cards & Wallet', 'Cartões & Carteira')}
                 </h2>
                 <span className="text-[12px] font-semibold tint-emerald px-2.5 py-0.5 rounded-full">
                   Total: <AnimatedEuro value={totalBalance} />
                 </span>
               </div>
               <p className="text-[12px] text-[#6E6E73]">
-                Contas bancárias + dinheiro físico em mão · Tudo sincronizado
+                {tx(
+                  'Bank accounts + cash in hand · All synced',
+                  'Contas bancárias + dinheiro físico em mão · Tudo sincronizado'
+                )}
               </p>
             </div>
           </div>
@@ -166,18 +169,21 @@ export function BankCardsSection({ onOpenReceiveMoney }: BankCardsSectionProps) 
               className="h-8 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[12.5px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <ArrowDownLeft className="w-3.5 h-3.5" />
-              <span>Receber / MB WAY</span>
+              <span>{tx('Receive / MB WAY', 'Receber / MB WAY')}</span>
             </button>
 
             {bankAccounts.length >= 2 && (
               <button
                 type="button"
                 onClick={() => setTransferOpen(true)}
-                title="Transferir entre os teus cartões ou levantar para a Carteira"
+                title={tx(
+                  'Transfer between cards or withdraw to Cash Wallet',
+                  'Transferir entre os teus cartões ou levantar para a Carteira'
+                )}
                 className="h-8 px-2.5 rounded-xl bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F] text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <ArrowRightLeft className="w-3.5 h-3.5 text-[#0071E3]" />
-                <span className="hidden sm:inline">Transferir</span>
+                <span className="hidden sm:inline">{tx('Transfer', 'Transferir')}</span>
               </button>
             )}
 
@@ -187,11 +193,11 @@ export function BankCardsSection({ onOpenReceiveMoney }: BankCardsSectionProps) 
                 setAccountToEdit(null);
                 setAccountModalOpen(true);
               }}
-              title="Adicionar outro cartão ou conta"
+              title={tx('Add another card or account', 'Adicionar outro cartão ou conta')}
               className="h-8 px-2.5 rounded-xl bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#6E6E73] hover:text-[#1D1D1F] text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Cartão</span>
+              <span className="hidden md:inline">{tx('Card', 'Cartão')}</span>
             </button>
           </div>
         </div>

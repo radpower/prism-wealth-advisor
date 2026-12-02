@@ -37,7 +37,7 @@ function writeState(householdId: string, next: StoredWeeklyState): void {
 }
 
 export function WeeklyCashReminder() {
-  const { household, bankAccounts, repo, showToast } = useApp();
+  const { household, bankAccounts, repo, showToast, tx } = useApp();
   const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
 
@@ -91,10 +91,16 @@ export function WeeklyCashReminder() {
         </div>
         <div className="min-w-0">
           <p className="text-[13px] font-semibold leading-snug">
-            Já adicionaste o reforço semanal de {WEEKLY_AMOUNT} € em dinheiro esta semana?
+            {tx(
+              `Have you added this week's ${WEEKLY_AMOUNT} € cash top-up?`,
+              `Já adicionaste o reforço semanal de ${WEEKLY_AMOUNT} € em dinheiro esta semana?`
+            )}
           </p>
           <p className="text-[11.5px] opacity-80">
-            Soma diretamente à tua {cashAccount.name} em 1 toque.
+            {tx(
+              `Adds directly to your ${cashAccount.name} in 1 tap.`,
+              `Soma diretamente à tua ${cashAccount.name} em 1 toque.`
+            )}
           </p>
         </div>
       </div>
@@ -107,7 +113,7 @@ export function WeeklyCashReminder() {
           className="h-8 px-3 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
         >
           <Clock className="w-3.5 h-3.5" />
-          <span>Ainda não</span>
+          <span>{tx('Not yet', 'Ainda não')}</span>
         </button>
 
         <button
@@ -117,7 +123,7 @@ export function WeeklyCashReminder() {
           className="h-8 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-[12px] font-bold inline-flex items-center gap-1 shadow-xs cursor-pointer disabled:opacity-60"
         >
           <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
-          <span>Sim, +{WEEKLY_AMOUNT} €</span>
+          <span>{tx(`Yes, +${WEEKLY_AMOUNT} €`, `Sim, +${WEEKLY_AMOUNT} €`)}</span>
         </button>
       </div>
     </div>

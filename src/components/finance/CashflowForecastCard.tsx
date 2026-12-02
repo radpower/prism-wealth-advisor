@@ -21,7 +21,7 @@ interface TimelineStep {
 }
 
 export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastCardProps) {
-  const { bankAccounts } = useApp();
+  const { bankAccounts, isPt, tx } = useApp();
 
   const currentTotalBalance = useMemo(
     () => bankAccounts.reduce((sum, acc) => sum + acc.balance, 0),
@@ -113,10 +113,13 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
           </div>
           <div>
             <h3 className="text-[16px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-              Previsão de Saldo · {formatMonthLabel(selectedMonth)}
+              {tx('Cashflow Forecast', 'Previsão de Saldo')} · {formatMonthLabel(selectedMonth)}
             </h3>
             <p className="text-[12.5px] text-[#6E6E73]">
-              Projeção automática do teu saldo após os débitos e contas ainda pendentes
+              {tx(
+                'Automatic projection of your balance after pending debits and bills',
+                'Projeção automática do teu saldo após os débitos e contas ainda pendentes'
+              )}
             </p>
           </div>
         </div>
@@ -129,17 +132,17 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
           {isTight ? (
             <>
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Saldo previsto negativo</span>
+              <span>{tx('Negative balance projected', 'Saldo previsto negativo')}</span>
             </>
           ) : steps.length === 0 ? (
             <>
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Tudo liquidado neste mês</span>
+              <span>{tx('All settled this month', 'Tudo liquidado neste mês')}</span>
             </>
           ) : (
             <>
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Folga prevista segura</span>
+              <span>{tx('Healthy projected buffer', 'Folga prevista segura')}</span>
             </>
           )}
         </div>
@@ -149,7 +152,7 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <div className="rounded-2xl surface-tile p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
-            Saldo Atual (Cartões + Carteira)
+            {tx('Current Balance (Cards + Cash)', 'Saldo Atual (Cartões + Carteira)')}
           </p>
           <p className="text-[20px] font-bold text-[#1D1D1F] tabular-nums money-sensitive mt-0.5">
             {formatEuro(currentTotalBalance)}
@@ -158,7 +161,8 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
 
         <div className="rounded-2xl surface-tile p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
-            Falta Cair ({steps.length} {steps.length === 1 ? 'conta' : 'contas'})
+            {tx('Pending Debits', 'Falta Cair')} ({steps.length}{' '}
+            {isPt ? (steps.length === 1 ? 'conta' : 'contas') : steps.length === 1 ? 'bill' : 'bills'})
           </p>
           <p className="text-[20px] font-bold text-amber-500 tabular-nums money-sensitive mt-0.5">
             -{formatEuro(pendingTotal)}
@@ -167,7 +171,7 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
 
         <div className="rounded-2xl surface-tile p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] inline-flex items-center gap-1">
-            <span>Previsto Fim do Mês</span>
+            <span>{tx('Projected Month-End', 'Previsto Fim do Mês')}</span>
             <ArrowRight className="w-3 h-3" />
           </p>
           <p
@@ -218,11 +222,11 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
           </svg>
           <div className="flex items-center justify-between text-[11px] text-[#86868B] tabular-nums">
             <span>
-              Hoje:{' '}
+              {tx('Today:', 'Hoje:')}{' '}
               <span className="money-sensitive inline-block">{formatEuro(currentTotalBalance)}</span>
             </span>
             <span>
-              Mínimo previsto:{' '}
+              {tx('Projected min:', 'Mínimo previsto:')}{' '}
               <span className="money-sensitive inline-block">{formatEuro(minBalance)}</span>
             </span>
           </div>
@@ -233,7 +237,7 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
       {steps.length > 0 && (
         <div className="space-y-1.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] px-1">
-            Próximos débitos previstos
+            {tx('Upcoming scheduled debits', 'Próximos débitos previstos')}
           </p>
           <div className="rounded-2xl surface-tile divide-y divide-black/[0.05] dark:divide-white/[0.06] overflow-hidden">
             {steps.slice(0, 6).map((st) => (
@@ -243,7 +247,7 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg surface-elevated text-[#6E6E73] tabular-nums shrink-0">
-                    Dia {st.day}
+                    {tx('Day', 'Dia')} {st.day}
                   </span>
                   <BrandAvatar
                     billName={st.item.bill.name}
@@ -254,7 +258,9 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold text-[#1D1D1F] truncate">{st.label}</p>
                     <p className="text-[11px] text-[#86868B]">
-                      {st.isDirectDebit ? 'Débito direto' : 'Pagamento manual'}
+                      {st.isDirectDebit
+                        ? tx('Direct debit', 'Débito direto')
+                        : tx('Manual payment', 'Pagamento manual')}
                     </p>
                   </div>
                 </div>
@@ -264,7 +270,7 @@ export function CashflowForecastCard({ items, selectedMonth }: CashflowForecastC
                     -{formatEuro(st.amount)}
                   </p>
                   <p className="text-[11px] text-[#86868B]">
-                    Saldo: {formatEuro(st.balanceAfter)}
+                    {tx('Balance:', 'Saldo:')} {formatEuro(st.balanceAfter)}
                   </p>
                 </div>
               </div>

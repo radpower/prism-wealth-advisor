@@ -94,6 +94,7 @@ function DashboardShell() {
     setSelectedMonth,
     logout,
     showToast,
+    tx,
   } = useApp();
 
   const { calendarEvents, tasks } = useHub();
@@ -349,7 +350,9 @@ function DashboardShell() {
     return (
       <div className="min-h-dvh flex flex-col items-center justify-center gap-3 text-[#6E6E73]">
         <Loader2 className="w-7 h-7 animate-spin text-[#0071E3]" />
-        <p className="text-[14px] font-medium">A sincronizar Radar Pessoal...</p>
+        <p className="text-[14px] font-medium">
+          {tx('Syncing Prism...', 'A sincronizar o Prism...')}
+        </p>
       </div>
     );
   }
@@ -439,14 +442,17 @@ function DashboardShell() {
       {isDemoMode && !window.location.search.includes('clean=1') && (
         <div className="bg-[#0071E3]/15 border-b border-[#0071E3]/25 px-4 py-1.5 text-center text-[12px] text-[#0071E3] dark:text-sky-300 flex items-center justify-center gap-3 flex-wrap">
           <span className="font-medium">
-            Modo Demonstração ativo — dados 100% fictícios guardados apenas em memória
+            {tx(
+              'Demo Mode active — 100% fictional data kept in memory only',
+              'Modo Demonstração ativo — dados 100% fictícios guardados apenas em memória'
+            )}
           </span>
           <button
             type="button"
             onClick={exitDemoMode}
             className="underline font-semibold hover:opacity-80 cursor-pointer"
           >
-            Sair da Demo
+            {tx('Exit Demo', 'Sair da Demo')}
           </button>
         </div>
       )}
@@ -535,11 +541,11 @@ function DashboardShell() {
         <button
           type="button"
           onClick={openNewBill}
-          aria-label="Adicionar nova despesa"
+          aria-label={tx('Add new expense', 'Adicionar nova despesa')}
           className="sm:hidden fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+88px)] z-[45] h-11 px-4 rounded-full bg-gradient-to-b from-[#0A84FF] to-[#0066E0] text-white font-semibold text-[13.5px] btn-shimmer shadow-[0_10px_28px_-6px_rgba(0,113,227,0.65)] inline-flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} />
-          <span>Nova Despesa</span>
+          <span>{tx('New Expense', 'Nova Despesa')}</span>
         </button>
       )}
 

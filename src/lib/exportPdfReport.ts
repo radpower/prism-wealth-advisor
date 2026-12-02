@@ -70,7 +70,7 @@ export function openMonthlyPdfReport(params: {
 <html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
-  <title>Relatório Mensal · ${escapeHtml(monthLabel)} · Radar Pessoal</title>
+  <title>Monthly Report · ${escapeHtml(monthLabel)} · Prism</title>
   <style>
     @page { size: A4; margin: 14mm; }
     * { box-sizing: border-box; }
@@ -170,7 +170,7 @@ export function openMonthlyPdfReport(params: {
 
     <div class="top">
       <div>
-        <div class="brand">Radar Pessoal · Relatório Financeiro</div>
+        <div class="brand">Prism · Financial Report</div>
         <h1>${escapeHtml(monthLabel)}</h1>
       </div>
       <div class="meta">
@@ -284,7 +284,7 @@ export function openMonthlyPdfReport(params: {
     }
 
     <div class="footer">
-      <span>Radar Pessoal · Gerado localmente no teu dispositivo</span>
+      <span>Prism · Generated locally on your device</span>
       <span>Total de Saídas: ${escapeHtml(formatEuro(totalOutflow))}</span>
     </div>
   </div>

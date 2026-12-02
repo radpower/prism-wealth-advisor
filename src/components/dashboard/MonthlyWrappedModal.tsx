@@ -147,7 +147,7 @@ export function MonthlyWrappedModal({
 
   const handleCopyText = async () => {
     const lines = [
-      `✨ Radar Pessoal — Resumo de ${monthLabel}`,
+      `✨ Prism — ${monthLabel}`,
       `💸 Total gasto: ${formatEuro(stats.totalOutflow)}${
         stats.deltaPct !== null
           ? ` (${stats.deltaPct > 0 ? '+' : ''}${stats.deltaPct}% vs mês anterior)`

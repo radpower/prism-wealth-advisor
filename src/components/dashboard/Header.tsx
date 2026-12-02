@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   FolderKanban,
+  Globe,
   HeartPulse,
   Lock,
   LogOut,
@@ -46,21 +47,16 @@ interface HeaderProps {
   onOpenWrapped: () => void;
 }
 
-const THEME_LABEL: Record<ThemePreference, string> = {
-  system: 'Automático',
-  light: 'Claro',
-  dark: 'Escuro',
-};
-
 const HUB_ITEMS: Array<{
   id: HubSection;
-  label: string;
+  labelEn: string;
+  labelPt: string;
   Icon: typeof Wallet;
 }> = [
-  { id: 'finance', label: 'Finanças', Icon: Wallet },
-  { id: 'agenda', label: 'Agenda', Icon: CalendarDays },
-  { id: 'routine', label: 'Rotina', Icon: CheckSquare },
-  { id: 'wellness', label: 'Saúde & Notas', Icon: HeartPulse },
+  { id: 'finance', labelEn: 'Finance', labelPt: 'Finanças', Icon: Wallet },
+  { id: 'agenda', labelEn: 'Agenda', labelPt: 'Agenda', Icon: CalendarDays },
+  { id: 'routine', labelEn: 'Routine', labelPt: 'Rotina', Icon: CheckSquare },
+  { id: 'wellness', labelEn: 'Health & Notes', labelPt: 'Saúde & Notas', Icon: HeartPulse },
 ];
 
 export function Header({
@@ -81,7 +77,7 @@ export function Header({
   onOpenCanIBuy,
   onOpenWrapped,
 }: HeaderProps) {
-  const { user, privacyMode, togglePrivacyMode, logout, showToast } = useApp();
+  const { user, privacyMode, togglePrivacyMode, lang, setLang, tx, logout, showToast } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -106,9 +102,15 @@ export function Header({
       ro.disconnect();
       window.removeEventListener('resize', updatePill);
     };
-  }, [hubSection, agendaBadgeCount, routineBadgeCount]);
+  }, [hubSection, agendaBadgeCount, routineBadgeCount, lang]);
 
   const ThemeIcon = themePref === 'dark' ? Moon : themePref === 'light' ? Sun : Monitor;
+  const themeLabel =
+    themePref === 'dark'
+      ? tx('Dark', 'Escuro')
+      : themePref === 'light'
+      ? tx('Light', 'Claro')
+      : tx('Auto', 'Automático');
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -131,7 +133,9 @@ export function Header({
   const handleTogglePrivacy = () => {
     togglePrivacyMode();
     showToast(
-      privacyMode ? 'Valores visíveis novamente.' : 'Modo Privacidade ativo — valores ocultos.',
+      privacyMode
+        ? tx('Values visible again.', 'Valores visíveis novamente.')
+        : tx('Privacy Mode enabled — values hidden.', 'Modo Privacidade ativo — valores ocultos.'),
       'info'
     );
   };
@@ -148,10 +152,10 @@ export function Header({
           <AppLogo size="sm" />
           <div className="flex flex-col">
             <h1 className="font-display text-[17px] font-bold tracking-[-0.025em] text-[#1D1D1F] leading-none whitespace-nowrap">
-              Radar
+              Prism
             </h1>
             <span className="text-[11px] font-medium text-[#86868B] leading-tight mt-0.5 whitespace-nowrap">
-              {user?.displayName ?? 'Centro Pessoal'}
+              {user?.displayName ?? tx('Personal Hub', 'Centro Pessoal')}
             </span>
           </div>
         </button>
@@ -159,7 +163,7 @@ export function Header({
         {/* Abas Principais (Desktop) — Segmented Control com Sliding Spring Pill físico */}
         <nav
           ref={navRef}
-          aria-label="Áreas principais"
+          aria-label={tx('Main sections', 'Áreas principais')}
           className="hidden md:inline-flex relative items-center surface-pill-bar p-1 rounded-2xl"
         >
           {pillRect.ready && (
@@ -173,7 +177,8 @@ export function Header({
             />
           )}
 
-          {HUB_ITEMS.map(({ id, label, Icon }) => {
+          {HUB_ITEMS.map(({ id, labelEn, labelPt, Icon }) => {
+            const label = tx(labelEn, labelPt);
             const active = hubSection === id;
             const badge =
               id === 'agenda'
@@ -219,8 +224,8 @@ export function Header({
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            title="Pesquisar em tudo (Ctrl+K)"
-            aria-label="Pesquisar (Ctrl+K)"
+            title={tx('Search everything (Ctrl+K)', 'Pesquisar em tudo (Ctrl+K)')}
+            aria-label={tx('Search (Ctrl+K)', 'Pesquisar (Ctrl+K)')}
             className="h-9 w-9 rounded-xl bg-white/80 hover:bg-white border border-black/[0.06] text-[#6E6E73] hover:text-[#1D1D1F] inline-flex items-center justify-center transition-all cursor-pointer"
           >
             <Search className="w-4 h-4" />
@@ -233,8 +238,12 @@ export function Header({
           <button
             type="button"
             onClick={handleTogglePrivacy}
-            title={privacyMode ? 'Mostrar valores (€)' : 'Modo Privacidade (ocultar valores)'}
-            aria-label={privacyMode ? 'Mostrar valores' : 'Ocultar valores'}
+            title={
+              privacyMode
+                ? tx('Show amounts (€)', 'Mostrar valores (€)')
+                : tx('Privacy Mode (hide amounts)', 'Modo Privacidade (ocultar valores)')
+            }
+            aria-label={privacyMode ? tx('Show amounts', 'Mostrar valores') : tx('Hide amounts', 'Ocultar valores')}
             className={`h-9 w-9 rounded-xl border inline-flex items-center justify-center transition-colors cursor-pointer ${
               privacyMode
                 ? 'bg-[#0071E3] border-[#0071E3] text-white'
@@ -252,18 +261,18 @@ export function Header({
               className="hidden sm:inline-flex h-9 px-3.5 rounded-xl bg-gradient-to-b from-[#0A84FF] to-[#0066E0] hover:from-[#1E90FF] hover:to-[#0071E3] text-white text-[12.5px] font-semibold items-center gap-1.5 btn-shimmer transition-all active:scale-[0.98] cursor-pointer"
             >
               <Plus className="w-4 h-4" strokeWidth={2.5} />
-              <span>Despesa</span>
+              <span>{tx('Expense', 'Despesa')}</span>
             </button>
           )}
 
-          {/* Menu organizado (Definições, Receber, Simulador, Categorias, Segurança, Tema, PIN, Sair) */}
+          {/* Menu organizado */}
           <div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
-              aria-label="Abrir menu de ferramentas e definições"
-              title="Ferramentas e Definições"
+              aria-label={tx('Open tools and settings menu', 'Abrir menu de ferramentas e definições')}
+              title={tx('Tools & Settings', 'Ferramentas e Definições')}
               className={`h-9 w-9 rounded-xl border inline-flex items-center justify-center transition-colors cursor-pointer ${
                 menuOpen
                   ? 'bg-[#0071E3]/12 border-[#0071E3]/40 text-[#0071E3]'
@@ -274,7 +283,7 @@ export function Header({
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 mt-2 w-60 rounded-2xl apple-card border border-black/[0.08] shadow-2xl p-1.5 z-50 animate-slide-up origin-top-right">
+              <div className="absolute right-0 mt-2 w-64 rounded-2xl apple-card border border-black/[0.08] shadow-2xl p-1.5 z-50 animate-slide-up origin-top-right">
                 <div className="px-3 py-2 border-b border-black/[0.05] mb-1">
                   <p className="text-[12.5px] font-semibold text-[#1D1D1F] truncate">
                     {user?.displayName}
@@ -288,10 +297,10 @@ export function Header({
                     setMenuOpen(false);
                     onOpenReceiveMoney();
                   }}
-                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                 >
-                  <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
-                  <span>Receber / MB WAY</span>
+                  <ArrowDownLeft className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{tx('Receive / MB WAY', 'Receber / MB WAY')}</span>
                 </button>
 
                 <button
@@ -300,10 +309,10 @@ export function Header({
                     setMenuOpen(false);
                     onOpenWrapped();
                   }}
-                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>Wrapped do Mês</span>
+                  <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span>{tx('Monthly Wrapped', 'Wrapped do Mês')}</span>
                 </button>
 
                 <button
@@ -315,7 +324,9 @@ export function Header({
                   className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                 >
                   <Calculator className="w-4 h-4 text-[#0071E3] shrink-0" />
-                  <span className="truncate">Simulador &ldquo;Posso Comprar?&rdquo;</span>
+                  <span className="truncate">
+                    {tx('“Can I Buy It?” Simulator', 'Simulador “Posso Comprar?”')}
+                  </span>
                 </button>
 
                 <button
@@ -324,10 +335,10 @@ export function Header({
                     setMenuOpen(false);
                     onOpenCategories();
                   }}
-                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                 >
-                  <FolderKanban className="w-4 h-4 text-[#6E6E73]" />
-                  <span>Gerir Categorias</span>
+                  <FolderKanban className="w-4 h-4 text-[#6E6E73] shrink-0" />
+                  <span>{tx('Manage Categories', 'Gerir Categorias')}</span>
                 </button>
 
                 <button
@@ -336,10 +347,10 @@ export function Header({
                     setMenuOpen(false);
                     onOpenSiriShortcuts();
                   }}
-                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                 >
-                  <Mic className="w-4 h-4 text-purple-500" />
-                  <span>Siri &amp; Atalhos iPhone</span>
+                  <Mic className="w-4 h-4 text-purple-500 shrink-0" />
+                  <span>{tx('Siri & iPhone Shortcuts', 'Siri & Atalhos iPhone')}</span>
                 </button>
 
                 <button
@@ -348,13 +359,59 @@ export function Header({
                     setMenuOpen(false);
                     onOpenSecurity();
                   }}
-                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                 >
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Segurança, PIN & Backup</span>
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{tx('Security, PIN & Backups', 'Segurança, PIN & Backup')}</span>
                 </button>
 
                 <div className="my-1 border-t border-black/[0.05]" />
+
+                {/* Seletor de Idioma (English / Português PT-PT) */}
+                <div className="px-3 py-2 flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2.5 text-[13px] font-medium text-[#1D1D1F]">
+                    <Globe className="w-4 h-4 text-[#0071E3] shrink-0" />
+                    <span>{tx('Language', 'Idioma')}</span>
+                  </span>
+                  <div
+                    role="group"
+                    aria-label={tx('Choose language', 'Escolher idioma')}
+                    className="inline-flex surface-pill-bar p-0.5 rounded-lg text-[11px] font-semibold"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (lang !== 'en') {
+                          setLang('en');
+                          showToast('Language set to English.', 'info');
+                        }
+                      }}
+                      className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                        lang === 'en'
+                          ? 'surface-pill-active text-[#1D1D1F] shadow-2xs'
+                          : 'text-[#86868B] hover:text-[#1D1D1F]'
+                      }`}
+                    >
+                      EN
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (lang !== 'pt') {
+                          setLang('pt');
+                          showToast('Idioma alterado para Português (PT-PT).', 'info');
+                        }
+                      }}
+                      className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                        lang === 'pt'
+                          ? 'surface-pill-active text-[#1D1D1F] shadow-2xs'
+                          : 'text-[#86868B] hover:text-[#1D1D1F]'
+                      }`}
+                    >
+                      PT
+                    </button>
+                  </div>
+                </div>
 
                 <button
                   type="button"
@@ -363,10 +420,10 @@ export function Header({
                 >
                   <span className="flex items-center gap-2.5">
                     <ThemeIcon className="w-4 h-4 text-[#6E6E73]" />
-                    <span>Tema</span>
+                    <span>{tx('Theme', 'Tema')}</span>
                   </span>
                   <span className="text-[11.5px] font-semibold text-[#86868B]">
-                    {THEME_LABEL[themePref]}
+                    {themeLabel}
                   </span>
                 </button>
 
@@ -377,10 +434,10 @@ export function Header({
                       setMenuOpen(false);
                       onLockNow();
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl hover:bg-[#F5F5F7] text-[13px] font-medium text-[#1D1D1F] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                   >
-                    <Lock className="w-4 h-4 text-[#0071E3]" />
-                    <span>Bloquear agora (PIN)</span>
+                    <Lock className="w-4 h-4 text-[#0071E3] shrink-0" />
+                    <span>{tx('Lock now (PIN)', 'Bloquear agora (PIN)')}</span>
                   </button>
                 )}
 
@@ -392,10 +449,10 @@ export function Header({
                     setMenuOpen(false);
                     void logout();
                   }}
-                  className="w-full px-3 py-2.5 rounded-xl hover:bg-red-50 text-[13px] font-medium text-red-600 flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-xl hover:bg-red-50 text-[13px] font-medium text-red-600 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4" />
-                  <span>Terminar sessão</span>
+                  <LogOut className="w-4 h-4 shrink-0" />
+                  <span>{tx('Sign out', 'Terminar sessão')}</span>
                 </button>
               </div>
             )}

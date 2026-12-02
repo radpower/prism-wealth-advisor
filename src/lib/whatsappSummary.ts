@@ -18,7 +18,7 @@ export function buildWhatsAppMonthSummary(
   const monthTotal = paidTotal + pendingTotal + quickTotal;
 
   const lines: string[] = [
-    `📊 *Radar de Contas — ${formatMonthLabel(monthKey)}*`,
+    `📊 *Prism — ${formatMonthLabel(monthKey)}*`,
     `👤 ${title}`,
     '',
     `💰 Total do mês: *${formatEuro(monthTotal)}*`,
@@ -64,7 +64,7 @@ export async function shareOrCopyWhatsAppSummary(
   if (isTouchMobile) {
     try {
       await navigator.share({
-        title: 'Radar de Contas',
+        title: 'Prism',
         text,
       });
       return 'shared';

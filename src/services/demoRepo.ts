@@ -28,7 +28,7 @@ import type { AddQuickExpenseInput, DataRepository, MarkPaidInput, UnsubscribeFn
 
 export const DEMO_USER: AppUser = {
   uid: 'demo-user-01',
-  email: 'demo@radar-pessoal.app',
+  email: 'demo@prism.pt',
   displayName: 'João Silva',
 };
 

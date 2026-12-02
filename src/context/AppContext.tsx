@@ -3,6 +3,13 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 import { clearAllVaultPassphrases } from '../lib/crypto';
 import { auth, clearLocalFirestoreCache, isFirebaseConfigured } from '../lib/firebase';
 import { getCurrentMonthKey, shiftMonthKey } from '../lib/format';
+import {
+  applyLanguagePreference,
+  LANG_STORAGE_KEY,
+  readStoredLang,
+  translate,
+  type AppLang,
+} from '../lib/i18n';
 import { createDemoRepository, DEMO_USER } from '../services/demoRepo';
 import { firebaseRepository } from '../services/firebaseRepo';
 import type { DataRepository } from '../services/repository';
@@ -54,6 +61,10 @@ interface AppContextValue {
   setSelectedMonth: (monthKey: string) => void;
   privacyMode: boolean;
   togglePrivacyMode: () => void;
+  lang: AppLang;
+  isPt: boolean;
+  setLang: (next: AppLang) => void;
+  tx: (en: string, pt: string) => string;
   repo: DataRepository;
   // Auth
   loginWithFirebase: (email: string, password: string) => Promise<void>;
@@ -117,6 +128,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [bankAccountsLoaded, setBankAccountsLoaded] = useState<boolean>(false);
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthKey);
   const [privacyMode, setPrivacyMode] = useState<boolean>(readInitialPrivacy);
+  const [lang, setLangState] = useState<AppLang>(readStoredLang);
+
+  const setLang = useCallback((next: AppLang) => {
+    applyLanguagePreference(next);
+    setLangState(next);
+  }, []);
+
+  useEffect(() => {
+    applyLanguagePreference(lang);
+  }, [lang]);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === LANG_STORAGE_KEY) {
+        const next = readStoredLang();
+        applyLanguagePreference(next);
+        setLangState(next);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const tx = useCallback((en: string, pt: string) => translate(lang, en, pt), [lang]);
 
   const prevMonthKey = useMemo(() => shiftMonthKey(selectedMonth, -1), [selectedMonth]);
 
@@ -529,6 +564,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setSelectedMonth,
       privacyMode,
       togglePrivacyMode,
+      lang,
+      isPt: lang === 'pt',
+      setLang,
+      tx,
       repo,
       loginWithFirebase,
       logout,
@@ -562,6 +601,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       selectedMonth,
       privacyMode,
       togglePrivacyMode,
+      lang,
+      setLang,
+      tx,
       repo,
       loginWithFirebase,
       logout,

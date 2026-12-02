@@ -95,6 +95,8 @@ export function FinanceSection({
     bankAccounts,
     selectedMonth,
     setSelectedMonth,
+    lang,
+    tx,
     showToast,
   } = useApp();
 
@@ -125,7 +127,7 @@ export function FinanceSection({
       ro.disconnect();
       window.removeEventListener('resize', update);
     };
-  }, [activeTab, savingsGoals.length, openSplitsCount]);
+  }, [activeTab, savingsGoals.length, openSplitsCount, lang]);
 
   useEffect(() => {
     if (categoryFilter && !categories.some((c) => c.id === categoryFilter)) {
@@ -258,7 +260,7 @@ export function FinanceSection({
           ref={subTabTrackRef}
           role="tablist"
           data-no-swipe="true"
-          aria-label="Subsecções de Finanças"
+          aria-label={tx('Finance subsections', 'Subsecções de Finanças')}
           className="relative inline-flex surface-pill-bar p-1 rounded-2xl shrink-0 overflow-x-auto no-scrollbar max-w-full"
         >
           {subPill.ready && (
@@ -273,16 +275,16 @@ export function FinanceSection({
           )}
           {(
             [
-              { id: 'overview', label: 'Início', Icon: LayoutGrid },
-              { id: 'activity', label: 'Extrato', Icon: CalendarDays },
-              { id: 'analytics', label: 'Onde Gasto', Icon: PieChart },
+              { id: 'overview', label: tx('Overview', 'Início'), Icon: LayoutGrid },
+              { id: 'activity', label: tx('Activity', 'Extrato'), Icon: CalendarDays },
+              { id: 'analytics', label: tx('Analytics', 'Onde Gasto'), Icon: PieChart },
               {
                 id: 'savings',
-                label: 'Mealheiros',
+                label: tx('Goals', 'Mealheiros'),
                 Icon: PiggyBank,
                 badge: savingsGoals.length,
               },
-              { id: 'splits', label: 'Acertos', Icon: HandCoins, badge: openSplitsCount },
+              { id: 'splits', label: tx('Splits', 'Acertos'), Icon: HandCoins, badge: openSplitsCount },
             ] as Array<{
               id: AppTab;
               label: string;

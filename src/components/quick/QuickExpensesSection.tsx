@@ -25,6 +25,8 @@ export function QuickExpensesSection() {
     prevQuickExpenses,
     prevMonthKey,
     selectedMonth,
+    isPt,
+    tx,
     repo,
     showToast,
   } = useApp();
@@ -186,7 +188,7 @@ export function QuickExpensesSection() {
     setSeeding(true);
     try {
       await repo.seedDefaultQuickTemplates(household.id);
-      showToast('Atalhos criados (Gasolina, Transportes, Café, Supermercado, Comer fora)!');
+      showToast('Atalhos criados (Gasolina, IQOS, Café, Supermercado, Comer fora)!');
     } catch (err) {
       console.error(err);
       showToast('Não foi possível criar os atalhos sugeridos.', 'error');
@@ -208,15 +210,22 @@ export function QuickExpensesSection() {
             </div>
             <div className="min-w-0">
               <h2 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
-                Gastos Rápidos
+                {tx('Quick Expenses', 'Gastos Rápidos')}
               </h2>
               <p className="text-[12px] text-[#6E6E73] tabular-nums">
                 {quickExpenses.length === 0 ? (
-                  'Toca num botão para registar em 1 segundo'
+                  tx('Tap a shortcut to log in 1 second', 'Toca num botão para registar em 1 segundo')
                 ) : (
                   <>
                     {quickExpenses.length}{' '}
-                    {quickExpenses.length === 1 ? 'registo' : 'registos'} no mês ·{' '}
+                    {isPt
+                      ? quickExpenses.length === 1
+                        ? 'registo no mês'
+                        : 'registos no mês'
+                      : quickExpenses.length === 1
+                      ? 'entry this month'
+                      : 'entries this month'}{' '}
+                    ·{' '}
                     <span className="font-semibold text-[#1D1D1F] money-sensitive">
                       {formatEuro(monthQuickTotal)}
                     </span>
@@ -236,7 +245,7 @@ export function QuickExpensesSection() {
               className="h-8 px-3 rounded-xl bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F] text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 text-[#0071E3]" />
-              <span>Compra Avulsa</span>
+              <span>{tx('One-off', 'Compra Avulsa')}</span>
             </button>
 
             <button
@@ -248,7 +257,7 @@ export function QuickExpensesSection() {
               className="h-8 px-3 rounded-xl bg-[#0071E3]/10 hover:bg-[#0071E3]/15 text-[#0071E3] text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Atalho</span>
+              <span>{tx('Shortcut', 'Atalho')}</span>
             </button>
           </div>
         </div>
@@ -261,7 +270,7 @@ export function QuickExpensesSection() {
                 Cria os teus botões de 1 toque
               </p>
               <p className="text-[12.5px] text-[#6E6E73]">
-                Carrega os atalhos prontos (Gasolina, Transportes, Café, Supermercado, Comer fora) e
+                Carrega os atalhos prontos (Gasolina, IQOS, Café, Supermercado, Comer fora) e
                 personaliza preços e limites quando quiseres.
               </p>
             </div>

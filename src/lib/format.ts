@@ -1,3 +1,5 @@
+import { getCurrentLang } from './i18n';
+
 const euroFormatter = new Intl.NumberFormat('pt-PT', {
   style: 'currency',
   currency: 'EUR',
@@ -5,14 +7,26 @@ const euroFormatter = new Intl.NumberFormat('pt-PT', {
   maximumFractionDigits: 2,
 });
 
-const dateTimeFormatter = new Intl.DateTimeFormat('pt-PT', {
+const dateTimeFormatterPt = new Intl.DateTimeFormat('pt-PT', {
   day: '2-digit',
   month: 'short',
   hour: '2-digit',
   minute: '2-digit',
 });
 
-const shortDateFormatter = new Intl.DateTimeFormat('pt-PT', {
+const dateTimeFormatterEn = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+const shortDateFormatterPt = new Intl.DateTimeFormat('pt-PT', {
+  day: '2-digit',
+  month: 'short',
+});
+
+const shortDateFormatterEn = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
   month: 'short',
 });
@@ -32,6 +46,21 @@ export const MONTH_NAMES_PT = [
   'Dezembro',
 ];
 
+export const MONTH_NAMES_EN = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 export function formatEuro(value: number): string {
   return euroFormatter.format(Number.isFinite(value) ? value : 0);
 }
@@ -40,11 +69,11 @@ export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return dateTimeFormatter.format(d);
+  return (getCurrentLang() === 'pt' ? dateTimeFormatterPt : dateTimeFormatterEn).format(d);
 }
 
 export function formatShortDate(date: Date): string {
-  return shortDateFormatter.format(date);
+  return (getCurrentLang() === 'pt' ? shortDateFormatterPt : shortDateFormatterEn).format(date);
 }
 
 export function getCurrentMonthKey(): string {
@@ -61,7 +90,8 @@ export function parseMonthKey(monthKey: string): { year: number; month: number }
 
 export function formatMonthLabel(monthKey: string): string {
   const { year, month } = parseMonthKey(monthKey);
-  return `${MONTH_NAMES_PT[month - 1]} ${year}`;
+  const names = getCurrentLang() === 'pt' ? MONTH_NAMES_PT : MONTH_NAMES_EN;
+  return `${names[month - 1] ?? ''} ${year}`;
 }
 
 export function shiftMonthKey(monthKey: string, deltaMonths: number): string {

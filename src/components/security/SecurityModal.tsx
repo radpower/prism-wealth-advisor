@@ -12,6 +12,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  Globe,
   History,
   KeyRound,
   Lock,
@@ -81,6 +82,9 @@ export function SecurityModal({
     bankAccounts,
     repo,
     showToast,
+    lang,
+    setLang,
+    tx,
   } = useApp();
   const { calendarEvents, tasks, healthEntries, habits, notes, documents, shoppingItems } = useHub();
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -255,10 +259,66 @@ export function SecurityModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Segurança & Cofre"
-      subtitle="Proteção local por PIN, encriptação E2EE e controlo de acesso"
+      title={tx('Settings, Security & Vault', 'Definições, Segurança & Cofre')}
+      subtitle={tx(
+        'Language, local PIN protection, E2EE encryption and automatic backups',
+        'Idioma, proteção local por PIN, encriptação E2EE e backups automáticos'
+      )}
     >
       <div className="space-y-5">
+        {/* 0. Idioma / Language */}
+        <section className="rounded-2xl bg-[#F5F5F7] p-4 space-y-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-white text-[#0071E3] flex items-center justify-center shrink-0 border border-black/5">
+                <Globe className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-[14.5px] font-semibold text-[#1D1D1F]">
+                  {tx('App Language', 'Idioma da Aplicação')}
+                </h3>
+                <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
+                  {tx(
+                    'Switch between English and Portuguese (PT-PT). Euro (€) stays active.',
+                    'Alterna entre Inglês e Português (PT-PT). O Euro (€) mantém-se ativo.'
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="inline-flex items-center p-1 rounded-xl bg-white border border-black/8 gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setLang('en');
+                  showToast('Language set to English.', 'info');
+                }}
+                className={`h-8 px-3 rounded-lg text-[12.5px] font-semibold transition-all cursor-pointer ${
+                  lang === 'en'
+                    ? 'bg-[#0071E3] text-white shadow-xs'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLang('pt');
+                  showToast('Idioma alterado para Português (PT-PT).', 'info');
+                }}
+                className={`h-8 px-3 rounded-lg text-[12.5px] font-semibold transition-all cursor-pointer ${
+                  lang === 'pt'
+                    ? 'bg-[#0071E3] text-white shadow-xs'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+              >
+                Português
+              </button>
+            </div>
+          </div>
+        </section>
+
         {/* 1. PIN de 4 dígitos */}
         <section className="rounded-2xl bg-[#F5F5F7] p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
@@ -268,18 +328,24 @@ export function SecurityModal({
               </div>
               <div>
                 <h3 className="text-[14.5px] font-semibold text-[#1D1D1F]">
-                  Bloqueio por PIN (4 dígitos)
+                  {tx('4-Digit PIN Lock', 'Bloqueio por PIN (4 dígitos)')}
                 </h3>
                 <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
                   {pinEnabled
-                    ? 'Ativo neste dispositivo. Bloqueia ao abrir ou após 3 min em segundo plano.'
-                    : 'Pede um PIN de 4 dígitos ao abrir a app neste dispositivo.'}
+                    ? tx(
+                        'Active on this device. Locks on open or after 3 min in background.',
+                        'Ativo neste dispositivo. Bloqueia ao abrir ou após 3 min em segundo plano.'
+                      )
+                    : tx(
+                        'Requires a 4-digit PIN when opening Prism on this device.',
+                        'Pede um PIN de 4 dígitos ao abrir o Prism neste dispositivo.'
+                      )}
                 </p>
               </div>
             </div>
             {pinEnabled && (
               <span className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
-                Ativo
+                {tx('Active', 'Ativo')}
               </span>
             )}
           </div>
@@ -372,10 +438,13 @@ export function SecurityModal({
               </div>
               <div>
                 <h3 className="text-[14.5px] font-semibold text-[#1D1D1F]">
-                  Palavra-passe da Conta
+                  {tx('Account Password', 'Palavra-passe da Conta')}
                 </h3>
                 <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
-                  Altera a tua palavra-passe diretamente ou envia um link seguro para o teu email.
+                  {tx(
+                    'Update your password directly or send a secure reset link to your email.',
+                    'Altera a tua palavra-passe diretamente ou envia um link seguro para o teu email.'
+                  )}
                 </p>
               </div>
             </div>
@@ -467,11 +536,13 @@ export function SecurityModal({
               </div>
               <div>
                 <h3 className="text-[14.5px] font-semibold text-[#1D1D1F]">
-                  Cofre Encriptado (E2EE · AES-256)
+                  {tx('Encrypted Receipt Vault (E2EE · AES-256)', 'Cofre Encriptado (E2EE · AES-256)')}
                 </h3>
                 <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
-                  Todos os comprovativos são encriptados no teu dispositivo com a tua chave secreta
-                  antes de irem para o Firestore.
+                  {tx(
+                    'All receipts are encrypted on your device with your secret passphrase before reaching Firestore.',
+                    'Todos os comprovativos são encriptados no teu dispositivo com a tua chave secreta antes de irem para o Firestore.'
+                  )}
                 </p>
               </div>
             </div>
@@ -480,7 +551,7 @@ export function SecurityModal({
                 vaultReady ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'
               }`}
             >
-              {vaultReady ? 'Desbloqueado' : 'Por definir'}
+              {vaultReady ? tx('Unlocked', 'Desbloqueado') : tx('Not set', 'Por definir')}
             </span>
           </div>
 
@@ -564,10 +635,13 @@ export function SecurityModal({
               </div>
               <div>
                 <h3 className="text-[14.5px] font-semibold text-[#1D1D1F]">
-                  Modo Texto Grande
+                  {tx('Large Text Mode', 'Modo Texto Grande')}
                 </h3>
                 <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
-                  Aumenta a letra e os botões apenas neste dispositivo para leitura mais confortável.
+                  {tx(
+                    'Increases text and button sizing on this device for easier reading.',
+                    'Aumenta a letra e os botões apenas neste dispositivo para leitura mais confortável.'
+                  )}
                 </p>
               </div>
             </div>
@@ -578,7 +652,12 @@ export function SecurityModal({
                 const next = e.target.checked;
                 setLargeText(next);
                 setLargeTextEnabled(next);
-                showToast(next ? 'Modo Texto Grande ativado.' : 'Tamanho normal reposto.', 'info');
+                showToast(
+                  next
+                    ? tx('Large Text Mode enabled.', 'Modo Texto Grande ativado.')
+                    : tx('Default text size restored.', 'Tamanho normal reposto.'),
+                  'info'
+                );
               }}
               className="w-5 h-5 accent-[#0071E3] rounded cursor-pointer shrink-0"
             />
@@ -594,10 +673,13 @@ export function SecurityModal({
               </div>
               <div className="min-w-0">
                 <h3 className="text-[14.5px] font-semibold text-[#1D1D1F]">
-                  Backups Automáticos Mensais & JSON
+                  {tx('Automatic Monthly Backups & JSON', 'Backups Automáticos Mensais & JSON')}
                 </h3>
                 <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
-                  Guarda automaticamente 1 cópia completa por mês neste dispositivo (até 12 meses).
+                  {tx(
+                    'Automatically saves 1 full snapshot per month on this device (up to 12 months).',
+                    'Guarda automaticamente 1 cópia completa por mês neste dispositivo (até 12 meses).'
+                  )}
                 </p>
               </div>
             </div>
@@ -608,7 +690,7 @@ export function SecurityModal({
                   : 'bg-black/[0.08] text-[#6E6E73]'
               }`}
             >
-              {autoBackupPrefs.enabled ? 'Automático' : 'Manual'}
+              {autoBackupPrefs.enabled ? tx('Automatic', 'Automático') : 'Manual'}
             </span>
           </div>
 
@@ -807,7 +889,7 @@ export function SecurityModal({
                         onClick={() => {
                           triggerJsonStringDownload(
                             snap.json,
-                            `radar-pessoal-backup_${snap.monthKey}.json`
+                            `prism-backup_${snap.monthKey}.json`
                           );
                           showToast(`Backup de ${formatMonthLabel(snap.monthKey)} descarregado!`);
                         }}

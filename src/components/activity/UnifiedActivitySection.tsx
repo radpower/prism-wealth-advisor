@@ -50,6 +50,7 @@ interface FeedRow {
 }
 
 const WEEKDAYS_PT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const WEEKDAYS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function UnifiedActivitySection({
   items,
@@ -58,7 +59,7 @@ export function UnifiedActivitySection({
   selectedMonth,
   onEditBill,
 }: UnifiedActivitySectionProps) {
-  const { household, repo, showToast } = useApp();
+  const { household, repo, showToast, lang, tx } = useApp();
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
   const [query, setQuery] = useState('');
@@ -242,10 +243,10 @@ export function UnifiedActivitySection({
             </div>
             <div>
               <h2 className="text-[16.5px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                Calendário de {formatMonthLabel(selectedMonth)}
+                {tx(`${formatMonthLabel(selectedMonth)} Calendar`, `Calendário de ${formatMonthLabel(selectedMonth)}`)}
               </h2>
               <p className="text-[12px] text-[#6E6E73]">
-                Toca num dia para filtrar o extrato abaixo
+                {tx('Tap a day to filter the statement below', 'Toca num dia para filtrar o extrato abaixo')}
               </p>
             </div>
           </div>
@@ -254,7 +255,8 @@ export function UnifiedActivitySection({
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[12.5px] font-semibold tabular-nums">
               <Flame className="w-3.5 h-3.5" />
               <span>
-                {zeroSpendDays} {zeroSpendDays === 1 ? 'dia a 0 €' : 'dias a 0 €'}
+                {zeroSpendDays}{' '}
+                {zeroSpendDays === 1 ? tx('0 € day', 'dia a 0 €') : tx('0 € days', 'dias a 0 €')}
               </span>
             </div>
           )}
@@ -263,7 +265,7 @@ export function UnifiedActivitySection({
         {/* Grelha 7 colunas Seg..Dom */}
         <div>
           <div className="grid grid-cols-7 gap-1.5 mb-1.5 text-center">
-            {WEEKDAYS_PT.map((wd) => (
+            {(lang === 'en' ? WEEKDAYS_EN : WEEKDAYS_PT).map((wd) => (
               <span key={wd} className="text-[11px] font-semibold text-[#86868B] uppercase">
                 {wd}
               </span>
@@ -347,19 +349,19 @@ export function UnifiedActivitySection({
           <div className="flex items-center gap-3 flex-wrap">
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-sm bg-emerald-400/60 inline-block" />
-              Dia a 0 €
+              {tx('0 € day', 'Dia a 0 €')}
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-sm bg-[#0071E3]/40 inline-block" />
-              Baixo
+              {tx('Low', 'Baixo')}
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-sm bg-amber-400/70 inline-block" />
-              Médio
+              {tx('Medium', 'Médio')}
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-sm bg-red-400/70 inline-block" />
-              Elevado
+              {tx('High', 'Elevado')}
             </span>
           </div>
 
@@ -369,7 +371,7 @@ export function UnifiedActivitySection({
               onClick={() => setSelectedDay(null)}
               className="text-[#0071E3] font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
-              <span>Dia {selectedDay} selecionado</span>
+              <span>{tx(`Day ${selectedDay} selected`, `Dia ${selectedDay} selecionado`)}</span>
               <X className="w-3.5 h-3.5" />
             </button>
           )}
@@ -381,13 +383,14 @@ export function UnifiedActivitySection({
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 className="text-[16.5px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-              Extrato do Mês
+              {tx('Monthly Statement', 'Extrato do Mês')}
               {selectedDay !== null && (
-                <span className="text-[#0071E3]"> · Dia {selectedDay}</span>
+                <span className="text-[#0071E3]"> · {tx(`Day ${selectedDay}`, `Dia ${selectedDay}`)}</span>
               )}
             </h2>
             <p className="text-[12px] text-[#6E6E73] tabular-nums">
-              {filteredRows.length} {filteredRows.length === 1 ? 'movimento' : 'movimentos'}
+              {filteredRows.length}{' '}
+              {filteredRows.length === 1 ? tx('transaction', 'movimento') : tx('transactions', 'movimentos')}
               {totals.inflow > 0 && (
                 <>
                   {' '}
@@ -416,17 +419,17 @@ export function UnifiedActivitySection({
               className="h-8 px-3 rounded-xl tint-blue text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
-              <span>Importar CSV</span>
+              <span>{tx('Import CSV', 'Importar CSV')}</span>
             </button>
 
             {/* Filtros de tipo */}
             <div className="inline-flex surface-pill-bar p-1 rounded-xl">
               {(
                 [
-                  { id: 'all', label: 'Tudo' },
-                  { id: 'income', label: 'Entradas' },
-                  { id: 'bill', label: 'Contas' },
-                  { id: 'quick', label: 'Rápidos' },
+                  { id: 'all', label: tx('All', 'Tudo') },
+                  { id: 'income', label: tx('Inflows', 'Entradas') },
+                  { id: 'bill', label: tx('Bills', 'Contas') },
+                  { id: 'quick', label: tx('Quick', 'Rápidos') },
                 ] as const
               ).map((f) => (
                 <button
@@ -453,7 +456,7 @@ export function UnifiedActivitySection({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Pesquisar no extrato (ex: Netflix, Uber, Gasolina, Salário...)"
+            placeholder={tx('Search statement (e.g. Netflix, Fuel, Salary...)', 'Pesquisar no extrato (ex: Netflix, Gasolina, Salário...)')}
             className="w-full pl-10 pr-9 py-2.5 rounded-2xl surface-input focus:outline-none text-[14px]"
           />
           {query && (

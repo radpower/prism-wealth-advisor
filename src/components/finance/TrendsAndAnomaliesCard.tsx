@@ -41,7 +41,7 @@ export function TrendsAndAnomaliesCard({
   quickExpenses,
   selectedMonth,
 }: TrendsAndAnomaliesCardProps) {
-  const { household, activeWriteScope, repo, privacyMode } = useApp();
+  const { household, activeWriteScope, repo, privacyMode, tx } = useApp();
   const [historyPayments, setHistoryPayments] = useState<Payment[]>([]);
   const [historyQuick, setHistoryQuick] = useState<QuickExpense[]>([]);
   const [loading, setLoading] = useState(true);
@@ -197,10 +197,13 @@ export function TrendsAndAnomaliesCard({
           </div>
           <div>
             <h3 className="text-[16px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-              Tendência dos Últimos 6 Meses
+              {tx('6-Month Spending Trend', 'Tendência dos Últimos 6 Meses')}
             </h3>
             <p className="text-[12.5px] text-[#6E6E73]">
-              Evolução comparada entre Contas Fixas e Gastos Rápidos
+              {tx(
+                'Monthly evolution comparing Fixed Bills vs Quick Expenses',
+                'Evolução comparada entre Contas Fixas e Gastos Rápidos'
+              )}
             </p>
           </div>
         </div>
@@ -211,7 +214,7 @@ export function TrendsAndAnomaliesCard({
               vsAvgPct <= 0 ? 'tint-emerald' : vsAvgPct >= 20 ? 'tint-red' : 'tint-amber'
             }`}
           >
-            {vsAvgPct > 0 ? `+${vsAvgPct}%` : `${vsAvgPct}%`} vs média (
+            {vsAvgPct > 0 ? `+${vsAvgPct}%` : `${vsAvgPct}%`} {tx('vs avg', 'vs média')} (
             <span className="money-sensitive inline-block">{formatEuro(prevAvg)}</span>)
           </span>
         )}
@@ -277,11 +280,11 @@ export function TrendsAndAnomaliesCard({
           <div className="flex items-center justify-center gap-4 text-[11px] text-[#86868B] pt-1 border-t border-black/[0.05] dark:border-white/[0.06]">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-[#0071E3]" />
-              Contas &amp; Subscrições
+              {tx('Bills & Subscriptions', 'Contas & Subscrições')}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-amber-500/85" />
-              Gastos Rápidos
+              {tx('Quick Expenses', 'Gastos Rápidos')}
             </span>
           </div>
         </div>
@@ -291,7 +294,7 @@ export function TrendsAndAnomaliesCard({
       {anomalies.length > 0 && (
         <div className="space-y-2">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] px-1">
-            Radar de Anomalias &amp; Duplicados
+            {tx('Anomalies & Duplicates', 'Radar de Anomalias & Duplicados')}
           </p>
           {anomalies.map((al) => (
             <div

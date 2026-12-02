@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import {
   formatEuro,
   getCurrentMonthKey,
   getDaysInMonth,
+  MONTH_NAMES_EN,
   MONTH_NAMES_PT,
   parseMonthKey,
 } from '../../lib/format';
@@ -67,6 +69,7 @@ export function SpendingPaceChart({
   prevQuickExpenses,
   availableBudget,
 }: SpendingPaceChartProps) {
+  const { lang, tx } = useApp();
   const [hoverDayIdx, setHoverDayIdx] = useState<number | null>(null);
 
   const daysInMonth = getDaysInMonth(selectedMonth);
@@ -77,7 +80,8 @@ export function SpendingPaceChart({
   const todayDay = Math.min(daysInMonth, new Date().getDate());
   const activeDayLimit = isCurrentMonth ? todayDay : daysInMonth;
 
-  const prevMonthShortName = MONTH_NAMES_PT[parseMonthKey(prevMonthKey).month - 1]?.slice(0, 3) ?? 'Ant';
+  const monthNames = lang === 'en' ? MONTH_NAMES_EN : MONTH_NAMES_PT;
+  const prevMonthShortName = monthNames[parseMonthKey(prevMonthKey).month - 1]?.slice(0, 3) ?? tx('Prev', 'Ant');
 
   const {
     currentSeries,
@@ -198,7 +202,7 @@ export function SpendingPaceChart({
       <div className="flex items-start justify-between gap-2">
         <div>
           <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#86868B]">
-            Ritmo de Gastos
+            {tx('Spending Pace', 'Ritmo de Gastos')}
           </span>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-[22px] font-semibold tracking-[-0.025em] text-[#1D1D1F] tabular-nums money-sensitive leading-none">
@@ -206,10 +210,10 @@ export function SpendingPaceChart({
             </span>
             <span className="text-[11.5px] font-medium text-[#6E6E73]">
               {hoverDayIdx !== null
-                ? `até dia ${inspectedIdx + 1}`
+                ? tx(`by day ${inspectedIdx + 1}`, `até dia ${inspectedIdx + 1}`)
                 : isCurrentMonth
-                ? `até hoje (dia ${todayDay})`
-                : 'total acumulado'}
+                ? tx(`to date (day ${todayDay})`, `até hoje (dia ${todayDay})`)
+                : tx('cumulative total', 'total acumulado')}
             </span>
           </div>
         </div>
@@ -226,15 +230,15 @@ export function SpendingPaceChart({
           {paceStatus === 'warn' ? (
             <>
               <TrendingUp className="w-3 h-3" />
-              Acima do ritmo
+              {tx('Above pace', 'Acima do ritmo')}
             </>
           ) : paceStatus === 'good' ? (
             <>
               <TrendingDown className="w-3 h-3" />
-              Dentro do ritmo
+              {tx('On pace', 'Dentro do ritmo')}
             </>
           ) : (
-            <span>Evolução mensal</span>
+            <span>{tx('Monthly trend', 'Evolução mensal')}</span>
           )}
         </span>
       </div>
@@ -361,7 +365,7 @@ export function SpendingPaceChart({
             y={H - 2}
             className="fill-[#86868B] text-[9.5px] font-medium"
           >
-            Dia 1
+            {tx('Day 1', 'Dia 1')}
           </text>
           <text
             x={W / 2}
@@ -369,7 +373,7 @@ export function SpendingPaceChart({
             textAnchor="middle"
             className="fill-[#86868B] text-[9.5px] font-medium"
           >
-            Dia 15
+            {tx('Day 15', 'Dia 15')}
           </text>
           <text
             x={W - PAD_X}
@@ -377,7 +381,7 @@ export function SpendingPaceChart({
             textAnchor="end"
             className="fill-[#86868B] text-[9.5px] font-medium"
           >
-            Dia {daysInMonth}
+            {tx(`Day ${daysInMonth}`, `Dia ${daysInMonth}`)}
           </text>
         </svg>
       </div>
@@ -386,14 +390,14 @@ export function SpendingPaceChart({
       <div className="pt-2.5 border-t border-black/[0.05] flex items-center justify-between gap-2 text-[11.5px] text-[#6E6E73] flex-wrap">
         <div className="flex items-center gap-3 tabular-nums">
           <span>
-            Média:{' '}
+            {tx('Avg:', 'Média:')}{' '}
             <strong className="text-[#1D1D1F] money-sensitive">
-              {formatEuro(dailyAvg)}/dia
+              {formatEuro(dailyAvg)}{tx('/day', '/dia')}
             </strong>
           </span>
           {isCurrentMonth && currentSoFar > 0 && (
             <span>
-              Projeção:{' '}
+              {tx('Projected:', 'Projeção:')}{' '}
               <strong className="text-[#1D1D1F] money-sensitive">
                 {formatEuro(projectedEnd)}
               </strong>

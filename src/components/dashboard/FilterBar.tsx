@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpDown, Search, X } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import { formatEuro } from '../../lib/format';
 import type { Category, MonthlyBillItem, StatusFilter } from '../../types';
 import { CategoryIcon } from '../ui/Icon';
@@ -33,10 +34,11 @@ export function FilterBar({
   allMonthItems,
   counts,
 }: FilterBarProps) {
+  const { lang, tx } = useApp();
   const statusOptions: Array<{ value: StatusFilter; label: string; count: number }> = [
-    { value: 'all', label: 'Todas', count: counts.all },
-    { value: 'pending', label: 'Pendentes', count: counts.pending },
-    { value: 'paid', label: 'Pagas', count: counts.paid },
+    { value: 'all', label: tx('All', 'Todas'), count: counts.all },
+    { value: 'pending', label: tx('Pending', 'Pendentes'), count: counts.pending },
+    { value: 'paid', label: tx('Paid', 'Pagas'), count: counts.paid },
   ];
 
   const trackRef = useRef<HTMLDivElement>(null);
@@ -57,7 +59,7 @@ export function FilterBar({
     const ro = new ResizeObserver(measure);
     if (trackRef.current) ro.observe(trackRef.current);
     return () => ro.disconnect();
-  }, [statusFilter, counts.all, counts.pending, counts.paid]);
+  }, [statusFilter, counts.all, counts.pending, counts.paid, lang]);
 
   const categoryCountMap = new Map<string, number>();
   for (const item of allMonthItems) {
@@ -144,15 +146,15 @@ export function FilterBar({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Pesquisar conta..."
-              aria-label="Pesquisar conta"
+              placeholder={tx('Search bills...', 'Pesquisar conta...')}
+              aria-label={tx('Search bills', 'Pesquisar conta')}
               className="w-full h-10 pl-9 pr-8 rounded-2xl surface-input text-[13.5px]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                aria-label="Limpar pesquisa"
+                aria-label={tx('Clear search', 'Limpar pesquisa')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#86868B] hover:text-[#1D1D1F] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -165,12 +167,12 @@ export function FilterBar({
             <select
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as BillSortOption)}
-              aria-label="Ordenar contas"
+              aria-label={tx('Sort bills', 'Ordenar contas')}
               className="h-10 pl-8 pr-3 py-0 leading-10 rounded-2xl surface-input text-[13px] font-medium cursor-pointer appearance-none"
             >
-              <option value="due">Vencimento</option>
-              <option value="amount">Maior valor</option>
-              <option value="name">Nome (A–Z)</option>
+              <option value="due">{tx('Due date', 'Vencimento')}</option>
+              <option value="amount">{tx('Highest amount', 'Maior valor')}</option>
+              <option value="name">{tx('Name (A–Z)', 'Nome (A–Z)')}</option>
             </select>
           </div>
         </div>
@@ -191,7 +193,7 @@ export function FilterBar({
                 : 'surface-tile text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}
           >
-            Todas as categorias
+            {tx('All categories', 'Todas as categorias')}
           </button>
 
           {orderedCategories.map((cat) => {

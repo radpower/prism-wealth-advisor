@@ -1,4 +1,5 @@
 import { CalendarDays, CheckSquare, HeartPulse, Wallet } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import type { HubSection } from '../../types';
 
 export type AppTab = 'overview' | 'activity' | 'analytics' | 'savings' | 'splits';
@@ -12,13 +13,14 @@ interface MobileBottomNavProps {
 
 const ITEMS: Array<{
   id: HubSection;
-  label: string;
+  labelEn: string;
+  labelPt: string;
   Icon: typeof Wallet;
 }> = [
-  { id: 'finance', label: 'Finanças', Icon: Wallet },
-  { id: 'agenda', label: 'Agenda', Icon: CalendarDays },
-  { id: 'routine', label: 'Rotina', Icon: CheckSquare },
-  { id: 'wellness', label: 'Saúde', Icon: HeartPulse },
+  { id: 'finance', labelEn: 'Finance', labelPt: 'Finanças', Icon: Wallet },
+  { id: 'agenda', labelEn: 'Agenda', labelPt: 'Agenda', Icon: CalendarDays },
+  { id: 'routine', labelEn: 'Routine', labelPt: 'Rotina', Icon: CheckSquare },
+  { id: 'wellness', labelEn: 'Health', labelPt: 'Saúde', Icon: HeartPulse },
 ];
 
 export function MobileBottomNav({
@@ -27,14 +29,16 @@ export function MobileBottomNav({
   agendaBadgeCount,
   routineBadgeCount,
 }: MobileBottomNavProps) {
+  const { tx } = useApp();
   return (
     <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-5 pb-[calc(env(safe-area-inset-bottom)+10px)] bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/80 to-transparent pointer-events-none">
       <nav
-        aria-label="Navegação principal"
+        aria-label={tx('Main navigation', 'Navegação principal')}
         className="pointer-events-auto liquid-dock max-w-md mx-auto rounded-[26px] p-1.5"
       >
         <div className="grid grid-cols-4 gap-1">
-          {ITEMS.map(({ id, label, Icon }) => {
+          {ITEMS.map(({ id, labelEn, labelPt, Icon }) => {
+            const label = tx(labelEn, labelPt);
             const active = hubSection === id;
             const badge =
               id === 'agenda'

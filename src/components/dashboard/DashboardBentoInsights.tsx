@@ -76,7 +76,7 @@ export function DashboardBentoInsights({
   onJumpToAnalytics,
   onJumpToSavings,
 }: DashboardBentoInsightsProps) {
-  const { household, user, activeWriteScope, repo, showToast } = useApp();
+  const { household, user, activeWriteScope, isPt, tx, repo, showToast } = useApp();
   const [payingId, setPayingId] = useState<string | null>(null);
 
   // 1. Próximos 7 dias / Contas em atraso (ou próximas pendentes)
@@ -206,7 +206,9 @@ export function DashboardBentoInsights({
             <div className="w-7 h-7 rounded-xl bg-amber-500/12 text-amber-600 flex items-center justify-center shrink-0">
               <CalendarClock className="w-4 h-4" />
             </div>
-            <h3 className="text-[14px] font-semibold text-[#1D1D1F]">Próximas Contas</h3>
+            <h3 className="text-[14px] font-semibold text-[#1D1D1F]">
+              {tx('Upcoming Bills', 'Próximas Contas')}
+            </h3>
           </div>
           {upcomingBills.length > 0 && (
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] tabular-nums">
@@ -218,8 +220,12 @@ export function DashboardBentoInsights({
         {upcomingBills.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center py-3 gap-1">
             <CheckCircle2 className="w-7 h-7 text-emerald-500" />
-            <p className="text-[13.5px] font-semibold text-[#1D1D1F]">Tudo tranquilo!</p>
-            <p className="text-[11.5px] text-[#6E6E73]">Sem contas por pagar neste mês.</p>
+            <p className="text-[13.5px] font-semibold text-[#1D1D1F]">
+              {tx('All clear!', 'Tudo tranquilo!')}
+            </p>
+            <p className="text-[11.5px] text-[#6E6E73]">
+              {tx('No unpaid bills this month.', 'Sem contas por pagar neste mês.')}
+            </p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -227,19 +233,27 @@ export function DashboardBentoInsights({
               const isOverdue = item.alertLevel === 'overdue';
               const dueText = item.bill.isDirectDebit
                 ? isOverdue
-                  ? `Confirmar débito (dia ${item.dueDayClamped})`
+                  ? isPt
+                    ? `Confirmar débito (dia ${item.dueDayClamped})`
+                    : `Confirm debit (day ${item.dueDayClamped})`
                   : item.daysUntilDue === 0
-                  ? 'Debitada hoje'
+                  ? tx('Debits today', 'Debitada hoje')
                   : item.daysUntilDue === 1
-                  ? 'Debitada amanhã'
-                  : `Debitada dia ${item.dueDayClamped}`
+                  ? tx('Debits tomorrow', 'Debitada amanhã')
+                  : isPt
+                  ? `Debitada dia ${item.dueDayClamped}`
+                  : `Debits day ${item.dueDayClamped}`
                 : isOverdue
-                ? `Atraso ${Math.abs(item.daysUntilDue)}d`
+                ? isPt
+                  ? `Atraso ${Math.abs(item.daysUntilDue)}d`
+                  : `Overdue ${Math.abs(item.daysUntilDue)}d`
                 : item.daysUntilDue === 0
-                ? 'Hoje'
+                ? tx('Today', 'Hoje')
                 : item.daysUntilDue === 1
-                ? 'Amanhã'
-                : `Dia ${item.dueDayClamped}`;
+                ? tx('Tomorrow', 'Amanhã')
+                : isPt
+                ? `Dia ${item.dueDayClamped}`
+                : `Day ${item.dueDayClamped}`;
               const busy = payingId === item.bill.id;
 
               return (
@@ -301,20 +315,32 @@ export function DashboardBentoInsights({
             <div className="w-7 h-7 rounded-xl bg-pink-500/12 text-pink-500 flex items-center justify-center shrink-0">
               <Tv className="w-4 h-4" />
             </div>
-            <h3 className="text-[14px] font-semibold text-[#1D1D1F]">Radar de Subscrições</h3>
+            <h3 className="text-[14px] font-semibold text-[#1D1D1F]">
+              {tx('Subscriptions', 'Radar de Subscrições')}
+            </h3>
           </div>
           {subscriptions.list.length > 0 && (
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pink-500/10 text-pink-500 tabular-nums">
-              {subscriptions.list.length} {subscriptions.list.length === 1 ? 'ativa' : 'ativas'}
+              {subscriptions.list.length}{' '}
+              {isPt
+                ? subscriptions.list.length === 1
+                  ? 'ativa'
+                  : 'ativas'
+                : 'active'}
             </span>
           )}
         </div>
 
         {subscriptions.list.length === 0 ? (
           <div className="flex-1 flex flex-col justify-center gap-1 py-2">
-            <p className="text-[13px] font-semibold text-[#1D1D1F]">Sem subscrições detetadas</p>
+            <p className="text-[13px] font-semibold text-[#1D1D1F]">
+              {tx('No subscriptions detected', 'Sem subscrições detetadas')}
+            </p>
             <p className="text-[11.5px] text-[#6E6E73] leading-relaxed">
-              Adiciona Netflix, Spotify, Gemini ou iCloud para veres o impacto anual real.
+              {tx(
+                'Add Netflix, Spotify, Gemini or iCloud to see your real annual cost.',
+                'Adiciona Netflix, Spotify, Gemini ou iCloud para veres o impacto anual real.'
+              )}
             </p>
           </div>
         ) : (
@@ -324,12 +350,12 @@ export function DashboardBentoInsights({
                 <span className="text-[24px] font-semibold tracking-[-0.025em] text-[#1D1D1F] tabular-nums money-sensitive leading-none">
                   {formatEuro(subscriptions.monthlyTotal)}
                 </span>
-                <span className="text-[12px] text-[#6E6E73]">/ mês</span>
+                <span className="text-[12px] text-[#6E6E73]">{tx('/ mo', '/ mês')}</span>
               </div>
               <p className="text-[12px] text-[#6E6E73] mt-1 tabular-nums">
-                Equivale a{' '}
+                {tx('Equals', 'Equivale a')}{' '}
                 <strong className="text-pink-500 font-semibold money-sensitive">
-                  {formatEuro(subscriptions.annualTotal)} / ano
+                  {formatEuro(subscriptions.annualTotal)} {tx('/ year', '/ ano')}
                 </strong>
               </p>
             </div>
@@ -363,20 +389,25 @@ export function DashboardBentoInsights({
       {/* CARTÃO 3: Raio-X (Top 3 Gastos + Atalho Mealheiros) */}
       <div className="apple-card rounded-[24px] p-4 sm:p-5 flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[14px] font-semibold text-[#1D1D1F]">Top Gastos do Mês</h3>
+          <h3 className="text-[14px] font-semibold text-[#1D1D1F]">
+            {tx('Top Monthly Spending', 'Top Gastos do Mês')}
+          </h3>
           <button
             type="button"
             onClick={onJumpToAnalytics}
             className="text-[11.5px] font-medium text-[#0071E3] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
           >
-            <span>Ver tudo</span>
+            <span>{tx('View all', 'Ver tudo')}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {topThree.slices.length === 0 ? (
           <p className="text-[12px] text-[#86868B] py-2">
-            Assim que registares contas ou gastos rápidos, o top 3 aparece aqui.
+            {tx(
+              'Once you add bills or quick expenses, your top 3 appear here.',
+              'Assim que registares contas ou gastos rápidos, o top 3 aparece aqui.'
+            )}
           </p>
         ) : (
           <div className="space-y-2">
@@ -421,12 +452,12 @@ export function DashboardBentoInsights({
             </div>
             <span className="text-[12px] font-medium text-[#6E6E73] group-hover:text-[#1D1D1F] truncate">
               {savingsSummary.count > 0
-                ? `Mealheiros (${savingsSummary.pct}%)`
-                : 'Criar mealheiros'}
+                ? `${tx('Savings Goals', 'Mealheiros')} (${savingsSummary.pct}%)`
+                : tx('Create savings goals', 'Criar mealheiros')}
             </span>
           </div>
           <span className="text-[12.5px] font-semibold text-emerald-700 tabular-nums money-sensitive shrink-0">
-            {savingsSummary.count > 0 ? formatEuro(savingsSummary.saved) : 'Abrir →'}
+            {savingsSummary.count > 0 ? formatEuro(savingsSummary.saved) : tx('Open →', 'Abrir →')}
           </span>
         </button>
       </div>

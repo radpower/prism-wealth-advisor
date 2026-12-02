@@ -8,6 +8,7 @@ import {
   Pill,
   Receipt,
 } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import { useHub } from '../../context/PersonalHubContext';
 import {
   daysUntilDateKey,
@@ -29,6 +30,7 @@ export function TodayBriefingCard({
   monthlyItems,
   onNavigateHub,
 }: TodayBriefingCardProps) {
+  const { tx, isPt } = useApp();
   const { calendarEvents, tasks, habits, healthEntries } = useHub();
   const today = todayDateKey();
 
@@ -94,14 +96,14 @@ export function TodayBriefingCard({
 
   return (
     <section
-      aria-label="Briefing O Meu Dia"
+      aria-label={tx('My Day Briefing', 'Briefing O Meu Dia')}
       className="apple-card border-beam-card rounded-[24px] p-3.5 sm:p-4"
     >
       <div className="flex items-center justify-between gap-2 mb-3 px-0.5">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#0071E3]" />
           <h3 className="font-display text-[13px] font-bold tracking-[0.02em] text-[#1D1D1F] uppercase">
-            O Meu Dia
+            {tx('My Day', 'O Meu Dia')}
           </h3>
           <span className="text-[12px] text-[#86868B] hidden sm:inline">
             · {formatDateShortPt(today)}
@@ -113,7 +115,7 @@ export function TodayBriefingCard({
           onClick={() => onNavigateHub('agenda')}
           className="text-[12px] font-semibold text-[#0071E3] hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
-          <span>Abrir Agenda</span>
+          <span>{tx('Open Agenda', 'Abrir Agenda')}</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -135,7 +137,7 @@ export function TodayBriefingCard({
             </span>
             {todayEvents.length > 0 && (
               <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded-md tint-blue tabular-nums">
-                {todayEvents.length} hoje
+                {todayEvents.length} {tx('today', 'hoje')}
               </span>
             )}
           </div>
@@ -145,7 +147,9 @@ export function TodayBriefingCard({
                 {todayEvents[0].title}
               </p>
               <p className="text-[11.5px] text-[#86868B] truncate">
-                {todayEvents[0].time ? `Hoje às ${todayEvents[0].time}` : 'Hoje'}
+                {todayEvents[0].time
+                  ? `${tx('Today at', 'Hoje às')} ${todayEvents[0].time}`
+                  : tx('Today', 'Hoje')}
                 {todayEvents.length > 1 ? ` · +${todayEvents.length - 1}` : ''}
               </p>
             </>
@@ -161,8 +165,12 @@ export function TodayBriefingCard({
             </>
           ) : (
             <>
-              <p className="text-[13.5px] font-semibold text-[#1D1D1F]">Dia livre</p>
-              <p className="text-[11.5px] text-[#86868B]">+ Marcar consulta ou exame</p>
+              <p className="text-[13.5px] font-semibold text-[#1D1D1F]">
+                {tx('Free day', 'Dia livre')}
+              </p>
+              <p className="text-[11.5px] text-[#86868B]">
+                {tx('+ Add appointment or exam', '+ Marcar consulta ou exame')}
+              </p>
             </>
           )}
         </button>
@@ -177,7 +185,7 @@ export function TodayBriefingCard({
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-[11px] font-semibold text-[#6E6E73] inline-flex items-center gap-1.5">
               <GraduationCap className="w-3.5 h-3.5 text-indigo-400" />
-              Universidade
+              {tx('University', 'Universidade')}
             </span>
             {nextUniEvent && (
               <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded-md tint-indigo tabular-nums">
@@ -197,8 +205,12 @@ export function TodayBriefingCard({
             </>
           ) : (
             <>
-              <p className="text-[13.5px] font-semibold text-[#1D1D1F]">Sem avaliações</p>
-              <p className="text-[11.5px] text-[#86868B]">+ Adicionar frequência / exame</p>
+              <p className="text-[13.5px] font-semibold text-[#1D1D1F]">
+                {tx('No upcoming exams', 'Sem avaliações')}
+              </p>
+              <p className="text-[11.5px] text-[#86868B]">
+                {tx('+ Add exam or deadline', '+ Adicionar frequência / exame')}
+              </p>
             </>
           )}
         </button>
@@ -213,7 +225,7 @@ export function TodayBriefingCard({
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-[11px] font-semibold text-[#6E6E73] inline-flex items-center gap-1.5">
               <CheckSquare className="w-3.5 h-3.5 text-emerald-500" />
-              Rotina Hoje
+              {tx('Routine Today', 'Rotina Hoje')}
             </span>
             {habitsToday.total > 0 && (
               <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded-md tint-emerald inline-flex items-center gap-0.5 tabular-nums">
@@ -224,16 +236,16 @@ export function TodayBriefingCard({
           </div>
           <p className="text-[13.5px] font-semibold text-[#1D1D1F] truncate">
             {todayTasksOpen.length === 0
-              ? 'Tarefas de hoje em dia'
-              : `${todayTasksOpen.length} ${
-                  todayTasksOpen.length === 1 ? 'tarefa' : 'tarefas'
-                } para hoje`}
+              ? tx('Today’s tasks done', 'Tarefas de hoje em dia')
+              : isPt
+              ? `${todayTasksOpen.length} ${todayTasksOpen.length === 1 ? 'tarefa' : 'tarefas'} para hoje`
+              : `${todayTasksOpen.length} ${todayTasksOpen.length === 1 ? 'task' : 'tasks'} for today`}
           </p>
           <p className="text-[11.5px] text-[#86868B] truncate">
             {todayTasksOpen[0]?.title ||
               (habitsToday.total > 0
-                ? 'Continua a tua sequência diária'
-                : '+ Criar tarefas ou hábitos')}
+                ? tx('Keep your daily streak going', 'Continua a tua sequência diária')
+                : tx('+ Create tasks or habits', '+ Criar tarefas ou hábitos'))}
           </p>
         </button>
 
@@ -247,17 +259,17 @@ export function TodayBriefingCard({
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <span className="text-[11px] font-semibold inline-flex items-center gap-1.5">
                 <Pill className="w-3.5 h-3.5" />
-                Medicação Hoje
+                {tx('Medication Today', 'Medicação Hoje')}
               </span>
               <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded-md bg-black/10 dark:bg-white/10 tabular-nums">
-                {pendingMedsToday.length} por tomar
+                {pendingMedsToday.length} {tx('to take', 'por tomar')}
               </span>
             </div>
             <p className="text-[13.5px] font-semibold text-[#1D1D1F] truncate">
               {pendingMedsToday[0].title}
             </p>
             <p className="text-[11.5px] text-[#6E6E73] truncate">
-              {pendingMedsToday[0].schedule || 'Toca para marcar como tomado'}
+              {pendingMedsToday[0].schedule || tx('Tap to mark as taken', 'Toca para marcar como tomado')}
             </p>
           </button>
         ) : (
@@ -265,12 +277,12 @@ export function TodayBriefingCard({
             type="button"
             onClick={() => onNavigateHub('wellness')}
             onMouseMove={handleSpotlightMove}
-          className="surface-tile spotlight-tile rounded-2xl p-3 text-left cursor-pointer"
+            className="surface-tile spotlight-tile rounded-2xl p-3 text-left cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <span className="text-[11px] font-semibold text-[#6E6E73] inline-flex items-center gap-1.5">
                 <Receipt className="w-3.5 h-3.5 text-amber-500" />
-                Contas 7 dias
+                {tx('Bills (7 days)', 'Contas 7 dias')}
               </span>
               {dueSoonBills.length > 0 && (
                 <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded-md tint-amber tabular-nums">
@@ -280,13 +292,13 @@ export function TodayBriefingCard({
             </div>
             <p className="text-[13.5px] font-semibold text-[#1D1D1F] truncate money-sensitive">
               {dueSoonBills.length === 0
-                ? 'Sem contas a vencer'
-                : `${formatEuro(dueSoonTotal)} por pagar`}
+                ? tx('No upcoming bills', 'Sem contas a vencer')
+                : `${formatEuro(dueSoonTotal)} ${tx('unpaid', 'por pagar')}`}
             </p>
             <p className="text-[11.5px] text-[#86868B] truncate">
               {dueSoonBills[0]
-                ? `Próxima: ${dueSoonBills[0].bill.name}`
-                : 'Saúde & Notas disponíveis →'}
+                ? `${tx('Next:', 'Próxima:')} ${dueSoonBills[0].bill.name}`
+                : tx('Health & Notes ready →', 'Saúde & Notas disponíveis →')}
             </p>
           </button>
         )}

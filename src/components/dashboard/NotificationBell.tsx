@@ -29,7 +29,7 @@ interface AlertItem {
 }
 
 export function NotificationBell({ onNavigateHub }: NotificationBellProps) {
-  const { bills, payments, categories } = useApp();
+  const { bills, payments, categories, tx } = useApp();
   const { calendarEvents, healthEntries, documents } = useHub();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -167,8 +167,8 @@ export function NotificationBell({ onNavigateHub }: NotificationBellProps) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={`Notificações (${alerts.length})`}
-        title="Centro de Alertas"
+        aria-label={tx(`Notifications (${alerts.length})`, `Notificações (${alerts.length})`)}
+        title={tx('Alerts Center', 'Centro de Alertas')}
         className={`relative h-9 w-9 rounded-xl border inline-flex items-center justify-center transition-colors cursor-pointer ${
           open
             ? 'tint-blue'
@@ -192,19 +192,24 @@ export function NotificationBell({ onNavigateHub }: NotificationBellProps) {
         <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl surface-elevated shadow-2xl p-2 z-50 animate-slide-up origin-top-right">
           <div className="flex items-center justify-between px-2.5 py-2 border-b border-black/[0.06] dark:border-white/[0.08] mb-1.5">
             <span className="font-display text-[13.5px] font-bold text-[#1D1D1F]">
-              Centro de Alertas
+              {tx('Alerts Center', 'Centro de Alertas')}
             </span>
             <span className="text-[11px] font-semibold text-[#86868B] tabular-nums">
-              {alerts.length} {alerts.length === 1 ? 'aviso' : 'avisos'}
+              {alerts.length} {alerts.length === 1 ? tx('alert', 'aviso') : tx('alerts', 'avisos')}
             </span>
           </div>
 
           {alerts.length === 0 ? (
             <div className="py-7 px-3 text-center space-y-1.5">
               <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto" />
-              <p className="text-[13px] font-semibold text-[#1D1D1F]">Tudo tranquilo!</p>
+              <p className="text-[13px] font-semibold text-[#1D1D1F]">
+                {tx('All clear!', 'Tudo tranquilo!')}
+              </p>
               <p className="text-[11.5px] text-[#86868B]">
-                Sem contas urgentes, avaliações em cima ou documentos a expirar.
+                {tx(
+                  'No urgent bills, upcoming exams or expiring documents.',
+                  'Sem contas urgentes, avaliações em cima ou documentos a expirar.'
+                )}
               </p>
             </div>
           ) : (

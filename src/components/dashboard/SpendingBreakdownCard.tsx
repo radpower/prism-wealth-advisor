@@ -30,7 +30,7 @@ export function SpendingBreakdownCard({
   quickTemplates,
   categories,
 }: SpendingBreakdownCardProps) {
-  const { household, repo, showToast, privacyMode } = useApp();
+  const { household, repo, showToast, privacyMode, tx } = useApp();
   const [editingBudgetCatId, setEditingBudgetCatId] = useState<string | null>(null);
   const [budgetDraft, setBudgetDraft] = useState('');
   const [savingBudget, setSavingBudget] = useState(false);
@@ -192,17 +192,20 @@ export function SpendingBreakdownCard({
             </div>
             <div>
               <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                Onde gasto mais
+                {tx('Where I Spend Most', 'Onde gasto mais')}
               </h2>
               <p className="text-[12.5px] text-[#6E6E73]">
-                Distribuição de contas fixas + gastos rápidos no mês
+                {tx(
+                  'Breakdown of recurring bills + quick expenses this month',
+                  'Distribuição de contas fixas + gastos rápidos no mês'
+                )}
               </p>
             </div>
           </div>
 
           <div className="text-right">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">
-              Total Analisado
+              {tx('Total Analysed', 'Total Analisado')}
             </p>
             <p className="text-[22px] font-semibold text-[#1D1D1F] tabular-nums money-sensitive leading-tight">
               {formatEuro(grandTotal)}
@@ -214,7 +217,9 @@ export function SpendingBreakdownCard({
         {grandTotal > 0 && (
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl bg-[#F5F5F7] px-3.5 py-2.5">
-              <p className="text-[11.5px] text-[#6E6E73] font-medium">Contas & Subscrições</p>
+              <p className="text-[11.5px] text-[#6E6E73] font-medium">
+                {tx('Bills & Subscriptions', 'Contas & Subscrições')}
+              </p>
               <div className="flex items-baseline justify-between gap-2 mt-0.5">
                 <span className="text-[16px] font-semibold text-[#1D1D1F] tabular-nums money-sensitive">
                   {formatEuro(billsTotal)}
@@ -225,7 +230,9 @@ export function SpendingBreakdownCard({
               </div>
             </div>
             <div className="rounded-2xl bg-[#F5F5F7] px-3.5 py-2.5">
-              <p className="text-[11.5px] text-[#6E6E73] font-medium">Gastos Rápidos</p>
+              <p className="text-[11.5px] text-[#6E6E73] font-medium">
+                {tx('Quick Expenses', 'Gastos Rápidos')}
+              </p>
               <div className="flex items-baseline justify-between gap-2 mt-0.5">
                 <span className="text-[16px] font-semibold text-[#1D1D1F] tabular-nums money-sensitive">
                   {formatEuro(quickTotal)}
@@ -345,10 +352,13 @@ export function SpendingBreakdownCard({
               </div>
               <div>
                 <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
-                  Orçamentos por Categoria
+                  {tx('Category Budgets', 'Orçamentos por Categoria')}
                 </h3>
                 <p className="text-[12.5px] text-[#6E6E73]">
-                  Define tetos mensais por categoria e acompanha o ritmo de gastos
+                  {tx(
+                    'Set monthly caps per category and track your spending pace',
+                    'Define tetos mensais por categoria e acompanha o ritmo de gastos'
+                  )}
                 </p>
               </div>
             </div>
@@ -476,7 +486,7 @@ export function SpendingBreakdownCard({
                           className="h-7 px-2 rounded-lg surface-elevated text-[11px] font-medium text-[#0071E3] inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Pencil className="w-3 h-3" />
-                          {limit === null && <span>Definir</span>}
+                          {limit === null && <span>{tx('Set', 'Definir')}</span>}
                         </button>
                       </div>
                     )}
@@ -513,10 +523,13 @@ export function SpendingBreakdownCard({
         <section className="apple-card rounded-[26px] p-5 sm:p-6 space-y-4">
           <div>
             <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#1D1D1F]">
-              Limites Mensais de Hábitos
+              {tx('Monthly Habit Limits', 'Limites Mensais de Hábitos')}
             </h3>
             <p className="text-[12.5px] text-[#6E6E73]">
-              Controlo dos tetos definidos nos teus Gastos Rápidos
+              {tx(
+                'Track monthly caps defined on your Quick Expenses',
+                'Controlo dos tetos definidos nos teus Gastos Rápidos'
+              )}
             </p>
           </div>
 

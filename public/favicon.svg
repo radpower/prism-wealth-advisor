@@ -1,26 +1,83 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="48%" stop-color="#0047B3"/>
-      <stop offset="100%" stop-color="#0A84FF"/>
+    <linearGradient id="prismBg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0C0F1E"/>
+      <stop offset="50%" stop-color="#11162E"/>
+      <stop offset="100%" stop-color="#090B14"/>
     </linearGradient>
-    <radialGradient id="topGloss" cx="30%" cy="0%" r="85%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
-      <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <radialGradient id="prismHalo" cx="55%" cy="48%" r="58%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#818CF8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#090B14" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="sweep" x1="256" y1="256" x2="420" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.65"/>
-      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    <radialGradient id="topGloss" cx="28%" cy="0%" r="80%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beamIn" x1="20" y1="286" x2="195" y2="246" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="rayCyan" x1="304" y1="226" x2="492" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="rayIndigo" x1="312" y1="242" x2="492" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="rayPink" x1="320" y1="258" x2="492" y2="286" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="rayEmerald" x1="328" y1="274" x2="492" y2="342" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="facetLeft" x1="256" y1="98" x2="128" y2="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46"/>
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="facetRight" x1="256" y1="98" x2="394" y2="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C7D2FE" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#818CF8" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="prismStroke" x1="114" y1="98" x2="398" y2="386" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#7DD3FC" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.85"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+
+  <rect width="512" height="512" rx="116" fill="url(#prismBg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#prismHalo)"/>
   <rect width="512" height="512" rx="116" fill="url(#topGloss)"/>
-  <circle cx="256" cy="256" r="176" stroke="white" stroke-opacity="0.18" stroke-width="12"/>
-  <circle cx="256" cy="256" r="116" stroke="white" stroke-opacity="0.34" stroke-width="12"/>
-  <circle cx="256" cy="256" r="56" stroke="white" stroke-opacity="0.58" stroke-width="12"/>
-  <path d="M256 256 L388 134 A176 176 0 0 1 432 256 Z" fill="url(#sweep)"/>
-  <line x1="256" y1="256" x2="384" y2="138" stroke="white" stroke-width="15" stroke-linecap="round"/>
-  <circle cx="256" cy="256" r="24" fill="white"/>
-  <circle cx="352" cy="174" r="20" fill="#34D399" stroke="white" stroke-width="7"/>
+
+  <!-- Incoming pure light beam -->
+  <path d="M24 294 L188 248" stroke="url(#beamIn)" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Outgoing 4-spectrum refracted rays (Finance, Agenda, Health, Routine) -->
+  <path d="M304 226 L490 176" stroke="url(#rayCyan)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M312 243 L490 232" stroke="url(#rayIndigo)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M320 260 L490 288" stroke="url(#rayPink)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M328 276 L490 344" stroke="url(#rayEmerald)" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Crystal Prism Body (left + right glass facets) -->
+  <polygon points="256,96 112,384 256,338" fill="url(#facetLeft)"/>
+  <polygon points="256,96 400,384 256,338" fill="url(#facetRight)"/>
+  <polygon points="112,384 400,384 256,338" fill="#FFFFFF" fill-opacity="0.08"/>
+
+  <!-- Inner light dispersion core -->
+  <polygon points="184,250 318,224 334,278" fill="#FFFFFF" fill-opacity="0.16"/>
+
+  <!-- Crisp crystal wireframe edges -->
+  <polygon points="256,96 400,384 112,384" stroke="url(#prismStroke)" stroke-width="12" stroke-linejoin="round"/>
+  <line x1="256" y1="96" x2="256" y2="338" stroke="#FFFFFF" stroke-opacity="0.48" stroke-width="6"/>
+  <line x1="256" y1="338" x2="112" y2="384" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="5"/>
+  <line x1="256" y1="338" x2="400" y2="384" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="5"/>
+
+  <!-- Top apex specular glint -->
+  <circle cx="256" cy="96" r="10" fill="#FFFFFF" fill-opacity="0.95"/>
 </svg>

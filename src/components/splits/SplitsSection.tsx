@@ -20,7 +20,7 @@ import type { SplitDebt, SplitDirection } from '../../types';
 import { Modal } from '../ui/Modal';
 
 export function SplitsSection() {
-  const { household, splits, repo, showToast } = useApp();
+  const { household, splits, repo, showToast, tx } = useApp();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<SplitDebt | null>(null);
@@ -176,10 +176,10 @@ export function SplitsSection() {
               </div>
               <div>
                 <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                  Acertos & MB WAY
+                  {tx('Splits & MB WAY', 'Acertos & MB WAY')}
                 </h2>
                 <p className="text-[12.5px] text-[#6E6E73]">
-                  Jantares divididos, gasolina, Uber ou empréstimos com amigos
+                  {tx('Shared dinners, fuel, Uber rides or loans with friends', 'Jantares divididos, gasolina, Uber ou empréstimos com amigos')}
                 </p>
               </div>
             </div>
@@ -190,14 +190,14 @@ export function SplitsSection() {
               className="h-9 px-3.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[13px] font-medium inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Plus className="w-4 h-4" strokeWidth={2.5} />
-              <span>Novo Acerto</span>
+              <span>{tx('New Split', 'Novo Acerto')}</span>
             </button>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
             <div className="rounded-2xl bg-emerald-50/70 px-3.5 py-3">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-                Devem-me
+                {tx('Owed to me', 'Devem-me')}
               </p>
               <p className="text-[19px] sm:text-[22px] font-semibold text-emerald-700 tabular-nums money-sensitive mt-0.5">
                 +{formatEuro(totals.owedToMe)}
@@ -206,7 +206,7 @@ export function SplitsSection() {
 
             <div className="rounded-2xl bg-amber-50/70 px-3.5 py-3">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">
-                Devo
+                {tx('I owe', 'Devo')}
               </p>
               <p className="text-[19px] sm:text-[22px] font-semibold text-amber-800 tabular-nums money-sensitive mt-0.5">
                 -{formatEuro(totals.iOwe)}
@@ -215,7 +215,7 @@ export function SplitsSection() {
 
             <div className="rounded-2xl bg-[#F5F5F7] px-3.5 py-3">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
-                Balanço
+                {tx('Net', 'Balanço')}
               </p>
               <p
                 className={`text-[19px] sm:text-[22px] font-semibold tabular-nums money-sensitive mt-0.5 ${
@@ -235,15 +235,20 @@ export function SplitsSection() {
         {/* Acertos em aberto */}
         <section className="apple-card rounded-[26px] p-5 sm:p-6 space-y-3">
           <h3 className="text-[15px] font-semibold text-[#1D1D1F]">
-            Por acertar ({openSplits.length})
+            {tx('Open splits', 'Por acertar')} ({openSplits.length})
           </h3>
 
           {openSplits.length === 0 ? (
             <div className="rounded-2xl bg-[#F5F5F7] p-7 text-center space-y-1">
               <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto" />
-              <p className="text-[14px] font-semibold text-[#1D1D1F]">Contas certas com toda a gente!</p>
+              <p className="text-[14px] font-semibold text-[#1D1D1F]">
+                {tx('All settled with everyone!', 'Contas certas com toda a gente!')}
+              </p>
               <p className="text-[12.5px] text-[#6E6E73]">
-                Regista aqui quando pagares algo a meias ou emprestares dinheiro para não te esqueceres.
+                {tx(
+                  'Track shared expenses or loans here so you never forget an MB WAY transfer.',
+                  'Regista aqui quando pagares algo a meias ou emprestares dinheiro para não te esqueceres.'
+                )}
               </p>
             </div>
           ) : (

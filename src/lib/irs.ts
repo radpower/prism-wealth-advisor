@@ -197,7 +197,7 @@ export function getIrsMilestones(taxYear: number): IrsMilestone[] {
       id: `deducoes-${taxYear}`,
       title: 'Conferir deduções apuradas e reclamar se faltar algo',
       deadlineLabel: `15–31 Mar ${filingYear}`,
-      description: 'Confere no Portal das Finanças se os valores batem certo com o teu resumo do Radar de Contas.',
+      description: 'Confere no Portal das Finanças se os valores batem certo com o teu resumo do Prism.',
       icsDate: `${filingYear}0320`,
     },
     {
@@ -270,7 +270,7 @@ export function downloadIrsMilestonesCalendar(taxYear: number): void {
   const events = milestones.map((m) =>
     [
       'BEGIN:VEVENT',
-      `UID:radar-irs-${m.id}@radar-pessoal.app`,
+      `UID:prism-irs-${m.id}@prism.app`,
       `DTSTAMP:${dtStamp}`,
       `DTSTART;VALUE=DATE:${m.icsDate}`,
       `DTEND;VALUE=DATE:${nextIcsDate(m.icsDate)}`,
@@ -293,7 +293,7 @@ export function downloadIrsMilestonesCalendar(taxYear: number): void {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Radar de Contas IRS//PT//EN',
+    'PRODID:-//Prism IRS//PT//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     ...events,

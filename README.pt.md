@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="./docs/screenshots/free-banner.jpg" alt="Radar Pessoal — 100% Grátis · 100% Free · Hub Financeiro & Pessoal" width="100%" />
+<img src="./docs/screenshots/free-banner.jpg" alt="Prism — 100% Grátis · 100% Free · Hub Financeiro & Pessoal" width="100%" />
 
 <br />
 
-# Radar Pessoal (PT-PT)
+# Prism (PT-PT)
 
-**PWA minimalista estilo Apple, 100% grátis, para Finanças Pessoais, Agenda, Rotina, Saúde & Notas em tempo real.**
+**PWA minimalista estilo Apple, 100% grátis, para Finanças Pessoais, Agenda, Rotina, Saúde & Notas em tempo real — Inglês predefinido com seletor Português (PT-PT) nas Definições.**
 
 <p>
   <a href="./README.md"><strong>🇬🇧 / 🇵🇹 Ver página principal (EN / PT-PT)</strong></a>
@@ -15,6 +15,7 @@
 </p>
 
 [![100% Grátis](https://img.shields.io/badge/Pre%C3%A7o-100%25_GR%C3%81TIS_(0€)-10B981?style=flat-square)](https://radpower.github.io/radar-pessoal/)
+[![Idiomas](https://img.shields.io/badge/Idiomas-EN_%2F_PT--PT_(€)-38BDF8?style=flat-square)](https://radpower.github.io/radar-pessoal/)
 [![Lighthouse](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-00C853?style=flat-square&logo=lighthouse&logoColor=white)](https://radpower.github.io/radar-pessoal/)
 [![Firebase Spark](https://img.shields.io/badge/Firebase-Spark_Gratuito-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
 [![E2EE](https://img.shields.io/badge/Comprovativos-AES--256--GCM_E2EE-0A84FF?style=flat-square)](./firestore.rules)
@@ -22,23 +23,23 @@
 
 <br />
 
-<img src="./docs/screenshots/hero-showcase.png" alt="Radar Pessoal — Desktop e iPhone em Modo Escuro OLED" width="100%" />
+<img src="./docs/screenshots/hero-showcase.png" alt="Prism — Desktop e iPhone em Modo Escuro OLED" width="100%" />
 
 <br />
 
-<img src="./docs/screenshots/finance-showcase.png" alt="Previsão de Saldo, Orçamentos, Tendências 6 Meses e Radar de Subscrições" width="100%" />
+<img src="./docs/screenshots/finance-showcase.png" alt="Prism — Previsão de Saldo, Orçamentos, Tendências 6 Meses e Radar de Subscrições" width="100%" />
 
 <br />
 
-<img src="./docs/screenshots/hub-showcase.png" alt="Agenda, Tarefas, Hábitos, Saúde, Siri e Backups Automáticos" width="100%" />
+<img src="./docs/screenshots/hub-showcase.png" alt="Prism — Agenda, Tarefas, Hábitos, Saúde, Siri e Backups Automáticos" width="100%" />
 
 </div>
 
 ---
 
-## ✨ Porquê o Radar Pessoal?
+## ✨ Porquê o Prism?
 
-O **Radar Pessoal** substitui várias apps pagas num único espaço pessoal **100% grátis**, rápido, offline-friendly e totalmente sob o teu controlo no plano gratuito **Firebase Spark (0 €/mês)**.
+O **Prism** junta tudo o que importa no dia a dia — Finanças, Agenda, Rotina e Saúde — num único espaço pessoal **100% grátis**, desenhado especialmente para utilizadores em **Portugal (Euro €, bancos PT, MB WAY e IRS)**, com interface bilingue (**Inglês predefinido + Português PT-PT** em 1 toque nas Definições), offline-friendly e totalmente sob o teu controlo no plano gratuito **Firebase Spark (0 €/mês)**.
 
 ### 💳 Finanças Pessoais & Inteligência
 - **Cartões & Carteira:** contas bancárias + dinheiro físico, ordenação por *drag-and-drop*, transferências e dedução automática.

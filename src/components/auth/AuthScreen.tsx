@@ -3,31 +3,43 @@ import { sendPasswordResetEmail } from 'firebase/auth';
 import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { auth } from '../../lib/firebase';
+import type { AppLang } from '../../lib/i18n';
 import { AppLogo } from '../ui/AppLogo';
 
-function mapFirebaseAuthError(code: string): string {
+function mapFirebaseAuthError(code: string, lang: AppLang): string {
+  const pt = lang === 'pt';
   switch (code) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return 'Email ou palavra-passe incorretos. Verifica se não há espaços ou usa "Esqueci-me da palavra-passe".';
+      return pt
+        ? 'Email ou palavra-passe incorretos. Verifica se não há espaços ou usa "Esqueci-me da palavra-passe".'
+        : 'Incorrect email or password. Check for spaces or use "Forgot password".';
     case 'auth/invalid-email':
-      return 'O endereço de email não é válido.';
+      return pt ? 'O endereço de email não é válido.' : 'Invalid email address.';
     case 'auth/too-many-requests':
-      return 'Demasiadas tentativas. Aguarda alguns minutos ou usa "Esqueci-me da palavra-passe".';
+      return pt
+        ? 'Demasiadas tentativas. Aguarda alguns minutos ou usa "Esqueci-me da palavra-passe".'
+        : 'Too many attempts. Please wait a few minutes or reset your password.';
     case 'auth/network-request-failed':
-      return 'Sem ligação ao servidor de autenticação. Verifica a internet e tenta novamente.';
+      return pt
+        ? 'Sem ligação ao servidor de autenticação. Verifica a internet e tenta novamente.'
+        : 'Could not reach the authentication server. Check your connection and try again.';
     case 'auth/user-disabled':
-      return 'Esta conta foi desativada.';
+      return pt ? 'Esta conta foi desativada.' : 'This account has been disabled.';
     default:
       return code
-        ? `Não foi possível iniciar sessão (${code}).`
-        : 'Não foi possível iniciar sessão. Verifica os dados e a ligação.';
+        ? pt
+          ? `Não foi possível iniciar sessão (${code}).`
+          : `Could not sign in (${code}).`
+        : pt
+        ? 'Não foi possível iniciar sessão. Verifica os dados e a ligação.'
+        : 'Could not sign in. Check your credentials and connection.';
   }
 }
 
 export function AuthScreen() {
-  const { isFirebaseConfigured, loginWithFirebase, enterDemoMode } = useApp();
+  const { isFirebaseConfigured, loginWithFirebase, enterDemoMode, lang, setLang, tx } = useApp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -41,16 +53,31 @@ export function AuthScreen() {
     setResetSentMsg(null);
     const cleaned = email.trim();
     if (!cleaned || !cleaned.includes('@')) {
-      setError('Escreve primeiro o teu email em cima para enviar o link de reposição.');
+      setError(
+        tx(
+          'Enter your email above first so we can send the reset link.',
+          'Escreve primeiro o teu email em cima para enviar o link de reposição.'
+        )
+      );
       return;
     }
     if (!auth) return;
     setSendingReset(true);
     try {
       await sendPasswordResetEmail(auth, cleaned);
-      setResetSentMsg(`Link de reposição enviado para ${cleaned}! Verifica o email (e o Spam).`);
+      setResetSentMsg(
+        tx(
+          `Password reset link sent to ${cleaned}! Check your inbox (and spam).`,
+          `Link de reposição enviado para ${cleaned}! Verifica o email (e o Spam).`
+        )
+      );
     } catch {
-      setError('Não foi possível enviar o email de reposição. Confirma se o email está correto.');
+      setError(
+        tx(
+          'Could not send the reset email. Double-check your email address.',
+          'Não foi possível enviar o email de reposição. Confirma se o email está correto.'
+        )
+      );
     } finally {
       setSendingReset(false);
     }
@@ -60,7 +87,12 @@ export function AuthScreen() {
     e.preventDefault();
     setError(null);
     if (!isFirebaseConfigured) {
-      setError('Configuração do Firebase em falta neste ambiente.');
+      setError(
+        tx(
+          'Firebase configuration is missing in this environment.',
+          'Configuração do Firebase em falta neste ambiente.'
+        )
+      );
       return;
     }
 
@@ -72,7 +104,7 @@ export function AuthScreen() {
         typeof err === 'object' && err !== null && 'code' in err
           ? String((err as { code: string }).code)
           : '';
-      setError(mapFirebaseAuthError(code));
+      setError(mapFirebaseAuthError(code, lang));
     } finally {
       setSubmitting(false);
     }
@@ -83,20 +115,45 @@ export function AuthScreen() {
       className="min-h-dvh flex flex-col items-center justify-center px-4 py-10 relative overflow-hidden"
       style={{
         background:
-          'radial-gradient(75% 55% at 18% 10%, rgba(10, 132, 255, 0.22) 0%, transparent 60%), radial-gradient(65% 50% at 85% 18%, rgba(99, 102, 241, 0.18) 0%, transparent 58%), radial-gradient(60% 45% at 50% 95%, rgba(16, 185, 129, 0.14) 0%, transparent 60%), #090A0F',
+          'radial-gradient(75% 55% at 18% 12%, rgba(56, 189, 248, 0.22) 0%, transparent 58%), radial-gradient(65% 50% at 86% 18%, rgba(129, 140, 248, 0.22) 0%, transparent 56%), radial-gradient(55% 42% at 78% 82%, rgba(244, 114, 182, 0.14) 0%, transparent 58%), radial-gradient(60% 45% at 25% 92%, rgba(52, 211, 153, 0.15) 0%, transparent 60%), #090A10',
       }}
     >
+      {/* Seletor rápido de idioma EN / PT */}
+      <div className="absolute top-4 right-4 z-20 inline-flex items-center p-1 rounded-full bg-white/[0.07] border border-white/[0.12] backdrop-blur-xl">
+        <button
+          type="button"
+          onClick={() => setLang('en')}
+          className={`px-2.5 py-1 rounded-full text-[11.5px] font-semibold transition-all cursor-pointer ${
+            lang === 'en' ? 'bg-white text-[#0A0A0D]' : 'text-white/65 hover:text-white'
+          }`}
+        >
+          EN
+        </button>
+        <button
+          type="button"
+          onClick={() => setLang('pt')}
+          className={`px-2.5 py-1 rounded-full text-[11.5px] font-semibold transition-all cursor-pointer ${
+            lang === 'pt' ? 'bg-white text-[#0A0A0D]' : 'text-white/65 hover:text-white'
+          }`}
+        >
+          PT
+        </button>
+      </div>
+
       <div className="w-full max-w-[400px] animate-slide-up relative z-10">
-        {/* Marca */}
+        {/* Marca Prism */}
         <div className="flex flex-col items-center text-center mb-7">
           <div className="p-2.5 rounded-[28px] bg-white/[0.06] ring-1 ring-white/12 backdrop-blur-xl mb-4 shadow-2xl">
             <AppLogo size="lg" animated />
           </div>
-          <h1 className="font-display text-[28px] font-bold tracking-[-0.03em] text-white">
-            Radar Pessoal
+          <h1 className="font-display text-[30px] font-bold tracking-[-0.035em] text-white">
+            Prism
           </h1>
           <p className="text-[14px] text-white/60 mt-1">
-            Acesso privado · Finanças, Agenda & Rotina
+            {tx(
+              'Private Hub · Finance, Agenda & Routine',
+              'Acesso privado · Finanças, Agenda & Rotina'
+            )}
           </p>
         </div>
 
@@ -128,7 +185,7 @@ export function AuthScreen() {
             <div>
               <div className="flex items-center justify-between mb-1.5 px-1">
                 <label className="block text-[12px] font-medium text-white/70">
-                  Palavra-passe
+                  {tx('Password', 'Palavra-passe')}
                 </label>
                 <button
                   type="button"
@@ -136,7 +193,9 @@ export function AuthScreen() {
                   onClick={handleResetPassword}
                   className="text-[11.5px] font-medium text-sky-300/90 hover:text-sky-200 cursor-pointer disabled:opacity-50"
                 >
-                  {sendingReset ? 'A enviar...' : 'Esqueci-me da palavra-passe'}
+                  {sendingReset
+                    ? tx('Sending...', 'A enviar...')
+                    : tx('Forgot password', 'Esqueci-me da palavra-passe')}
                 </button>
               </div>
               <div className="relative">
@@ -158,7 +217,11 @@ export function AuthScreen() {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/50 hover:text-white cursor-pointer"
-                  aria-label={showPassword ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
+                  aria-label={
+                    showPassword
+                      ? tx('Hide password', 'Ocultar palavra-passe')
+                      : tx('Show password', 'Mostrar palavra-passe')
+                  }
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -183,10 +246,10 @@ export function AuthScreen() {
               className="w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-r from-[#0A84FF] to-[#0066E0] hover:from-[#1E90FF] hover:to-[#0071E3] disabled:opacity-45 disabled:cursor-not-allowed text-white font-semibold text-[15px] flex items-center justify-center gap-2 btn-shimmer transition-all active:scale-[0.99] cursor-pointer"
             >
               {submitting ? (
-                <span>A autenticar...</span>
+                <span>{tx('Signing in...', 'A autenticar...')}</span>
               ) : (
                 <>
-                  <span>Iniciar sessão</span>
+                  <span>{tx('Sign in', 'Iniciar sessão')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -198,13 +261,18 @@ export function AuthScreen() {
               className="w-full py-3 rounded-2xl bg-white/[0.08] hover:bg-white/[0.13] border border-white/[0.12] text-white/90 font-medium text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
             >
               <Sparkles className="w-4 h-4 text-sky-300" />
-              <span>Experimentar Modo Demo (sem conta)</span>
+              <span>{tx('Try Live Demo (no account)', 'Experimentar Modo Demo (sem conta)')}</span>
             </button>
           </form>
 
           <div className="mt-5 pt-4 border-t border-white/[0.08] flex items-center justify-center gap-2 text-[12px] text-white/55">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Acesso exclusivo · Cofre encriptado AES-256</span>
+            <span>
+              {tx(
+                'Private access · AES-256 encrypted vault',
+                'Acesso exclusivo · Cofre encriptado AES-256'
+              )}
+            </span>
           </div>
         </div>
       </div>

@@ -137,7 +137,7 @@ export function AutoBackupManager() {
         attemptedKeyRef.current = attemptKey;
 
         const monthLabel = formatMonthLabel(currentMonth);
-        const filename = `radar-pessoal-backup_${currentMonth}.json`;
+        const filename = `prism-backup_${currentMonth}.json`;
 
         if (prefs.autoDownloadFile) {
           triggerJsonStringDownload(saved.json, filename);

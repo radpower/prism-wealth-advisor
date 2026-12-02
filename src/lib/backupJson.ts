@@ -23,7 +23,7 @@ import type {
 export interface BackupPayload {
   version: 3;
   exportedAt: string;
-  app: 'Radar Pessoal';
+  app: 'Prism' | 'Radar Pessoal';
   spaceName: string;
   selectedMonth: string;
   categories: Category[];
@@ -69,7 +69,7 @@ export function buildBackupPayload(data: BackupDataInput): BackupPayload {
   return {
     version: 3,
     exportedAt: new Date().toISOString(),
-    app: 'Radar Pessoal',
+    app: 'Prism',
     spaceName: data.household.name,
     selectedMonth: data.selectedMonth,
     categories: data.categories,
@@ -118,7 +118,7 @@ export function triggerJsonStringDownload(json: string, filename?: string): void
   const datePart = new Date().toISOString().slice(0, 10);
   const link = document.createElement('a');
   link.href = url;
-  link.download = filename ?? `radar-pessoal-backup_${datePart}.json`;
+  link.download = filename ?? `prism-backup_${datePart}.json`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
