@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/screenshots/free-banner.jpg" alt="Prism — 100% Free · 100% Grátis · Open-Source Personal Finance & Life Hub" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/free-banner.jpg" alt="Prism — 100% Free · 100% Grátis · Open-Source Personal Finance & Life Hub" width="100%" />
 
 <br />
 
@@ -33,15 +33,15 @@
 
 <br />
 
-<img src="./docs/screenshots/hero-showcase.png" alt="Prism — Desktop & iPhone Liquid Glass PWA Showcase (EN / PT-PT)" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/hero-showcase.png" alt="Prism — Desktop & iPhone Liquid Glass PWA Showcase (EN / PT-PT)" width="100%" />
 
 <br />
 
-<img src="./docs/screenshots/finance-showcase.png" alt="Prism — Cashflow Forecast, Category Budgets, 6-Month Trends & Subscriptions Simulator (EN / PT-PT)" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/finance-showcase.png" alt="Prism — Cashflow Forecast, Category Budgets, 6-Month Trends & Subscriptions Simulator (EN / PT-PT)" width="100%" />
 
 <br />
 
-<img src="./docs/screenshots/hub-showcase.png" alt="Prism — Agenda, Tasks, Habits, Health, Siri Shortcuts & Automatic Monthly Backups (EN / PT-PT)" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/hub-showcase.png" alt="Prism — Agenda, Tasks, Habits, Health, Siri Shortcuts & Automatic Monthly Backups (EN / PT-PT)" width="100%" />
 
 </div>
 

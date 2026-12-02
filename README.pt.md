@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/screenshots/free-banner.jpg" alt="Prism — 100% Grátis · 100% Free · Hub Financeiro & Pessoal" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/free-banner.jpg" alt="Prism — 100% Grátis · 100% Free · Hub Financeiro & Pessoal" width="100%" />
 
 <br />
 
@@ -23,15 +23,15 @@
 
 <br />
 
-<img src="./docs/screenshots/hero-showcase.png" alt="Prism — Desktop e iPhone em Modo Escuro OLED" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/hero-showcase.png" alt="Prism — Desktop e iPhone em Modo Escuro OLED" width="100%" />
 
 <br />
 
-<img src="./docs/screenshots/finance-showcase.png" alt="Prism — Previsão de Saldo, Orçamentos, Tendências 6 Meses e Radar de Subscrições" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/finance-showcase.png" alt="Prism — Previsão de Saldo, Orçamentos, Tendências 6 Meses e Radar de Subscrições" width="100%" />
 
 <br />
 
-<img src="./docs/screenshots/hub-showcase.png" alt="Prism — Agenda, Tarefas, Hábitos, Saúde, Siri e Backups Automáticos" width="100%" />
+<img src="https://raw.githubusercontent.com/radpower/radar-pessoal/assets/hub-showcase.png" alt="Prism — Agenda, Tarefas, Hábitos, Saúde, Siri e Backups Automáticos" width="100%" />
 
 </div>
 
