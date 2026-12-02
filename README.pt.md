@@ -1,0 +1,70 @@
+<div align="center">
+
+<img src="./docs/screenshots/free-banner.jpg" alt="Radar Pessoal — 100% Grátis · 100% Free · Hub Financeiro & Pessoal" width="100%" />
+
+<br />
+
+# Radar Pessoal (PT-PT)
+
+**PWA minimalista estilo Apple, 100% grátis, para Finanças Pessoais, Agenda, Rotina, Saúde & Notas em tempo real.**
+
+<p>
+  <a href="./README.md"><strong>🇬🇧 / 🇵🇹 Ver página principal (EN / PT-PT)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://radpower.github.io/radar-pessoal/"><strong>🚀 Experimentar Demo ao Vivo →</strong></a>
+</p>
+
+[![100% Grátis](https://img.shields.io/badge/Pre%C3%A7o-100%25_GR%C3%81TIS_(0€)-10B981?style=flat-square)](https://radpower.github.io/radar-pessoal/)
+[![Lighthouse](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-00C853?style=flat-square&logo=lighthouse&logoColor=white)](https://radpower.github.io/radar-pessoal/)
+[![Firebase Spark](https://img.shields.io/badge/Firebase-Spark_Gratuito-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![E2EE](https://img.shields.io/badge/Comprovativos-AES--256--GCM_E2EE-0A84FF?style=flat-square)](./firestore.rules)
+[![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-6366F1?style=flat-square)](./LICENSE)
+
+<br />
+
+<img src="./docs/screenshots/hero-showcase.png" alt="Radar Pessoal — Desktop e iPhone em Modo Escuro OLED" width="100%" />
+
+<br />
+
+<img src="./docs/screenshots/finance-showcase.png" alt="Previsão de Saldo, Orçamentos, Tendências 6 Meses e Radar de Subscrições" width="100%" />
+
+<br />
+
+<img src="./docs/screenshots/hub-showcase.png" alt="Agenda, Tarefas, Hábitos, Saúde, Siri e Backups Automáticos" width="100%" />
+
+</div>
+
+---
+
+## ✨ Porquê o Radar Pessoal?
+
+O **Radar Pessoal** substitui várias apps pagas num único espaço pessoal **100% grátis**, rápido, offline-friendly e totalmente sob o teu controlo no plano gratuito **Firebase Spark (0 €/mês)**.
+
+### 💳 Finanças Pessoais & Inteligência
+- **Cartões & Carteira:** contas bancárias + dinheiro físico, ordenação por *drag-and-drop*, transferências e dedução automática.
+- **Contas Fixas & Subscrições:** logótipos automáticos oficiais, **Débito Direto**, contas variáveis, comprovativos encriptados **AES-256-GCM** e Fundo de Manobra anual.
+- **Gastos Rápidos de 1 Toque:** atalhos com limites mensais e logos automáticos (`Uber`, `Continente`, `Galp`, `Bolt`, `Lidl`, etc.).
+- **Importador CSV Bancário:** suporte a **Revolut, Novo Banco, CGD, Santander, Millennium e ActivoBank** com anti-duplicados.
+- **Análises & Relatórios:** Previsão de Saldo, Orçamentos por Categoria, Tendência 6 Meses + Detetor de Anomalias, Radar de Subscrições com simulador de corte anual, Relatório Mensal A4 em PDF, Mealheiros, Acertos/MB WAY, Wrapped do Mês, *"Posso Comprar?"*, Vista Anual e organizador de IRS.
+
+### 🗓️ Centro Pessoal & Siri
+- **Agenda & Avaliações:** calendário unificado + exportação `.ics`.
+- **Rotina:** tarefas com subtarefas, compras/wishlist e hábitos com heatmap de 70 dias.
+- **Saúde, Documentos & Notas:** medicação diária, consultas ligadas às finanças, validades de documentos e notas pesquisáveis com `Ctrl+K`.
+- **Siri & Atalhos iPhone:** deep links nativos (`?siri=expense`, `?siri=cash`, `?siri=task`, `?siri=summary&speak=1`) com confirmação estilo Apple Pay e leitura em voz alta (PT-PT).
+- **Backups Automáticos Mensais + Modo Privacidade (👁️) + PIN 4 dígitos.**
+
+---
+
+## ⚡ Arrancar em 30 Segundos (Modo Demo)
+
+```bash
+git clone https://github.com/radpower/radar-pessoal.git
+cd radar-pessoal
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173/?demo=1` para experimentar sem configurar Firebase.
+
+Para instalar no teu próprio Firebase Spark (0 €/mês), consulta as instruções passo-a-passo no [README principal](./README.md#%EF%B8%8F-instalar-no-teu-pr%C3%B3prio-firebase-plano-spark--0-m%C3%AAs).
