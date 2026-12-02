@@ -12,7 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',
       includeAssets: [
-        'favicon.svg',
+        'favicon.png',
+        'prism-logo-128.png',
         'apple-touch-icon.png',
         'pwa-192x192.png',
         'pwa-512x512.png',
