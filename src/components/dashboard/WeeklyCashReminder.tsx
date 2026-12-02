@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Clock, Wallet } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { todayDateKey } from '../../lib/dates';
-
-const WEEKLY_AMOUNT = 20;
+import { getWeeklyCashPref, WEEKLY_CASH_PREF_EVENT } from '../../lib/weeklyCashPref';
 
 function getIsoWeekKey(date: Date = new Date()): string {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -37,20 +36,29 @@ function writeState(householdId: string, next: StoredWeeklyState): void {
 }
 
 export function WeeklyCashReminder() {
-  const { household, bankAccounts, repo, showToast, tx } = useApp();
+  const { household, bankAccounts, repo, showToast, isDemoMode, tx } = useApp();
   const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    const onPrefChanged = () => setTick((t) => t + 1);
+    window.addEventListener(WEEKLY_CASH_PREF_EVENT, onPrefChanged);
+    return () => window.removeEventListener(WEEKLY_CASH_PREF_EVENT, onPrefChanged);
+  }, []);
+
   if (!household) return null;
+
+  const pref = getWeeklyCashPref(household.id, isDemoMode);
+  if (!pref.enabled) return null;
 
   const cashAccount = bankAccounts.find((a) => a.bankKey === 'cash');
   if (!cashAccount) return null;
 
+  const weeklyAmount = pref.amount;
   const weekKey = getIsoWeekKey();
   const today = todayDateKey();
   const state = readState(household.id);
 
-  // Se já recebeu esta semana ou disse "Ainda não" hoje, não mostra (tick força re-read)
   if (tick >= 0 && (state.receivedWeek === weekKey || state.snoozedOnDate === today)) {
     return null;
   }
@@ -58,20 +66,24 @@ export function WeeklyCashReminder() {
   const handleReceive = async () => {
     setBusy(true);
     try {
-      await repo.adjustBankAccountBalance(household.id, cashAccount.id, WEEKLY_AMOUNT);
+      await repo.adjustBankAccountBalance(household.id, cashAccount.id, weeklyAmount);
       writeState(household.id, { receivedWeek: weekKey });
       setTick((t) => t + 1);
-      showToast(`+${WEEKLY_AMOUNT} € adicionados à Carteira!`, 'success', {
-        label: 'Desfazer',
-        onClick: async () => {
-          await repo.adjustBankAccountBalance(household.id, cashAccount.id, -WEEKLY_AMOUNT);
-          writeState(household.id, {});
-          setTick((t) => t + 1);
-          showToast('Lançamento semanal anulado.', 'info');
-        },
-      });
+      showToast(
+        tx(`+${weeklyAmount} € added to ${cashAccount.name}!`, `+${weeklyAmount} € adicionados à ${cashAccount.name}!`),
+        'success',
+        {
+          label: tx('Undo', 'Desfazer'),
+          onClick: async () => {
+            await repo.adjustBankAccountBalance(household.id, cashAccount.id, -weeklyAmount);
+            writeState(household.id, {});
+            setTick((t) => t + 1);
+            showToast(tx('Weekly top-up undone.', 'Lançamento semanal anulado.'), 'info');
+          },
+        }
+      );
     } catch {
-      showToast('Não foi possível somar à Carteira.', 'error');
+      showToast(tx('Could not update wallet balance.', 'Não foi possível somar à Carteira.'), 'error');
     } finally {
       setBusy(false);
     }
@@ -80,7 +92,10 @@ export function WeeklyCashReminder() {
   const handleNotYet = () => {
     writeState(household.id, { ...state, snoozedOnDate: today });
     setTick((t) => t + 1);
-    showToast('Sem problema! Volto a perguntar-te amanhã.', 'info');
+    showToast(
+      tx("No problem! I'll ask again tomorrow.", 'Sem problema! Volto a perguntar-te amanhã.'),
+      'info'
+    );
   };
 
   return (
@@ -92,8 +107,8 @@ export function WeeklyCashReminder() {
         <div className="min-w-0">
           <p className="text-[13px] font-semibold leading-snug">
             {tx(
-              `Have you added this week's ${WEEKLY_AMOUNT} € cash top-up?`,
-              `Já adicionaste o reforço semanal de ${WEEKLY_AMOUNT} € em dinheiro esta semana?`
+              `Have you added this week's ${weeklyAmount} € cash top-up?`,
+              `Já adicionaste o reforço semanal de ${weeklyAmount} € em dinheiro esta semana?`
             )}
           </p>
           <p className="text-[11.5px] opacity-80">
@@ -123,7 +138,7 @@ export function WeeklyCashReminder() {
           className="h-8 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-[12px] font-bold inline-flex items-center gap-1 shadow-xs cursor-pointer disabled:opacity-60"
         >
           <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
-          <span>{tx(`Yes, +${WEEKLY_AMOUNT} €`, `Sim, +${WEEKLY_AMOUNT} €`)}</span>
+          <span>{tx(`Yes, +${weeklyAmount} €`, `Sim, +${weeklyAmount} €`)}</span>
         </button>
       </div>
     </div>

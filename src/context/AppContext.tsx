@@ -1,5 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+} from 'firebase/auth';
 import { clearAllVaultPassphrases } from '../lib/crypto';
 import { auth, clearLocalFirestoreCache, isFirebaseConfigured } from '../lib/firebase';
 import { getCurrentMonthKey, shiftMonthKey } from '../lib/format';
@@ -67,8 +73,14 @@ interface AppContextValue {
   tx: (en: string, pt: string) => string;
   repo: DataRepository;
   // Auth
+  allowPublicSignup: boolean;
   loginWithFirebase: (email: string, password: string) => Promise<void>;
+  signupWithFirebase: (displayName: string, email: string, password: string) => Promise<void>;
+  updateUserDisplayName: (displayName: string) => Promise<void>;
   logout: () => Promise<void>;
+  // Preview do Wizard de Onboarding (útil para testar sem apagar dados)
+  onboardingPreviewOpen: boolean;
+  setOnboardingPreviewOpen: (open: boolean) => void;
   // Toasts
   toasts: ToastMessage[];
   showToast: (
@@ -102,8 +114,21 @@ function readInitialDemoMode(): boolean {
   }
 }
 
+const ALLOW_PUBLIC_SIGNUP = import.meta.env.VITE_ALLOW_SIGNUP === '1';
+
+function readInitialOnboardingPreview(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get('onboarding') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isDemoMode, setIsDemoMode] = useState<boolean>(readInitialDemoMode);
+  const [onboardingPreviewOpen, setOnboardingPreviewOpen] = useState<boolean>(
+    readInitialOnboardingPreview
+  );
   const demoRepoRef = useRef<DataRepository | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<AppUser | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(
@@ -508,6 +533,43 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     await signInWithEmailAndPassword(auth, email.trim(), password);
   }, []);
 
+  const signupWithFirebase = useCallback(
+    async (displayName: string, email: string, password: string) => {
+      if (!ALLOW_PUBLIC_SIGNUP) {
+        throw new Error('Account signup is disabled in this environment.');
+      }
+      if (!auth) throw new Error('Firebase não está configurado neste ambiente.');
+      const cleanName = displayName.trim();
+      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      if (cleanName) {
+        await updateProfile(cred.user, { displayName: cleanName }).catch(() => {});
+        setFirebaseUser({
+          uid: cred.user.uid,
+          email: cred.user.email ?? email.trim(),
+          displayName: cleanName,
+        });
+      }
+    },
+    []
+  );
+
+  const updateUserDisplayName = useCallback(
+    async (displayName: string) => {
+      const clean = displayName.trim();
+      if (!clean || !effectiveUser) return;
+      if (!isDemoMode && auth?.currentUser) {
+        await updateProfile(auth.currentUser, { displayName: clean }).catch(() => {});
+        setFirebaseUser((prev) => (prev ? { ...prev, displayName: clean } : prev));
+      }
+      if (household) {
+        await repo.updateHousehold(household.id, {
+          memberDisplayName: { uid: effectiveUser.uid, displayName: clean },
+        });
+      }
+    },
+    [effectiveUser, household, isDemoMode, repo]
+  );
+
   const logout = useCallback(async () => {
     if (isDemoMode) {
       exitDemoMode();
@@ -569,8 +631,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setLang,
       tx,
       repo,
+      allowPublicSignup: ALLOW_PUBLIC_SIGNUP,
       loginWithFirebase,
+      signupWithFirebase,
+      updateUserDisplayName,
       logout,
+      onboardingPreviewOpen,
+      setOnboardingPreviewOpen,
       toasts,
       showToast,
       dismissToast,
@@ -606,7 +673,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       tx,
       repo,
       loginWithFirebase,
+      signupWithFirebase,
+      updateUserDisplayName,
       logout,
+      onboardingPreviewOpen,
       toasts,
       showToast,
       dismissToast,

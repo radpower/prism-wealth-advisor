@@ -865,8 +865,22 @@ class DemoRepository implements DataRepository {
     return this.sub('household', () => onUpdate({ active: { ...this.household } }));
   }
 
-  async createHousehold(name: string): Promise<string> {
-    this.household = { ...this.household, name };
+  async createHousehold(name: string, user: AppUser): Promise<string> {
+    const cleanName = name.trim() || 'Prism';
+    const cleanDisplay = user.displayName.trim() || 'User';
+    this.household = {
+      ...this.household,
+      name: cleanName,
+      members: {
+        ...this.household.members,
+        [user.uid]: {
+          displayName: cleanDisplay,
+          email: user.email,
+          role: 'owner',
+          joinedAt: this.household.members[user.uid]?.joinedAt ?? new Date().toISOString(),
+        },
+      },
+    };
     this.emit('household');
     return this.household.id;
   }
@@ -880,12 +894,22 @@ class DemoRepository implements DataRepository {
       memberDisplayName?: { uid: string; displayName: string };
     }
   ): Promise<void> {
-    if (patch.name !== undefined) this.household.name = patch.name;
-    if (patch.monthlyBudget !== undefined) this.household.monthlyBudget = patch.monthlyBudget;
+    const next: Household = {
+      ...this.household,
+      members: { ...this.household.members },
+    };
+    if (patch.name !== undefined) next.name = patch.name.trim();
+    if (patch.monthlyBudget !== undefined) next.monthlyBudget = patch.monthlyBudget;
     if (patch.memberDisplayName) {
-      const m = this.household.members[patch.memberDisplayName.uid];
-      if (m) m.displayName = patch.memberDisplayName.displayName;
+      const m = next.members[patch.memberDisplayName.uid];
+      if (m) {
+        next.members[patch.memberDisplayName.uid] = {
+          ...m,
+          displayName: patch.memberDisplayName.displayName.trim(),
+        };
+      }
     }
+    this.household = next;
     this.emit('household');
   }
 

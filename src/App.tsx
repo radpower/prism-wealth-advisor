@@ -95,6 +95,7 @@ function DashboardShell() {
     logout,
     showToast,
     tx,
+    onboardingPreviewOpen,
   } = useApp();
 
   const { calendarEvents, tasks } = useHub();
@@ -375,7 +376,7 @@ function DashboardShell() {
     );
   }
 
-  if (!household) return <HouseholdSetup />;
+  if (!household || onboardingPreviewOpen) return <HouseholdSetup />;
 
   const openNewBill = () => {
     setBillEditTarget({ bill: null, scope: activeWriteScope });

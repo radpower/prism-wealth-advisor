@@ -88,19 +88,19 @@ Open `http://localhost:5173/?demo=1` (or click **✨ Try Demo Mode** on the logi
 
 1. Create a free project in the [Firebase Console](https://console.firebase.google.com/).
 2. Enable **Authentication → Email/Password** and **Cloud Firestore** (production mode, recommended region: `eur3`).
-3. Create a Web App in Project Settings and copy your config keys:
+3. Register a Web App in Project Settings and run the interactive setup wizard (paste your `firebaseConfig` block directly!):
    ```bash
-   cp .env.example .env
-   cp .firebaserc.example .firebaserc
+   npm run setup
    ```
-4. Fill in the 6 `VITE_FIREBASE_*` keys in `.env` and your project ID in `.firebaserc`.
-5. Deploy Security Rules and Hosting:
+   *(Automatically creates `.env`, `.firebaserc`, optional `VITE_ALLOW_SIGNUP=1` for your first account, and optional single-UID lock in `firestore.rules`.)*
+4. Deploy Security Rules and Hosting:
    ```bash
    npx firebase-tools login
    npx firebase-tools deploy --only firestore:rules
    npm run build
    npx firebase-tools deploy --only hosting
    ```
+5. Sign in and complete the **3-step First-Run Onboarding Wizard** (Language, your Name, Portuguese Banks & Wallet, optional Monthly Income) — then set `VITE_ALLOW_SIGNUP=0` in `.env` and redeploy so your instance stays 100% private.
 
 > **Security Tip:** To lock your Firestore database exclusively to your own account (or family), add your Firebase UID(s) to `allowedFamilyUids()` in [`firestore.rules`](./firestore.rules) and redeploy rules.
 
@@ -147,11 +147,11 @@ Abre `http://localhost:5173/?demo=1` e explora tudo imediatamente com dados 100%
 
 1. Cria um projeto gratuito na [Consola Firebase](https://console.firebase.google.com/).
 2. Ativa **Authentication → Email/Password** e **Cloud Firestore** em modo produção (região recomendada: `eur3`).
-3. Copia os ficheiros de exemplo e preenche as 6 chaves `VITE_FIREBASE_*` no `.env` e o ID do projeto no `.firebaserc`:
+3. Regista uma Web App nas Definições do Projeto e corre o assistente interativo no terminal (basta colar o bloco `firebaseConfig`):
    ```bash
-   cp .env.example .env
-   cp .firebaserc.example .firebaserc
+   npm run setup
    ```
+   *(Gera automaticamente o `.env`, `.firebaserc`, opção `VITE_ALLOW_SIGNUP=1` para criar a 1.ª conta e bloqueio opcional do UID nas `firestore.rules`.)*
 4. Publica as regras de segurança e a app:
    ```bash
    npx firebase-tools login
@@ -159,6 +159,7 @@ Abre `http://localhost:5173/?demo=1` e explora tudo imediatamente com dados 100%
    npm run build
    npx firebase-tools deploy --only hosting
    ```
+5. Ao entrar pela 1.ª vez, o **Wizard de Onboarding em 3 passos** configura o teu idioma, nome, bancos portugueses e rendimento mensal — depois desliga `VITE_ALLOW_SIGNUP=0` no `.env` e volta a fazer deploy para manter a instância 100% privada.
 
 > **Dica de segurança:** para trancar a base de dados exclusivamente à tua conta (ou família), adiciona o teu `UID` na função `allowedFamilyUids()` em [`firestore.rules`](./firestore.rules) e volta a fazer deploy das regras.
 

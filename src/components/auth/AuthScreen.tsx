@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { sendPasswordResetEmail } from 'firebase/auth';
-import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles, User, UserPlus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { auth } from '../../lib/firebase';
 import type { AppLang } from '../../lib/i18n';
@@ -27,6 +27,10 @@ function mapFirebaseAuthError(code: string, lang: AppLang): string {
         : 'Could not reach the authentication server. Check your connection and try again.';
     case 'auth/user-disabled':
       return pt ? 'Esta conta foi desativada.' : 'This account has been disabled.';
+    case 'auth/email-already-in-use':
+      return pt ? 'Este email já tem uma conta criada.' : 'An account with this email already exists.';
+    case 'auth/weak-password':
+      return pt ? 'A palavra-passe deve ter pelo menos 6 caracteres.' : 'Password must be at least 6 characters.';
     default:
       return code
         ? pt
@@ -39,7 +43,18 @@ function mapFirebaseAuthError(code: string, lang: AppLang): string {
 }
 
 export function AuthScreen() {
-  const { isFirebaseConfigured, loginWithFirebase, enterDemoMode, lang, setLang, tx } = useApp();
+  const {
+    isFirebaseConfigured,
+    allowPublicSignup,
+    loginWithFirebase,
+    signupWithFirebase,
+    enterDemoMode,
+    lang,
+    setLang,
+    tx,
+  } = useApp();
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -98,7 +113,11 @@ export function AuthScreen() {
 
     setSubmitting(true);
     try {
-      await loginWithFirebase(email, password);
+      if (mode === 'signup' && allowPublicSignup) {
+        await signupWithFirebase(fullName, email, password);
+      } else {
+        await loginWithFirebase(email, password);
+      }
     } catch (err: unknown) {
       const code =
         typeof err === 'object' && err !== null && 'code' in err
@@ -159,7 +178,67 @@ export function AuthScreen() {
 
         {/* Cartão de Login Glassmorphic */}
         <div className="rounded-[28px] p-6 sm:p-7 bg-white/[0.07] border border-white/[0.12] backdrop-blur-2xl shadow-2xl">
+          {allowPublicSignup && (
+            <div className="mb-4 space-y-2.5">
+              <div className="grid grid-cols-2 p-1 rounded-2xl bg-white/[0.06] border border-white/[0.1]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setError(null);
+                  }}
+                  className={`py-2 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
+                    mode === 'login' ? 'bg-white text-[#0A0A0D]' : 'text-white/65 hover:text-white'
+                  }`}
+                >
+                  {tx('Sign in', 'Iniciar sessão')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signup');
+                    setError(null);
+                  }}
+                  className={`py-2 rounded-xl text-[13px] font-semibold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                    mode === 'signup' ? 'bg-white text-[#0A0A0D]' : 'text-white/65 hover:text-white'
+                  }`}
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>{tx('Create account', 'Criar conta')}</span>
+                </button>
+              </div>
+              {mode === 'signup' && (
+                <p className="text-[11.5px] text-amber-200/90 bg-amber-500/15 border border-amber-400/25 rounded-xl px-3 py-2">
+                  {tx(
+                    'Initial setup mode (VITE_ALLOW_SIGNUP=1). Remove this flag after creating your account.',
+                    'Modo de criação inicial (VITE_ALLOW_SIGNUP=1). Remove esta flag após criar a tua conta.'
+                  )}
+                </p>
+              )}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'signup' && allowPublicSignup && (
+              <div>
+                <label className="block text-[12px] font-medium text-white/70 mb-1.5 ml-1">
+                  {tx('Your Name', 'O teu Nome')}
+                </label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    required
+                    maxLength={60}
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder={tx('e.g. Tiago Silva', 'Ex: Tiago Silva')}
+                    className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/[0.08] border border-white/[0.1] focus:border-[#0A84FF] focus:bg-white/[0.12] focus:outline-none text-[15px] text-white placeholder:text-white/35 transition-all"
+                  />
+                </div>
+              </div>
+            )}
+
             <div>
               <label className="block text-[12px] font-medium text-white/70 mb-1.5 ml-1">
                 Email
@@ -246,10 +325,18 @@ export function AuthScreen() {
               className="w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-r from-[#0A84FF] to-[#0066E0] hover:from-[#1E90FF] hover:to-[#0071E3] disabled:opacity-45 disabled:cursor-not-allowed text-white font-semibold text-[15px] flex items-center justify-center gap-2 btn-shimmer transition-all active:scale-[0.99] cursor-pointer"
             >
               {submitting ? (
-                <span>{tx('Signing in...', 'A autenticar...')}</span>
+                <span>
+                  {mode === 'signup' && allowPublicSignup
+                    ? tx('Creating account...', 'A criar conta...')
+                    : tx('Signing in...', 'A autenticar...')}
+                </span>
               ) : (
                 <>
-                  <span>{tx('Sign in', 'Iniciar sessão')}</span>
+                  <span>
+                    {mode === 'signup' && allowPublicSignup
+                      ? tx('Create account', 'Criar conta')
+                      : tx('Sign in', 'Iniciar sessão')}
+                  </span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
