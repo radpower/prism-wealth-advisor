@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="./docs/architecture-animated.svg" alt="Prism — Zero-Cost Privacy Architecture (React 19 → AES-256-GCM E2EE → Firebase Spark)" width="100%" />
+<img src="./docs/architecture-v2.svg" alt="Prism — Zero-Cost Privacy Architecture (React 19 → AES-256-GCM E2EE → Firebase Spark)" width="100%" />
 
 </div>
 
