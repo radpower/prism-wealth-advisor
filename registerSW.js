@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/prism-wealth-advisor/sw.js', { scope: '/prism-wealth-advisor/' })})}
