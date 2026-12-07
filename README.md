@@ -33,19 +33,22 @@
 
 <br />
 
-<img src="./docs/live-preview.png" alt="Prism — Live Demo Dashboard (Wallet, My Day, Agenda & Routine)" width="100%" />
+<img src="./docs/screen-finance.png" alt="Prism — Finance, Wallet & My Day" width="100%" />
 
 <br />
 
-<img src="https://raw.githubusercontent.com/radpower/prism-wealth-advisor/assets/hero-showcase.png" alt="Prism — Desktop & iPhone Liquid Glass PWA Showcase (EN / PT-PT)" width="100%" />
+<img src="./docs/screen-investments.png" alt="Prism — Investments & Trading Portfolio" width="100%" />
 
 <br />
 
-<img src="https://raw.githubusercontent.com/radpower/prism-wealth-advisor/assets/finance-showcase.png" alt="Prism — Cashflow Forecast, Category Budgets, 6-Month Trends & Subscriptions Simulator (EN / PT-PT)" width="100%" />
+<p align="center">
+  <img src="./docs/screen-agenda.png" alt="Prism — Agenda & University" width="49%" />
+  <img src="./docs/screen-routine.png" alt="Prism — Daily Routine & Habits" width="49%" />
+</p>
 
 <br />
 
-<img src="https://raw.githubusercontent.com/radpower/prism-wealth-advisor/assets/hub-showcase.png" alt="Prism — Agenda, Tasks, Habits, Health, Siri Shortcuts & Automatic Monthly Backups (EN / PT-PT)" width="100%" />
+<img src="./docs/screen-health.png" alt="Prism — Health & Notes" width="100%" />
 
 <br />
 
