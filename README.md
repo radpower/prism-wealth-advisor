@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/radpower/prism-wealth-advisor/assets/free-banner.jpg" alt="Prism — 100% Free · 100% Grátis · Open-Source Personal Finance & Life Hub" width="100%" />
+<img src="./docs/hero-animated.svg" alt="Prism — 100% Free · Apple-Minimalist Wealth Advisor & Life Hub" width="100%" />
 
 <br />
 
@@ -42,6 +42,10 @@
 <br />
 
 <img src="https://raw.githubusercontent.com/radpower/prism-wealth-advisor/assets/hub-showcase.png" alt="Prism — Agenda, Tasks, Habits, Health, Siri Shortcuts & Automatic Monthly Backups (EN / PT-PT)" width="100%" />
+
+<br />
+
+<img src="./docs/architecture-animated.svg" alt="Prism — Zero-Cost Privacy Architecture (React 19 → AES-256-GCM E2EE → Firebase Spark)" width="100%" />
 
 </div>
 
