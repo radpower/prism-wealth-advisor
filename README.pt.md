@@ -48,6 +48,11 @@ O **Prism** junta tudo o que importa no dia a dia — Finanças, Agenda, Rotina 
 - **Importador CSV Bancário:** suporte a **Revolut, Novo Banco, CGD, Santander, Millennium e ActivoBank** com anti-duplicados.
 - **Análises & Relatórios:** Previsão de Saldo, Orçamentos por Categoria, Tendência 6 Meses + Detetor de Anomalias, Radar de Subscrições com simulador de corte anual, Relatório Mensal A4 em PDF, Mealheiros, Acertos/MB WAY, Wrapped do Mês, *"Posso Comprar?"*, Vista Anual e organizador de IRS.
 
+### 📈 Investimentos & Terminal TradingView
+- **APIs de Mercado ao Vivo:** Binance Public REST + CoinGecko (cripto), taxa oficial BCE USD→EUR (Frankfurter), Fear & Greed Index e conectores opcionais grátis (Finnhub, Twelve Data, Alpha Vantage) com teste de latência.
+- **Dashboard TradingView:** Ticker Tape ao vivo, Gráfico Avançado interativo, Análise Técnica (Compra/Venda), Watchlist e Mercados Globais com tema Claro/Escuro automático.
+- **Carteira & Património Total:** ETFs (`VWCE`, `SXR8`, `IWDA`), ações, cripto e ouro por corretora (XTB, Trading 212, DEGIRO, Binance...) somados aos saldos bancários.
+
 ### 🗓️ Centro Pessoal & Siri
 - **Agenda & Avaliações:** calendário unificado + exportação `.ics`.
 - **Rotina:** tarefas com subtarefas, compras/wishlist e hábitos com heatmap de 70 dias.

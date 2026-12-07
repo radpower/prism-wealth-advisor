@@ -51,7 +51,7 @@
 
 ### Why Prism?
 
-Instead of juggling 5 different apps or paying recurring monthly subscriptions, **Prism** refracts your daily life into four calm, focused workspaces — **Finance**, **Agenda**, **Routine**, and **Health & Notes** — tailored for **Portugal** (**EUR €**, Portuguese banks, MB WAY, Portuguese IRS organizer) with **English default + instant Portuguese (PT-PT) language switcher** in Settings. Runs **100% free forever** on your own Firebase Spark free tier (**€0/month**).
+Instead of juggling 5 different apps or paying recurring monthly subscriptions, **Prism** refracts your daily life into five calm, focused workspaces — **Finance**, **Investments**, **Agenda**, **Routine**, and **Health & Notes** — tailored for **Portugal** (**EUR €**, Portuguese banks, MB WAY, Portuguese IRS organizer) with **English default + instant Portuguese (PT-PT) language switcher** in Settings. Runs **100% free forever** on your own Firebase Spark free tier (**€0/month**).
 
 ### ✨ Key Features
 
@@ -61,6 +61,11 @@ Instead of juggling 5 different apps or paying recurring monthly subscriptions, 
 - **1-Tap Quick Expenses:** Customizable daily shortcuts (`Uber`, `Continente`, `Galp`, `Bolt`, `Lidl`, etc.) with monthly spending caps and automatic brand icons.
 - **Smart Bank CSV Importer:** Drag & drop `.csv` statements from **Revolut, Novo Banco, CGD, Santander, Millennium, and ActivoBank** with auto-categorization, brand matching, and duplicate detection.
 - **Cashflow Forecast & Analytics:** 30-day projected end-of-month balance curve, **monthly budgets per category**, **6-month trends & variable-bill anomaly/duplicate detector**, **Subscriptions Radar with 1-tap annual savings simulator**, **A4 Monthly PDF Report**, Savings Goals, Splits / MB WAY tracker, Monthly Wrapped, *"Can I Buy It?"* simulator, Annual Overview, and Portuguese IRS tax deduction organizer.
+
+#### 📈 Investments & TradingView Terminal
+- **Live Multi-API Market Engine:** Zero-config real-time Crypto quotes (**Binance Public REST** + **CoinGecko** fallback), official **ECB USD→EUR** exchange rates (**Frankfurter API**), live **Fear & Greed Index**, plus optional free API keys (**Finnhub**, **Twelve Data**, **Alpha Vantage**) stored strictly locally in your browser with built-in latency testing.
+- **Interactive TradingView Dashboard:** Live dynamic **Ticker Tape**, full **Advanced Chart** (candlesticks, indicators, timeframes `15m–1W`, custom symbol search & watchlist), **Technical Analysis Buy/Sell Gauge**, **Symbol Info**, and **Global Markets Overview** — automatically synced with Prism's Light / OLED Dark theme and EN / PT-PT language.
+- **Portfolio & Net Worth Cockpit:** Track ETFs (`VWCE`, `SXR8`, `IWDA`), stocks (`NVDA`, `AAPL`, `EDP`), crypto, and commodities across brokers (**XTB, Trading 212, DEGIRO, Interactive Brokers, Binance, Revolut**) with live EUR P&L, 24h delta, asset/broker allocation, and **Total Net Worth** (Portfolio + Bank Accounts).
 
 #### 🗓️ All-in-One Life Hub
 - **Agenda & Academic Radar:** Unified calendar (month / week / next 14 days) synced with bills and document expirations, university exam/assignment tracker, and `.ics` calendar export.
@@ -110,7 +115,7 @@ Open `http://localhost:5173/?demo=1` (or click **✨ Try Demo Mode** on the logi
 
 ### Porquê o Prism?
 
-Em vez de espalhar contas fixas, gastos do dia a dia, calendário, tarefas, hábitos e documentos por 5 apps diferentes — ou pagar subscrições mensais — o **Prism** organiza a tua vida em 4 espaços calmos e integrados (**Finanças**, **Agenda**, **Rotina** e **Saúde & Notas**), feito a pensar em **Portugal (€, bancos PT, MB WAY, IRS)**, com interface **Inglês (predefinido) + Português PT-PT** nas Definições e **100% grátis para sempre** no plano Spark do Firebase (**0 €/mês**).
+Em vez de espalhar contas fixas, gastos do dia a dia, investimentos, calendário, tarefas, hábitos e documentos por 5 apps diferentes — ou pagar subscrições mensais — o **Prism** organiza a tua vida em 5 espaços calmos e integrados (**Finanças**, **Investimentos**, **Agenda**, **Rotina** e **Saúde & Notas**), feito a pensar em **Portugal (€, bancos PT, MB WAY, IRS)**, com interface **Inglês (predefinido) + Português PT-PT** nas Definições e **100% grátis para sempre** no plano Spark do Firebase (**0 €/mês**).
 
 ### ✨ Funcionalidades Principais
 
@@ -120,6 +125,11 @@ Em vez de espalhar contas fixas, gastos do dia a dia, calendário, tarefas, háb
 - **Gastos Rápidos de 1 Toque:** atalhos personalizáveis com limites mensais e logótipos automáticos (`Uber`, `Continente`, `Galp`, `Bolt`, `Lidl`, `Pingo Doce`, etc.).
 - **Importador Inteligente de Extratos `.csv`:** arrasta o extrato do **Revolut, Novo Banco, CGD, Santander, Millennium ou ActivoBank** com deteção automática de marcas, categoria sugerida e anti-duplicados.
 - **Previsão de Saldo & Relatórios:** curva de projeção de saldo até ao fim do mês, **orçamentos mensais por categoria**, **tendência de 6 meses + detetor de subidas/duplicados**, **Radar de Subscrições com simulador de corte anual**, **Relatório Mensal A4 em PDF**, Mealheiros, Acertos / MB WAY, Wrapped do Mês, simulador *"Posso Comprar?"*, Vista Anual e organizador de IRS.
+
+#### 📈 Investimentos & Terminal TradingView
+- **Motor Multi-API ao Vivo:** cotações cripto em tempo real sem chave (**Binance Public REST** + fallback **CoinGecko**), taxa oficial **BCE USD→EUR** (**Frankfurter API**), **Fear & Greed Index** e conectores opcionais grátis (**Finnhub**, **Twelve Data**, **Alpha Vantage**) com chaves guardadas localmente e teste de latência integrado.
+- **Dashboard Interativo TradingView:** **Ticker Tape** ao vivo, **Gráfico Avançado** (velas, indicadores, timeframes `15m–1W`, pesquisa livre e Watchlist), **Análise Técnica (Compra/Venda)**, **Symbol Info** e **Mercados Globais** — sincronizados com o tema Claro/Escuro OLED e idioma EN/PT-PT.
+- **Carteira & Património Total:** acompanha ETFs (`VWCE`, `SXR8`, `IWDA`), ações (`NVDA`, `AAPL`, `EDP`), cripto e ouro por corretora (**XTB, Trading 212, DEGIRO, Interactive Brokers, Binance, Revolut**) com P&L em EUR, variação 24h, alocação e **Património Total** (Carteira + Bancos).
 
 #### 🗓️ Centro Pessoal Integrado
 - **Agenda & Avaliações:** calendário unificado (mês / semana / 14 dias) sincronizado com contas e validades de documentos, radar de avaliações académicas e exportação `.ics` para iPhone / Google Calendar.

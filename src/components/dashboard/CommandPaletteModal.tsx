@@ -17,6 +17,7 @@ import {
   Plus,
   Search,
   StickyNote,
+  TrendingUp,
   Wallet,
   Zap,
 } from 'lucide-react';
@@ -86,6 +87,7 @@ export function CommandPaletteModal({
     incomes,
     splits,
     bankAccounts,
+    investments,
     privacyMode,
     togglePrivacyMode,
     repo,
@@ -242,8 +244,30 @@ export function CommandPaletteModal({
       });
     }
 
+    // Posições de Investimentos
+    for (const inv of investments) {
+      list.push({
+        id: `inv-${inv.id}`,
+        group: 'Investimentos',
+        label: `${inv.symbol} · ${inv.name}`,
+        hint: `${inv.broker || inv.assetType.toUpperCase()} · ${inv.quantity} un.`,
+        searchTokens: `${inv.symbol} ${inv.name} ${inv.broker} ${inv.tradingViewSymbol} investimento`,
+        icon: <TrendingUp className="w-4 h-4" style={{ color: inv.color }} />,
+        run: () => onNavigateHub('investments'),
+      });
+    }
+
     // Navegação entre áreas principais e separadores
     list.push(
+      {
+        id: 'hub-investments',
+        group: 'Áreas Principais',
+        label: 'Ir para Investimentos & TradingView',
+        hint: 'Carteira, ETFs, Ações, Cripto, APIs e Gráficos',
+        searchTokens: 'investimentos trading tradingview bolsa acoes etf cripto btc carteira',
+        icon: <TrendingUp className="w-4 h-4 text-emerald-500" />,
+        run: () => onNavigateHub('investments'),
+      },
       {
         id: 'hub-agenda',
         group: 'Áreas Principais',
@@ -423,6 +447,7 @@ export function CommandPaletteModal({
     notes,
     documents,
     shoppingItems,
+    investments,
     privacyMode,
     togglePrivacyMode,
     repo,

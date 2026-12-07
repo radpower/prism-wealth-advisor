@@ -21,6 +21,9 @@ import type {
   BankAccount,
   BankKey,
   IncomeEntry,
+  InvestmentAssetType,
+  InvestmentCurrency,
+  InvestmentHolding,
   QuickExpense,
   QuickTemplate,
   SavingsGoal,
@@ -133,6 +136,35 @@ function mapSplit(id: string, data: Record<string, unknown>): SplitDebt {
   };
 }
 
+const VALID_ASSET_TYPES: InvestmentAssetType[] = [
+  'etf',
+  'stock',
+  'crypto',
+  'bond',
+  'commodity',
+  'other',
+];
+
+function mapInvestment(id: string, data: Record<string, unknown>): InvestmentHolding {
+  const rawType = String(data.assetType ?? 'stock') as InvestmentAssetType;
+  const assetType: InvestmentAssetType = VALID_ASSET_TYPES.includes(rawType) ? rawType : 'other';
+  const currency: InvestmentCurrency = data.currency === 'USD' ? 'USD' : 'EUR';
+  return {
+    id,
+    symbol: String(data.symbol ?? 'ASSET').toUpperCase(),
+    tradingViewSymbol: String(data.tradingViewSymbol ?? data.symbol ?? 'NASDAQ:AAPL'),
+    name: String(data.name ?? 'Ativo'),
+    assetType,
+    quantity: Math.max(0, Number(data.quantity ?? 0)),
+    avgBuyPrice: Math.max(0, Number(data.avgBuyPrice ?? 0)),
+    currentPrice: Math.max(0, Number(data.currentPrice ?? data.avgBuyPrice ?? 0)),
+    currency,
+    broker: String(data.broker ?? ''),
+    color: String(data.color ?? '#0071E3'),
+    notes: String(data.notes ?? ''),
+  };
+}
+
 type WalletRepositoryMethods = Pick<
   DataRepository,
   | 'subscribeQuickTemplates'
@@ -159,6 +191,9 @@ type WalletRepositoryMethods = Pick<
   | 'seedDefaultBankAccounts'
   | 'adjustBankAccountBalance'
   | 'transferBetweenAccounts'
+  | 'subscribeInvestments'
+  | 'saveInvestment'
+  | 'deleteInvestment'
 >;
 
 export const walletFirebaseRepository: WalletRepositoryMethods = {
@@ -621,5 +656,56 @@ export const walletFirebaseRepository: WalletRepositoryMethods = {
       updatedAt: serverTimestamp(),
     });
     await batch.commit();
+  },
+
+  // INVESTIMENTOS & TRADING (investments)
+  subscribeInvestments(householdId, onUpdate, onError): UnsubscribeFn {
+    const firestore = requireDb();
+    const q = query(collection(firestore, 'households', householdId, 'investments'));
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => mapInvestment(d.id, d.data()))
+          .sort((a, b) => b.quantity * b.currentPrice - a.quantity * a.currentPrice);
+        onUpdate(list);
+      },
+      (err) => onError(err)
+    );
+  },
+
+  async saveInvestment(householdId, holding, id): Promise<string> {
+    const firestore = requireDb();
+    const safeColor = /^#[0-9A-Fa-f]{6}$/.test(holding.color) ? holding.color : '#0071E3';
+    const payload = {
+      symbol: holding.symbol.trim().toUpperCase().slice(0, 24),
+      tradingViewSymbol: holding.tradingViewSymbol.trim().toUpperCase().slice(0, 40),
+      name: holding.name.trim().slice(0, 80),
+      assetType: VALID_ASSET_TYPES.includes(holding.assetType) ? holding.assetType : 'other',
+      quantity: Math.min(1000000000, Math.max(0, Number(holding.quantity))),
+      avgBuyPrice: Math.min(10000000, Math.max(0, Number(holding.avgBuyPrice))),
+      currentPrice: Math.min(10000000, Math.max(0, Number(holding.currentPrice))),
+      currency: holding.currency === 'USD' ? 'USD' : 'EUR',
+      broker: (holding.broker ?? '').trim().slice(0, 50),
+      color: safeColor,
+      notes: (holding.notes ?? '').trim().slice(0, 300),
+      updatedAt: serverTimestamp(),
+    };
+
+    if (id) {
+      await updateDoc(doc(firestore, 'households', householdId, 'investments', id), payload);
+      return id;
+    }
+
+    const created = await addDoc(collection(firestore, 'households', householdId, 'investments'), {
+      ...payload,
+      createdAt: serverTimestamp(),
+    });
+    return created.id;
+  },
+
+  async deleteInvestment(householdId, holdingId): Promise<void> {
+    const firestore = requireDb();
+    await deleteDoc(doc(firestore, 'households', householdId, 'investments', holdingId));
   },
 };

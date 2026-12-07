@@ -239,7 +239,29 @@ export interface ToastMessage {
 // CENTRO PESSOAL — Agenda, Avaliações Uni, Tarefas, Hábitos, Saúde & Notas
 // ============================================================================
 
-export type HubSection = 'finance' | 'agenda' | 'routine' | 'wellness';
+export type HubSection = 'finance' | 'investments' | 'agenda' | 'routine' | 'wellness';
+
+// ============================================================================
+// INVESTIMENTOS & TRADING (Carteira, Ativos & Ligações de Mercado)
+// ============================================================================
+
+export type InvestmentAssetType = 'etf' | 'stock' | 'crypto' | 'bond' | 'commodity' | 'other';
+export type InvestmentCurrency = 'EUR' | 'USD';
+
+export interface InvestmentHolding {
+  id: string;
+  symbol: string; // Ex: "VWCE", "NVDA", "BTC"
+  tradingViewSymbol: string; // Ex: "XETR:VWCE", "NASDAQ:NVDA", "BINANCE:BTCEUR"
+  name: string;
+  assetType: InvestmentAssetType;
+  quantity: number;
+  avgBuyPrice: number; // Na moeda do ativo
+  currentPrice: number; // Fallback / último preço manual
+  currency: InvestmentCurrency;
+  broker: string; // Ex: "XTB", "Trading 212", "DEGIRO", "Binance", "Revolut"
+  color: string; // Hex #RRGGBB
+  notes: string;
+}
 
 export type CalendarEventKind =
   | 'uni_freq'

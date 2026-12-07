@@ -11,6 +11,7 @@ import type {
   HealthEntry,
   Household,
   IncomeEntry,
+  InvestmentHolding,
   NoteItem,
   Payment,
   QuickExpense,
@@ -73,6 +74,7 @@ class DemoRepository implements DataRepository {
   private incomes: IncomeEntry[] = [];
   private splits: SplitDebt[] = [];
   private bankAccounts: BankAccount[] = [];
+  private investments: InvestmentHolding[] = [];
   private calendarEvents: CalendarEvent[] = [];
   private tasks: TaskItem[] = [];
   private healthEntries: HealthEntry[] = [];
@@ -156,6 +158,93 @@ class DemoRepository implements DataRepository {
         colorTo: '#1E293B',
         last4: '',
         sortOrder: 3,
+      },
+    ];
+
+    this.investments = [
+      {
+        id: 'inv-vwce',
+        symbol: 'VWCE',
+        tradingViewSymbol: 'XETR:VWCE',
+        name: 'Vanguard FTSE All-World Acc',
+        assetType: 'etf',
+        quantity: 38,
+        avgBuyPrice: 112.4,
+        currentPrice: 131.8,
+        currency: 'EUR',
+        broker: 'XTB',
+        color: '#0071E3',
+        notes: 'DCA mensal de longo prazo (sem comissões)',
+      },
+      {
+        id: 'inv-sxr8',
+        symbol: 'SXR8',
+        tradingViewSymbol: 'XETR:SXR8',
+        name: 'iShares Core S&P 500 Acc',
+        assetType: 'etf',
+        quantity: 6.5,
+        avgBuyPrice: 518.0,
+        currentPrice: 598.4,
+        currency: 'EUR',
+        broker: 'DEGIRO',
+        color: '#6366F1',
+        notes: 'Exposição EUA core',
+      },
+      {
+        id: 'inv-nvda',
+        symbol: 'NVDA',
+        tradingViewSymbol: 'NASDAQ:NVDA',
+        name: 'NVIDIA Corp.',
+        assetType: 'stock',
+        quantity: 18,
+        avgBuyPrice: 94.5,
+        currentPrice: 138.2,
+        currency: 'USD',
+        broker: 'Trading 212',
+        color: '#10B981',
+        notes: 'AI & Data Center growth',
+      },
+      {
+        id: 'inv-aapl',
+        symbol: 'AAPL',
+        tradingViewSymbol: 'NASDAQ:AAPL',
+        name: 'Apple Inc.',
+        assetType: 'stock',
+        quantity: 8,
+        avgBuyPrice: 189.0,
+        currentPrice: 229.5,
+        currency: 'USD',
+        broker: 'Trading 212',
+        color: '#64748B',
+        notes: 'Posição core tech',
+      },
+      {
+        id: 'inv-btc',
+        symbol: 'BTC',
+        tradingViewSymbol: 'BINANCE:BTCEUR',
+        name: 'Bitcoin',
+        assetType: 'crypto',
+        quantity: 0.042,
+        avgBuyPrice: 54200,
+        currentPrice: 84500,
+        currency: 'EUR',
+        broker: 'Binance',
+        color: '#F59E0B',
+        notes: 'Reserva digital cold storage',
+      },
+      {
+        id: 'inv-sol',
+        symbol: 'SOL',
+        tradingViewSymbol: 'BINANCE:SOLEUR',
+        name: 'Solana',
+        assetType: 'crypto',
+        quantity: 5.5,
+        avgBuyPrice: 118.0,
+        currentPrice: 182.0,
+        currency: 'EUR',
+        broker: 'Binance',
+        color: '#8B5CF6',
+        notes: 'Staking líquido',
       },
     ];
 
@@ -1296,6 +1385,22 @@ class DemoRepository implements DataRepository {
   async deleteShoppingItem(_h: string, itemId: string): Promise<void> {
     this.shoppingItems = this.shoppingItems.filter((s) => s.id !== itemId);
     this.emit('shoppingItems');
+  }
+
+  subscribeInvestments(_h: string, onUpdate: (holdings: InvestmentHolding[]) => void): UnsubscribeFn {
+    return this.sub('investments', () => onUpdate([...this.investments]));
+  }
+  async saveInvestment(_h: string, holding: Omit<InvestmentHolding, 'id'>, id?: string): Promise<string> {
+    const iid = id ?? this.nextId('inv');
+    this.investments = id
+      ? this.investments.map((x) => (x.id === id ? { ...holding, id: iid } : x))
+      : [{ ...holding, id: iid }, ...this.investments];
+    this.emit('investments');
+    return iid;
+  }
+  async deleteInvestment(_h: string, holdingId: string): Promise<void> {
+    this.investments = this.investments.filter((x) => x.id !== holdingId);
+    this.emit('investments');
   }
 }
 

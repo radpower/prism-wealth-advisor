@@ -1,4 +1,4 @@
-import { CalendarDays, CheckSquare, HeartPulse, Wallet } from 'lucide-react';
+import { CalendarDays, CheckSquare, HeartPulse, TrendingUp, Wallet } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import type { HubSection } from '../../types';
 
@@ -18,6 +18,7 @@ const ITEMS: Array<{
   Icon: typeof Wallet;
 }> = [
   { id: 'finance', labelEn: 'Finance', labelPt: 'Finanças', Icon: Wallet },
+  { id: 'investments', labelEn: 'Invest', labelPt: 'Investir', Icon: TrendingUp },
   { id: 'agenda', labelEn: 'Agenda', labelPt: 'Agenda', Icon: CalendarDays },
   { id: 'routine', labelEn: 'Routine', labelPt: 'Rotina', Icon: CheckSquare },
   { id: 'wellness', labelEn: 'Health', labelPt: 'Saúde', Icon: HeartPulse },
@@ -36,7 +37,7 @@ export function MobileBottomNav({
         aria-label={tx('Main navigation', 'Navegação principal')}
         className="pointer-events-auto liquid-dock max-w-md mx-auto rounded-[26px] p-1.5"
       >
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-5 gap-0.5">
           {ITEMS.map(({ id, labelEn, labelPt, Icon }) => {
             const label = tx(labelEn, labelPt);
             const active = hubSection === id;

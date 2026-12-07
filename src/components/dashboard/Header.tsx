@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -54,6 +55,7 @@ const HUB_ITEMS: Array<{
   Icon: typeof Wallet;
 }> = [
   { id: 'finance', labelEn: 'Finance', labelPt: 'Finanças', Icon: Wallet },
+  { id: 'investments', labelEn: 'Investments', labelPt: 'Investir', Icon: TrendingUp },
   { id: 'agenda', labelEn: 'Agenda', labelPt: 'Agenda', Icon: CalendarDays },
   { id: 'routine', labelEn: 'Routine', labelPt: 'Rotina', Icon: CheckSquare },
   { id: 'wellness', labelEn: 'Health & Notes', labelPt: 'Saúde & Notas', Icon: HeartPulse },

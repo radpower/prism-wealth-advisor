@@ -17,6 +17,7 @@ import { IrsOrganizerModal } from './components/dashboard/IrsOrganizerModal';
 import { MobileBottomNav, type AppTab } from './components/dashboard/MobileBottomNav';
 import { MonthlyWrappedModal } from './components/dashboard/MonthlyWrappedModal';
 import { FinanceSection } from './components/finance/FinanceSection';
+import { InvestmentsSection } from './components/investments/InvestmentsSection';
 import { QuickAmountModal } from './components/quick/QuickAmountModal';
 import { AssignSharedReceiptModal } from './components/receipts/AssignSharedReceiptModal';
 import { ReceiptPreviewModal } from './components/receipts/ReceiptPreviewModal';
@@ -49,6 +50,7 @@ const SHARE_CACHE_KEY = '/__radar_pending_shared_receipt__';
 
 const HASH_TO_HUB: Record<string, HubSection> = {
   '#financas': 'finance',
+  '#investimentos': 'investments',
   '#agenda': 'agenda',
   '#rotina': 'routine',
   '#saude': 'wellness',
@@ -56,18 +58,20 @@ const HASH_TO_HUB: Record<string, HubSection> = {
 
 const HUB_TO_HASH: Record<HubSection, string> = {
   finance: '#financas',
+  investments: '#investimentos',
   agenda: '#agenda',
   routine: '#rotina',
   wellness: '#saude',
 };
 
-const HUB_SEQUENCE: HubSection[] = ['finance', 'agenda', 'routine', 'wellness'];
+const HUB_SEQUENCE: HubSection[] = ['finance', 'investments', 'agenda', 'routine', 'wellness'];
 
 const HUB_ORDER: Record<HubSection, number> = {
   finance: 0,
-  agenda: 1,
-  routine: 2,
-  wellness: 3,
+  investments: 1,
+  agenda: 2,
+  routine: 3,
+  wellness: 4,
 };
 
 function readInitialHubSection(): HubSection {
@@ -204,9 +208,10 @@ function DashboardShell() {
         return;
       }
       if (e.key === '1') setHubSection('finance');
-      else if (e.key === '2') setHubSection('agenda');
-      else if (e.key === '3') setHubSection('routine');
-      else if (e.key === '4') setHubSection('wellness');
+      else if (e.key === '2') setHubSection('investments');
+      else if (e.key === '3') setHubSection('agenda');
+      else if (e.key === '4') setHubSection('routine');
+      else if (e.key === '5') setHubSection('wellness');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -515,6 +520,12 @@ function DashboardShell() {
               onOpenIrs={() => setIrsModalOpen(true)}
               onOpenWrapped={() => setWrappedModalOpen(true)}
             />
+          )}
+
+          {hubSection === 'investments' && (
+            <ErrorBoundary resetKey={hubSection} scopeLabel="Investimentos">
+              <InvestmentsSection />
+            </ErrorBoundary>
           )}
 
           {hubSection === 'agenda' && (

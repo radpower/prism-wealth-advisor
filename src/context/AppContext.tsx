@@ -26,6 +26,7 @@ import type {
   Category,
   Household,
   IncomeEntry,
+  InvestmentHolding,
   Payment,
   QuickExpense,
   QuickTemplate,
@@ -63,6 +64,7 @@ interface AppContextValue {
   splits: SplitDebt[];
   bankAccounts: BankAccount[];
   bankAccountsLoaded: boolean;
+  investments: InvestmentHolding[];
   selectedMonth: string;
   setSelectedMonth: (monthKey: string) => void;
   privacyMode: boolean;
@@ -151,6 +153,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [splits, setSplits] = useState<SplitDebt[]>([]);
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
   const [bankAccountsLoaded, setBankAccountsLoaded] = useState<boolean>(false);
+  const [investments, setInvestments] = useState<InvestmentHolding[]>([]);
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthKey);
   const [privacyMode, setPrivacyMode] = useState<boolean>(readInitialPrivacy);
   const [lang, setLangState] = useState<AppLang>(readStoredLang);
@@ -363,6 +366,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setSplits([]);
       setBankAccounts([]);
       setBankAccountsLoaded(false);
+      setInvestments([]);
       return;
     }
 
@@ -431,6 +435,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     );
 
+    const unsubInvestments = repo.subscribeInvestments(
+      household.id,
+      setInvestments,
+      (err) => {
+        console.error('Erro investimentos:', err);
+      }
+    );
+
     return () => {
       unsubCats();
       unsubBills();
@@ -439,6 +451,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unsubIncomes();
       unsubSplits();
       unsubBanks();
+      unsubInvestments();
     };
   }, [household?.id, effectiveUser?.uid, repo, showToast]);
 
@@ -512,6 +525,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSplits([]);
     setBankAccounts([]);
     setBankAccountsLoaded(false);
+    setInvestments([]);
     if (window.location.search.includes('demo=1')) {
       window.history.replaceState({}, '', window.location.pathname);
     }
@@ -589,6 +603,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSplits([]);
     setBankAccounts([]);
     setBankAccountsLoaded(false);
+    setInvestments([]);
     if (auth) {
       await signOut(auth).catch(() => {});
     }
@@ -622,6 +637,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       splits,
       bankAccounts,
       bankAccountsLoaded,
+      investments,
       selectedMonth,
       setSelectedMonth,
       privacyMode,
@@ -665,6 +681,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       splits,
       bankAccounts,
       bankAccountsLoaded,
+      investments,
       selectedMonth,
       privacyMode,
       togglePrivacyMode,

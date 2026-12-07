@@ -9,6 +9,7 @@ import type {
   HealthEntry,
   Household,
   IncomeEntry,
+  InvestmentHolding,
   NoteItem,
   Payment,
   QuickExpense,
@@ -227,6 +228,19 @@ export interface DataRepository {
     toAccountId: string,
     amount: number
   ): Promise<void>;
+
+  // Investimentos & Trading (investments)
+  subscribeInvestments(
+    householdId: string,
+    onUpdate: (holdings: InvestmentHolding[]) => void,
+    onError: (err: Error) => void
+  ): UnsubscribeFn;
+  saveInvestment(
+    householdId: string,
+    holding: Omit<InvestmentHolding, 'id'>,
+    id?: string
+  ): Promise<string>;
+  deleteInvestment(householdId: string, holdingId: string): Promise<void>;
 
   // Agenda & Avaliações Uni (calendarEvents)
   subscribeCalendarEvents(
