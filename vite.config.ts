@@ -3,8 +3,22 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const isDemoBuild = process.env.VITE_AUTO_DEMO === '1' || mode === 'demo';
+  return {
   base: process.env.VITE_BASE_PATH || '/',
+  // Guardrail de segurança: builds de Demo/GitHub Pages NUNCA podem incluir chaves Firebase do .env local
+  define: isDemoBuild
+    ? {
+        'import.meta.env.VITE_FIREBASE_API_KEY': JSON.stringify(''),
+        'import.meta.env.VITE_FIREBASE_AUTH_DOMAIN': JSON.stringify(''),
+        'import.meta.env.VITE_FIREBASE_PROJECT_ID': JSON.stringify(''),
+        'import.meta.env.VITE_FIREBASE_STORAGE_BUCKET': JSON.stringify(''),
+        'import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID': JSON.stringify(''),
+        'import.meta.env.VITE_FIREBASE_APP_ID': JSON.stringify(''),
+        'import.meta.env.VITE_AUTO_DEMO': JSON.stringify('1'),
+      }
+    : undefined,
   plugins: [
     react(),
     tailwindcss(),
@@ -127,4 +141,5 @@ export default defineConfig({
     port: 5173,
     host: true,
   },
+  };
 });
