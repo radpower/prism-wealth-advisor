@@ -244,7 +244,7 @@ export interface WatchlistItem {
 
 export const DEFAULT_WATCHLIST: WatchlistItem[] = [
   { symbol: 'SPX', tradingViewSymbol: 'FOREXCOM:SPXUSD', label: 'S&P 500' },
-  { symbol: 'NDX', tradingViewSymbol: 'NASDAQ:NDX', label: 'NASDAQ 100' },
+  { symbol: 'NDX', tradingViewSymbol: 'FOREXCOM:NSXUSD', label: 'NASDAQ 100' },
   { symbol: 'VWCE', tradingViewSymbol: 'XETR:VWCE', label: 'VWCE All-World' },
   { symbol: 'BTC', tradingViewSymbol: 'BINANCE:BTCEUR', label: 'Bitcoin / EUR' },
   { symbol: 'ETH', tradingViewSymbol: 'BINANCE:ETHEUR', label: 'Ethereum / EUR' },

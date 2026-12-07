@@ -52,6 +52,10 @@ function useTradingViewEmbed(
   }, [containerRef, scriptSrc, configJson]);
 }
 
+const TV_CONTAINER_STYLE: React.CSSProperties = {
+  colorScheme: 'normal',
+};
+
 interface TickerTapeProps {
   symbols: Array<{ proName: string; title: string }>;
 }
@@ -66,8 +70,8 @@ export const TradingViewTickerTape = memo(function TradingViewTickerTape({
   const configJson = JSON.stringify({
     symbols,
     showSymbolLogo: true,
-    isTransparent: true,
-    displayMode: 'adaptive',
+    isTransparent: false,
+    displayMode: 'regular',
     colorTheme: isDark ? 'dark' : 'light',
     locale: lang === 'pt' ? 'pt' : 'en',
   });
@@ -81,6 +85,7 @@ export const TradingViewTickerTape = memo(function TradingViewTickerTape({
   return (
     <div
       ref={containerRef}
+      style={TV_CONTAINER_STYLE}
       className="tradingview-widget-container w-full min-h-[46px] overflow-hidden"
     />
   );
@@ -132,7 +137,7 @@ export const TradingViewAdvancedChart = memo(function TradingViewAdvancedChart({
     <div
       ref={containerRef}
       className="tradingview-widget-container w-full rounded-2xl overflow-hidden"
-      style={{ height: `${height}px` }}
+      style={{ ...TV_CONTAINER_STYLE, height: `${height}px` }}
     />
   );
 });
@@ -155,7 +160,7 @@ export const TradingViewTechnicalAnalysis = memo(function TradingViewTechnicalAn
   const configJson = JSON.stringify({
     interval,
     width: '100%',
-    isTransparent: true,
+    isTransparent: false,
     height,
     symbol,
     showIntervalTabs: true,
@@ -173,8 +178,8 @@ export const TradingViewTechnicalAnalysis = memo(function TradingViewTechnicalAn
   return (
     <div
       ref={containerRef}
-      className="tradingview-widget-container w-full overflow-hidden"
-      style={{ minHeight: `${height}px` }}
+      className="tradingview-widget-container w-full overflow-hidden rounded-2xl"
+      style={{ ...TV_CONTAINER_STYLE, minHeight: `${height}px` }}
     />
   );
 });
@@ -195,7 +200,7 @@ export const TradingViewSymbolInfo = memo(function TradingViewSymbolInfo({
     width: '100%',
     locale: lang === 'pt' ? 'pt' : 'en',
     colorTheme: isDark ? 'dark' : 'light',
-    isTransparent: true,
+    isTransparent: false,
   });
 
   useTradingViewEmbed(
@@ -207,6 +212,7 @@ export const TradingViewSymbolInfo = memo(function TradingViewSymbolInfo({
   return (
     <div
       ref={containerRef}
+      style={TV_CONTAINER_STYLE}
       className="tradingview-widget-container w-full min-h-[155px] overflow-hidden"
     />
   );
@@ -223,7 +229,7 @@ export const TradingViewMarketOverview = memo(function TradingViewMarketOverview
     showChart: true,
     locale: lang === 'pt' ? 'pt' : 'en',
     largeChartUrl: '',
-    isTransparent: true,
+    isTransparent: false,
     showSymbolLogo: true,
     showFloatingTooltip: true,
     width: '100%',
@@ -242,11 +248,11 @@ export const TradingViewMarketOverview = memo(function TradingViewMarketOverview
         title: lang === 'pt' ? 'Índices & ETFs' : 'Indices & ETFs',
         symbols: [
           { s: 'FOREXCOM:SPXUSD', d: 'S&P 500' },
-          { s: 'NASDAQ:NDX', d: 'NASDAQ 100' },
+          { s: 'FOREXCOM:NSXUSD', d: 'NASDAQ 100' },
           { s: 'XETR:VWCE', d: 'VWCE All-World' },
           { s: 'XETR:SXR8', d: 'SXR8 S&P 500 EUR' },
-          { s: 'EURONEXT:PSI20', d: 'PSI (Portugal)' },
           { s: 'XETR:DAX', d: 'DAX 40' },
+          { s: 'AMEX:SPY', d: 'SPDR S&P 500 ETF' },
         ],
       },
       {
@@ -292,8 +298,8 @@ export const TradingViewMarketOverview = memo(function TradingViewMarketOverview
   return (
     <div
       ref={containerRef}
-      className="tradingview-widget-container w-full overflow-hidden"
-      style={{ minHeight: '490px' }}
+      className="tradingview-widget-container w-full overflow-hidden rounded-2xl"
+      style={{ ...TV_CONTAINER_STYLE, minHeight: '490px' }}
     />
   );
 });

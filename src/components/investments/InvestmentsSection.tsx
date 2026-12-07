@@ -310,7 +310,7 @@ export function InvestmentsSection() {
   const tickerSymbols = useMemo(() => {
     const base = [
       { proName: 'FOREXCOM:SPXUSD', title: 'S&P 500' },
-      { proName: 'NASDAQ:NDX', title: 'NASDAQ 100' },
+      { proName: 'FOREXCOM:NSXUSD', title: 'NASDAQ 100' },
       { proName: 'FX:EURUSD', title: 'EUR/USD' },
       { proName: 'BINANCE:BTCEUR', title: 'BTC/EUR' },
       { proName: 'BINANCE:ETHEUR', title: 'ETH/EUR' },
@@ -509,7 +509,7 @@ export function InvestmentsSection() {
       </div>
 
       {/* TradingView Live Ticker Tape (Sempre visível no topo da aba Investimentos) */}
-      <div className="apple-card rounded-2xl overflow-hidden px-1 py-0.5">
+      <div className="rounded-2xl overflow-hidden border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#131722] shadow-xs">
         <TradingViewTickerTape symbols={tickerSymbols} />
       </div>
 
@@ -1135,7 +1135,7 @@ export function InvestmentsSection() {
             </div>
 
             {/* Cabeçalho Live Quote do TradingView */}
-            <div className="apple-card rounded-[24px] p-3 sm:p-4 overflow-hidden">
+            <div className="rounded-[24px] overflow-hidden border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#131722] shadow-xs">
               <TradingViewSymbolInfo symbol={selectedTvSymbol} />
             </div>
 
@@ -1231,7 +1231,7 @@ export function InvestmentsSection() {
                 </div>
 
                 {/* TradingView Technical Analysis Gauge */}
-                <div className="apple-card rounded-[24px] p-3.5 space-y-2 overflow-hidden">
+                <div className="rounded-[24px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#131722] p-3.5 space-y-2 overflow-hidden shadow-xs">
                   <div className="flex items-center justify-between px-1">
                     <span className="text-[12px] font-bold text-[#1D1D1F]">
                       {tx('Technical Rating', 'Análise Técnica')}
