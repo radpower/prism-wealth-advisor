@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/hero-animated.svg" alt="Prism — 100% Free · Apple-Minimalist Wealth Advisor & Life Hub" width="100%" />
+<img src="./docs/hero-v2.svg" alt="Prism — 100% Free · Apple-Minimalist Wealth Advisor & Life Hub" width="100%" />
 
 <br />
 
@@ -30,6 +30,10 @@
 <br />
 
 ### 🚀 [Try Live Demo · Experimentar Demo ao Vivo (No Account Required) →](https://radpower.github.io/prism-wealth-advisor/)
+
+<br />
+
+<img src="./docs/live-preview.png" alt="Prism — Live Demo Dashboard (Wallet, My Day, Agenda & Routine)" width="100%" />
 
 <br />
 
