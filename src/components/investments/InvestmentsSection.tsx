@@ -5,17 +5,21 @@ import {
   ArrowUpRight,
   CandlestickChart,
   Edit3,
+  FileSpreadsheet,
   Gauge,
   Globe2,
   Landmark,
   LineChart,
+  Link2,
   PieChart,
   PlugZap,
   Plus,
   RefreshCw,
   Search,
+  Sparkles,
   Star,
   TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatEuro } from '../../lib/format';
@@ -36,8 +40,10 @@ import {
 import type { InvestmentAssetType, InvestmentHolding } from '../../types';
 import { AnimatedEuro } from '../ui/AnimatedEuro';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
+import { CompoundDcaCard } from './CompoundDcaCard';
 import { InvestmentHoldingModal } from './InvestmentHoldingModal';
 import { MarketApiConnectionsModal } from './MarketApiConnectionsModal';
+import { PortfolioSyncModal } from './PortfolioSyncModal';
 import {
   TradingViewAdvancedChart,
   TradingViewMarketOverview,
@@ -88,7 +94,7 @@ const PROVIDER_LABELS: Record<MarketProviderId, string> = {
 };
 
 export function InvestmentsSection() {
-  const { investments, bankAccounts, lang, tx, showToast } = useApp();
+  const { household, investments, bankAccounts, repo, lang, tx, showToast } = useApp();
 
   const [subTab, setSubTab] = useState<InvestSubTab>('portfolio');
   const [assetFilter, setAssetFilter] = useState<AssetFilter>('all');
@@ -122,6 +128,8 @@ export function InvestmentsSection() {
     name?: string;
   } | null>(null);
   const [apiModalOpen, setApiModalOpen] = useState(false);
+  const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [applyingTemplate, setApplyingTemplate] = useState<string | null>(null);
 
   // Sliding pill para os 3 sub-separadores
   const trackRef = useRef<HTMLDivElement>(null);
@@ -486,6 +494,15 @@ export function InvestmentsSection() {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">{tx('Sync', 'Atualizar')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSyncModalOpen(true)}
+            className="h-9 px-3 rounded-xl tint-emerald text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Link2 className="w-3.5 h-3.5" />
+            <span>{tx('Connect Portfolio', 'Ligar Portfólio')}</span>
           </button>
 
           <button
@@ -863,27 +880,239 @@ export function InvestmentsSection() {
             </div>
 
             {filteredHoldings.length === 0 ? (
-              <div className="surface-panel rounded-2xl p-8 text-center space-y-3">
-                <LineChart className="w-8 h-8 text-[#86868B] mx-auto" />
-                <div>
-                  <p className="text-[14.5px] font-semibold text-[#1D1D1F]">
-                    {tx('No positions yet', 'Ainda sem ativos nesta vista')}
-                  </p>
-                  <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
-                    {tx(
-                      'Add ETFs (VWCE, SXR8), US/EU stocks or Crypto to track live P&L and open TradingView charts.',
-                      'Adiciona ETFs (VWCE, SXR8), ações ou Cripto para acompanhar rentabilidade ao vivo e gráficos TradingView.'
-                    )}
-                  </p>
+              <div className="surface-panel rounded-2xl p-5 sm:p-6 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-2xl tint-blue flex items-center justify-center shrink-0">
+                      <LineChart className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-[15px] font-bold text-[#1D1D1F]">
+                        {tx('Start Your Investment Portfolio', 'Começa o Teu Portfólio de Investimentos')}
+                      </p>
+                      <p className="text-[12.5px] text-[#6E6E73] mt-0.5">
+                        {tx(
+                          'Connect a broker CSV, read an on-chain crypto wallet, link Trading 212 API, or start with a 1-click blueprint.',
+                          'Importa um CSV de corretora, liga uma wallet cripto on-chain, usa a API da Trading 212 ou testa já um portfólio modelo.'
+                        )}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => openNewHolding()}
-                  className="h-9 px-4 rounded-xl bg-[#0071E3] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>{tx('Add First Position', 'Adicionar Primeiro Ativo')}</span>
-                </button>
+
+                {/* 3 Métodos de Ligação Rápida */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSyncModalOpen(true)}
+                    className="surface-tile rounded-2xl p-3.5 text-left flex items-start gap-2.5 cursor-pointer"
+                  >
+                    <FileSpreadsheet className="w-4 h-4 text-[#0071E3] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[13px] font-bold text-[#1D1D1F]">
+                        {tx('Import Broker CSV', 'Importar CSV Corretora')}
+                      </p>
+                      <p className="text-[11px] text-[#86868B]">
+                        XTB · DEGIRO · Trading 212 · Revolut
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSyncModalOpen(true)}
+                    className="surface-tile rounded-2xl p-3.5 text-left flex items-start gap-2.5 cursor-pointer"
+                  >
+                    <Wallet className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[13px] font-bold text-[#1D1D1F]">
+                        {tx('Crypto Wallet / T212 API', 'Wallet Cripto / API T212')}
+                      </p>
+                      <p className="text-[11px] text-[#86868B]">
+                        BTC · ETH · SOL On-Chain &amp; Read-Only
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openNewHolding()}
+                    className="surface-tile rounded-2xl p-3.5 text-left flex items-start gap-2.5 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[13px] font-bold text-[#1D1D1F]">
+                        {tx('Add Position Manually', 'Adicionar Ativo Manual')}
+                      </p>
+                      <p className="text-[11px] text-[#86868B]">
+                        {tx('With 1-click presets & live quotes', 'Com atalhos e cotações ao vivo')}
+                      </p>
+                    </div>
+                  </button>
+                </div>
+
+                {/* Portfólios Modelo (1-Clique para testar) */}
+                {investments.length === 0 && (
+                  <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
+                    <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#86868B] flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#0071E3]" />
+                      <span>
+                        {tx(
+                          'Or load a starter blueprint (you can edit/delete anytime)',
+                          'Ou carrega um portfólio modelo para começar (editável/apagável a qualquer momento)'
+                        )}
+                      </span>
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {[
+                        {
+                          id: 'all-world',
+                          title: tx('Global ETF Simple', 'ETF Global Simples'),
+                          desc: '100% VWCE · XTB',
+                          items: [
+                            {
+                              symbol: 'VWCE',
+                              tradingViewSymbol: 'XETR:VWCE',
+                              name: 'Vanguard FTSE All-World Acc',
+                              assetType: 'etf' as const,
+                              quantity: 5,
+                              avgBuyPrice: 132,
+                              currentPrice: 132,
+                              currency: 'EUR' as const,
+                              broker: 'XTB',
+                              color: '#0071E3',
+                              notes: 'DCA mensal global',
+                            },
+                          ],
+                        },
+                        {
+                          id: 'balanced',
+                          title: tx('Core + Bitcoin', 'Clássico + Bitcoin'),
+                          desc: 'VWCE + SXR8 + BTC',
+                          items: [
+                            {
+                              symbol: 'VWCE',
+                              tradingViewSymbol: 'XETR:VWCE',
+                              name: 'Vanguard FTSE All-World Acc',
+                              assetType: 'etf' as const,
+                              quantity: 5,
+                              avgBuyPrice: 132,
+                              currentPrice: 132,
+                              currency: 'EUR' as const,
+                              broker: 'XTB',
+                              color: '#0071E3',
+                              notes: 'Base global',
+                            },
+                            {
+                              symbol: 'SXR8',
+                              tradingViewSymbol: 'XETR:SXR8',
+                              name: 'iShares Core S&P 500 Acc',
+                              assetType: 'etf' as const,
+                              quantity: 1,
+                              avgBuyPrice: 598,
+                              currentPrice: 598,
+                              currency: 'EUR' as const,
+                              broker: 'DEGIRO',
+                              color: '#6366F1',
+                              notes: 'Exposição EUA',
+                            },
+                            {
+                              symbol: 'BTC',
+                              tradingViewSymbol: 'BINANCE:BTCEUR',
+                              name: 'Bitcoin',
+                              assetType: 'crypto' as const,
+                              quantity: 0.005,
+                              avgBuyPrice: 85000,
+                              currentPrice: 85000,
+                              currency: 'EUR' as const,
+                              broker: 'Binance',
+                              color: '#F59E0B',
+                              notes: 'Satélite cripto',
+                            },
+                          ],
+                        },
+                        {
+                          id: 'growth',
+                          title: tx('Tech & Crypto', 'Tech & Cripto'),
+                          desc: 'NVDA + AAPL + SOL + BTC',
+                          items: [
+                            {
+                              symbol: 'NVDA',
+                              tradingViewSymbol: 'NASDAQ:NVDA',
+                              name: 'NVIDIA Corp.',
+                              assetType: 'stock' as const,
+                              quantity: 3,
+                              avgBuyPrice: 138,
+                              currentPrice: 138,
+                              currency: 'USD' as const,
+                              broker: 'Trading 212',
+                              color: '#10B981',
+                              notes: 'AI Growth',
+                            },
+                            {
+                              symbol: 'AAPL',
+                              tradingViewSymbol: 'NASDAQ:AAPL',
+                              name: 'Apple Inc.',
+                              assetType: 'stock' as const,
+                              quantity: 2,
+                              avgBuyPrice: 230,
+                              currentPrice: 230,
+                              currency: 'USD' as const,
+                              broker: 'Trading 212',
+                              color: '#64748B',
+                              notes: 'Core Tech',
+                            },
+                            {
+                              symbol: 'SOL',
+                              tradingViewSymbol: 'BINANCE:SOLEUR',
+                              name: 'Solana',
+                              assetType: 'crypto' as const,
+                              quantity: 2,
+                              avgBuyPrice: 185,
+                              currentPrice: 185,
+                              currency: 'EUR' as const,
+                              broker: 'Binance',
+                              color: '#8B5CF6',
+                              notes: 'Cripto growth',
+                            },
+                          ],
+                        },
+                      ].map((tpl) => (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          disabled={applyingTemplate !== null}
+                          onClick={async () => {
+                            if (!household) return;
+                            setApplyingTemplate(tpl.id);
+                            try {
+                              for (const item of tpl.items) {
+                                await repo.saveInvestment(household.id, item);
+                              }
+                              showToast(
+                                tx(
+                                  `Blueprint "${tpl.title}" added!`,
+                                  `Portfólio modelo "${tpl.title}" adicionado!`
+                                )
+                              );
+                            } catch {
+                              showToast(
+                                tx('Could not load blueprint.', 'Não foi possível carregar o modelo.'),
+                                'error'
+                              );
+                            } finally {
+                              setApplyingTemplate(null);
+                            }
+                          }}
+                          className="surface-elevated hover:border-[#0071E3]/50 rounded-2xl p-3 text-left transition-all cursor-pointer disabled:opacity-50"
+                        >
+                          <p className="text-[13px] font-bold text-[#1D1D1F]">{tpl.title}</p>
+                          <p className="text-[11px] text-[#86868B] mt-0.5">{tpl.desc}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -1006,6 +1235,8 @@ export function InvestmentsSection() {
               </div>
             )}
           </section>
+          {/* Simulador DCA & Juros Compostos */}
+          <CompoundDcaCard initialPortfolioEur={totals.portfolioEur} />
         </div>
       )}
 
@@ -1369,6 +1600,13 @@ export function InvestmentsSection() {
         open={apiModalOpen}
         onClose={() => setApiModalOpen(false)}
         onKeysSaved={() => void refreshAllMarketData(false)}
+      />
+
+      <PortfolioSyncModal
+        open={syncModalOpen}
+        onClose={() => setSyncModalOpen(false)}
+        usdToEur={usdToEur}
+        onSynced={() => void refreshAllMarketData(false)}
       />
     </div>
   );
