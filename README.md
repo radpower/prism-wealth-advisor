@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/hero-v2.svg" alt="Prism — 100% Free · Apple-Minimalist Wealth Advisor & Life Hub" width="100%" />
+<img src="./docs/hero-v3.svg" alt="Prism — 100% Free · Apple-Minimalist Wealth Advisor & Life Hub" width="100%" />
 
 <br />
 
